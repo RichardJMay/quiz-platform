@@ -276,6 +276,23 @@ export default function ProgressPage() {
     ? typedAttempts : typedAttempts.filter(attempt => attempt.attempt_purpose !== null), [typedAttempts])
   const typedObserved = useMemo(() => typedTimingPoints(typedSource, EXCLUDED_ATTEMPT_IDS), [typedSource])
 
+  const chartOpened = useRef(false)
+  useEffect(() => {
+    if (loading || authLoading || !user || !selectedQuiz || chartOpened.current) return
+    const query = new URLSearchParams(window.location.search)
+    if (query.get('id') !== selectedQuiz) return
+    const chart = query.get('chart')
+    if (chart !== 'choose' && chart !== 'typed') return
+    const frame = requestAnimationFrame(() => {
+      const target = document.getElementById('chart-' + chart)
+      if (target) {
+        target.scrollIntoView({block:'start'})
+        chartOpened.current = true
+      }
+    })
+    return () => cancelAnimationFrame(frame)
+  }, [loading, authLoading, user, selectedQuiz])
+
   if (loading || authLoading || !user) return <div className="bl-page bl-loading min-h-screen">
     <div className="bl-loader" aria-hidden="true"><span /><span /><span /><span /></div>
     <p className="bl-kicker">Loading performance record</p>
@@ -300,6 +317,7 @@ export default function ProgressPage() {
           <span>behavior<span>lingo</span></span>
         </Link>
         <nav className="bl-progress-nav" aria-label="Progress navigation">
+          {selectedMeta && <Link href={'/category?id='+encodeURIComponent(selectedMeta.category_id)+'#pack-'+selectedMeta.id}>Pack map</Link>}
           <Link href="/">Home</Link>
         </nav>
       </div>
@@ -344,6 +362,7 @@ export default function ProgressPage() {
             sessions={selectedSessions} trials={selectedTrials} timings={timingEvidence.filter(t => t.quiz_id === selectedQuiz)} unlocked={selectedUnlock} />
           : <section className="bl-trajectory-panel"><p>Loading term readiness…</p></section>)}
 
+        <div id="chart-choose" style={{scrollMarginTop:100}} />
         {latest ? <>
           <OptionsFluencyProgress records={selectedAttempts} learnerId={user.id} quizId={selectedQuiz}
             title={selectedMeta?.title || 'Options practice'} accuracyReady={selectedUnlock}
@@ -365,7 +384,7 @@ export default function ProgressPage() {
         </div>
       </section>}
 
-        {selectedTypedQuizId && <section className="bl-trajectory-panel" aria-label="Typed fluency">
+        {selectedTypedQuizId && <section id="chart-typed" style={{scrollMarginTop:100}} className="bl-trajectory-panel" aria-label="Typed fluency">
           <div className="bl-panel-heading"><div>
             <p className="bl-kicker">03 · Typed fluency</p><h2>{selectedMeta?.title}</h2>
           </div><div className="bl-model-state"><i /><span>{typedObserved.length} timed attempt{typedObserved.length === 1 ? '' : 's'}</span></div></div>
