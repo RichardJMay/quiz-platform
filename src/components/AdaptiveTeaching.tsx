@@ -1,7 +1,8 @@
 'use client'
 
 import { useEffect, useRef, useState } from 'react'
-import { useRouter } from 'next/navigation'
+import { PracticeFrame, Definition, Readiness } from './PracticeFrame'
+import Link from 'next/link'
 import { supabase } from '@/lib/supabase'
 
 type TeachingView =
@@ -15,8 +16,7 @@ type TeachingView =
 
 type Feedback = { status: 'feedback'; correct: boolean; correctTerm: string; next: TeachingView }
 
-export default function AdaptiveTeaching({ quizId, title }: { quizId: string; title: string }) {
-  const router = useRouter()
+export default function AdaptiveTeaching({ quizId, title, back }: { quizId: string; title: string; back:string }) {
   const [view, setView] = useState<TeachingView | null>(null)
   const [feedback, setFeedback] = useState<Feedback | null>(null)
   const [selected, setSelected] = useState<string | null>(null)
@@ -89,70 +89,53 @@ export default function AdaptiveTeaching({ quizId, title }: { quizId: string; ti
     displayedAt.current = performance.now()
   }
 
-  return <div className="bl-page bl-session-page">
-    <header className="bl-session-topbar"><div className="bl-session-shell bl-session-topbar-inner">
-      <div className="bl-session-title"><span>Learn the terms</span><strong>{title}</strong></div>
-      <button type="button" onClick={() => router.push('/')} className="bl-session-exit">Exit and resume later</button>
-    </div></header>
-    <main className="bl-session-shell bl-workspace">
-      {!view && <section className="bl-question-panel"><h1>{busy ? 'Preparing your learning set…' : 'Could not load learning set'}</h1>
-        {error && <p role="alert">{error}</p>}
-        {!busy && <button className="bl-button" onClick={() => void begin()}>Try again</button>}
-      </section>}
-      {view?.status === 'unlocked' && <section className="bl-question-panel">
-        <p className="bl-kicker">Accuracy complete</p><h1>All terms are ready.</h1>
-        <p>You have shown independent knowledge of every term in two completed sessions.</p>
-        <button className="bl-button" onClick={() => router.push('/')}>Return to modules <span>→</span></button>
-      </section>}
-      {view?.status === 'completed' && <section className="bl-question-panel">
-        <p className="bl-kicker">Learning set complete</p>
-        <h1>{view.ready} of {view.terms} terms ready</h1>
-        <p>{view.correct} of {view.answered} responses correct in this set.
-          {view.unlocked ? ' All terms are ready. Keep building your timed performance.' : ' A term needs correct answers without help in two completed sessions to count as ready.'}</p>
-        <div className="bl-response-actions">
-          {!view.unlocked && <button className="bl-button" onClick={() => void begin()} disabled={busy}>
-            {busy ? 'Preparing…' : 'Start another learning set'} <span>→</span>
-          </button>}
-          <button className="bl-button" onClick={() => window.location.assign(`/quiz?id=${quizId}&stage=timing`)}>Take a daily timing →</button>
-          <button className="bl-hint-toggle" onClick={() => router.push('/')}>Return to modules</button>
-        </div>
-      </section>}
-      {view?.status === 'in_progress' && <>
-        <section className="bl-live-status bl-adaptive-status"><div className="bl-live-metrics">
-          <div><span>Definition</span><strong>{view.answered + 1} / {view.total}</strong></div>
-          <div><span>Terms ready</span><strong>{view.ready} / {view.terms}</strong></div>
-        </div><p className="bl-adaptive-note">Answer each term without help in two completed sets to make it ready. You can use help whenever you need it.</p></section>
-        <section className="bl-question-panel">
-          <div className="bl-question-label"><span>Definition</span><b>{String(view.ordinal + 1).padStart(2, '0')}</b></div>
-          <h1>{view.definition}</h1>
-          {view.example && <div className="bl-hint-panel bl-adaptive-example"><strong>Example in context</strong><p>{view.example}</p></div>}
-          <div className="bl-option-bank" aria-label="Term options">
-            {view.options.map(term => <button key={term.id} type="button" disabled={busy || Boolean(feedback)}
-              className={`bl-term-option ${selected === term.id ? 'is-selected' : ''}`}
-              aria-pressed={selected === term.id} onClick={() => setSelected(term.id)}>{term.text}</button>)}
-          </div>
-          {!feedback && view.supportLevel < 2 && <div className="bl-help-tools bl-adaptive-help">
-            <p className="bl-adaptive-help-label">Need a hand?</p>
-            {view.supportLevel === 0 && <button className="bl-hint-toggle" disabled={busy}
-              onClick={() => void askForHelp(1)}>Fewer options</button>}
-            {view.supportLevel < 2 && <button className="bl-hint-toggle" disabled={busy}
-              onClick={() => void askForHelp(2)}>Example + fewer options</button>}
-          </div>}
-          {feedback && <div className={`bl-feedback ${feedback.correct ? 'is-correct' : 'is-incorrect'}`}>
-            <span>{feedback.correct ? 'Correct response' : 'Not quite'}</span>
-            <strong>{feedback.correctTerm}</strong>
-          </div>}
-          {error && <p role="alert">{error}</p>}
-          <div className="bl-response-actions bl-adaptive-actions">
-            {feedback ? <button className="bl-button" onClick={continueAfterFeedback}>Continue <span>→</span></button> : <>
-              <button className="bl-button" disabled={busy || !selected} onClick={() => void answer(selected, false)}>
-                {busy ? 'Saving…' : 'Submit answer'} <span>→</span>
-              </button>
-              <button className="bl-hint-toggle" disabled={busy} onClick={() => void answer(null, true)}>I don’t know</button>
-            </>}
-          </div>
-        </section>
-      </>}
-    </main>
-  </div>
+  const active = view?.status === 'in_progress' ? view : null
+  const sprint = '/quiz?id='+encodeURIComponent(quizId)+'&stage=timing'
+  return <PracticeFrame stage="Build accuracy" title={title} back={back} busy={!!active && busy}
+    exit={active ? 'Exit to map' : 'Pack map'} answered={active ? active.answered + (feedback ? 1 : 0) : undefined}
+    total={active?.total} ready={active ? active.ready+' of '+active.terms+' terms ready' : undefined}>
+    {!view && <section className="pv-result">
+      <h1 role="status">{busy ? 'Preparing your set…' : 'Couldn’t start this set'}</h1>
+      {!busy && <button className="pv-main" onClick={() => void begin()}>Try again</button>}
+    </section>}
+    {view?.status === 'unlocked' && <section className="pv-result">
+      <h1>Accuracy goal reached</h1>
+      <p>You’ve already unlocked fluency practice. Start a sprint or return to your pack map.</p>
+      <div className="pv-actions"><Link className="pv-main" href={sprint}>Choose the term →</Link>
+        <Link href={back}>Pack map</Link></div>
+    </section>}
+    {view?.status === 'completed' && <section className="pv-result" aria-live="polite">
+      <h1>{view.correct} of {view.answered} correct</h1>
+      <p>{view.unlocked ? 'Your accuracy goal is complete.' : 'Your learning set is saved.'}</p>
+      <Readiness ready={view.ready} total={view.terms}/>
+      <div className="pv-actions">
+        {!view.unlocked && <button className="pv-main" onClick={() => void begin()} disabled={busy}>
+          {busy ? 'Preparing…' : 'Start another set →'}
+        </button>}
+        <Link className={view.unlocked ? 'pv-main' : undefined} href={sprint}>Choose the term →</Link>
+      </div>
+    </section>}
+    {active && <Definition key={active.sessionId+':'+active.ordinal} text={active.definition} options={active.options}
+      selected={selected} select={setSelected} busy={busy} example={active.example} feedback={feedback}>
+      <div className="pv-actions">
+        {feedback ? <button autoFocus className="pv-main" onClick={continueAfterFeedback}>
+          {feedback.next.status === 'in_progress' ? 'Next definition →' : 'See results →'}
+        </button> : <>
+          <button className="pv-main" disabled={busy || !selected} onClick={() => void answer(selected,false)}>
+            {busy ? 'Please wait…' : 'Check answer →'}
+          </button>
+          <button disabled={busy} onClick={() => void answer(null,true)}>I don’t know</button>
+        </>}
+      </div>
+      {!feedback && active.supportLevel < 2 && <div className="pv-help">
+        <span>Need a hand?</span>
+        {active.supportLevel === 0 && <button disabled={busy} onClick={() => void askForHelp(1)}>Fewer options</button>}
+        <button disabled={busy} onClick={() => void askForHelp(2)}>Example + fewer options</button>
+      </div>}
+      {!feedback && <p className="pv-note">{active.supportLevel > 0 ?
+        'You’re practising with help. This answer won’t count towards readiness.' :
+        'Answer correctly without help in two completed sessions to make a term ready.'}</p>}
+    </Definition>}
+    {error && <p role="alert">{error}</p>}
+  </PracticeFrame>
 }

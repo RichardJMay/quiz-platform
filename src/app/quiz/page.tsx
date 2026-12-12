@@ -4,6 +4,7 @@ import { useSearchParams } from 'next/navigation'
 import { Suspense, useEffect, useState } from 'react'
 import QuizTakerBanked from '@/components/QuizTakerBanked'
 import QuizTakerBankedTyped from '@/components/QuizTakerBankedTyped'
+import AdaptiveTeaching from '@/components/AdaptiveTeaching'
 import AdaptiveBaseline from '@/components/AdaptiveBaseline'
 import ConceptPractice from '@/components/ConceptPractice'
 import { CONCEPT_PILOT_QUIZ_ID } from '@/lib/concept-practice'
@@ -28,6 +29,7 @@ function QuizLoader() {
   const { user } = useAuth()
 
   const [responseMode, setResponseMode] = useState<ResponseMode>(null)
+  const [pack, setPack] = useState({title:'',back:'/#modules',teach:false})
   const [adaptiveActive, setAdaptiveActive] = useState(false)
   const [loadedQuizId, setLoadedQuizId] = useState<string | null>(null)
   const [loading, setLoading] = useState(true)
@@ -47,7 +49,7 @@ function QuizLoader() {
       try {
         const { data, error } = await supabase
           .from('quizzes')
-          .select('quiz_mode, response_mode')
+          .select('quiz_mode, response_mode, title, category_id')
           .eq('id', quizId)
           .eq('is_listed', true)
           .single()
@@ -56,6 +58,11 @@ function QuizLoader() {
         if (error || !data || data.quiz_mode !== 'banked') {
           setResponseMode(null)
         } else {
+          const details = {
+            title: data.title || 'Fluency',
+            back: data.category_id ? '/category?id='+encodeURIComponent(data.category_id)+'#pack-'+encodeURIComponent(quizId) : '/#modules',
+          }
+          setPack({...details,teach:false})
           const mode = (data.response_mode as ResponseMode) ?? 'options'
           if (mode === 'options' && !contextPractice && !conceptPractice) {
             const { data: settings, error: settingsError } = await supabase
@@ -68,6 +75,7 @@ function QuizLoader() {
                 history.recognisedEarlierTimings || accuracyGate(history.attempts).met
               if (!cancelled) {
                 const timingAvailable = optionsTimingAccess(history.baselineCompleted === true, alreadyFluent)
+                setPack({...details,teach:accuracyPractice && history.baselineCompleted === true})
                 setAdaptiveActive(accuracyPractice || !timingAvailable)
                 setOptionsTiming(!accuracyPractice && timingAvailable)
               }
@@ -119,9 +127,10 @@ function QuizLoader() {
   }
   if (contextPractice) return <QuizTakerBanked key={`${quizId}:context`} contextPractice />
   if (responseMode === 'options' && quizId && adaptiveActive) {
-    return <AdaptiveBaseline quizId={quizId} />
+    if (pack.teach) return <AdaptiveTeaching key={quizId} quizId={quizId} title={pack.title} back={pack.back}/>
+    return <AdaptiveBaseline key={quizId} quizId={quizId} title={pack.title} back={pack.back}/>
   }
-  return responseMode === 'typed' ? <QuizTakerBankedTyped /> : <QuizTakerBanked key={`${quizId}:definitions`} optionsTiming={optionsTiming} />
+  return responseMode === 'typed' ? <QuizTakerBankedTyped /> : <QuizTakerBanked key={`${quizId}:definitions`} optionsTiming={optionsTiming} back={pack.back} />
 }
 
 export default function QuizPage() {

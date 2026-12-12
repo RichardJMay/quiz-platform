@@ -1,6 +1,8 @@
 'use client'
 
 import { useEffect, useMemo, useRef, useState } from 'react'
+import { PracticeFrame, Definition } from './PracticeFrame'
+import Link from 'next/link'
 import { useSearchParams, useRouter } from 'next/navigation'
 import { supabase } from '@/lib/supabase'
 import { useAuth } from '../contexts/AuthContext'
@@ -45,7 +47,7 @@ function shuffle<T>(arr: T[]): T[] {
 const IDLE_TIMEOUT_MS = 5 * 60 * 1000
 const IDLE_WARNING_MS = 4.5 * 60 * 1000
 
-export default function QuizTakerBanked({ contextPractice = false, optionsTiming = false }: { contextPractice?: boolean; optionsTiming?: boolean }) {
+export default function QuizTakerBanked({ contextPractice = false, optionsTiming = false, back = "/#modules" }: { contextPractice?: boolean; optionsTiming?: boolean; back?:string }) {
   const searchParams = useSearchParams()
   const router = useRouter()
   const quizId = searchParams.get('id')
@@ -537,6 +539,79 @@ export default function QuizTakerBanked({ contextPractice = false, optionsTiming
     </main></div>
   }
 
+  // Packs without adaptive teaching use the existing whole-set accuracy rules.
+  if (!contextPractice && selectedQuiz && !optionsTiming) {
+    const title = selectedQuiz.title
+    if (attemptContext?.stage === 'accuracy' && quizCompleted && result) {
+      return <PracticeFrame title={title} stage="Build accuracy" back={back}>
+        <section className="pv-result">
+          <h1>{result.complete ? score+' of '+questions.length+' correct' : 'Set ended'}</h1>
+          <p role="status">{!result.complete ? 'This set ended after inactivity and wasn’t recorded.' :
+            !result.saved ? 'Saving wasn’t confirmed. Check your progress before starting another set.' :
+            accuracyUnlocked ? 'Timed practice is now available.' :
+            assistanceUsed || optionsReduced ? 'Your practice was saved. Try the next set without prompts.' :
+            'Set saved. Answer every item correctly without help in two separate sessions to unlock timed practice.'}</p>
+          {result.saved && itemSaveFailed && <p role="alert">Some individual responses couldn’t be saved.</p>}
+          <div className="pv-actions">
+            <Link className="pv-main" href={back}>Pack map →</Link>
+            <Link href={'/progress?id='+encodeURIComponent(selectedQuiz.id)}>My progress</Link>
+          </div>
+        </section>
+      </PracticeFrame>
+    }
+    if (!questions.length && readyStage === 'accuracy') {
+      return <PracticeFrame title={title} stage="Build accuracy" back={back}>
+        <section className="pv-result">
+          <h1>Match the terms</h1>
+          <p>Choose the term that fits each definition. Correct answers leave the bank. You can ask for help as you go.</p>
+          <p>Get every answer right without help in two separate sessions to unlock timed practice.</p>
+          {pathwayError && <p role="alert">Couldn’t start this set. Please try again.</p>}
+          <div className="pv-actions"><button className="pv-main" onClick={() => startQuiz(selectedQuiz)}>Start practice →</button></div>
+        </section>
+      </PracticeFrame>
+    }
+    if (currentQuestion && attemptContext?.stage === 'accuracy') {
+      const correctTerm = terms.find(t => t.id === currentQuestion.correct_term_id)
+      return <div onMouseMove={startIdleTimers} onKeyDown={startIdleTimers}>
+        <PracticeFrame title={title} stage="Build accuracy" back={back} exit="Exit set" busy={responseSaving || saving}
+          answered={currentQuestionIndex + (showFeedback ? 1 : 0)} total={questions.length} ready={score+' correct'}>
+          {idleWarning && <p role="alert">This session will end soon. <button onClick={() => { startIdleTimers(); setIdleWarning(false) }}>Continue session</button></p>}
+          <Definition key={currentQuestionIndex} text={currentQuestion.question_text} busy={responseSaving || saving}
+            options={options.map(t => ({id:t.id,text:t.term_text}))} selected={selectedTermId} select={setSelectedTermId}
+            feedback={showFeedback ? {correct:selectedTermId===currentQuestion.correct_term_id,
+              correctTerm:correctTerm?.term_text || 'Correct term',explanation:currentQuestion.explanation} : null}>
+            <div className="pv-actions">
+              {showFeedback ? <button autoFocus className="pv-main" onClick={nextQuestion} disabled={saving}>
+                {saving ? 'Saving…' : currentQuestionIndex < questions.length - 1 ? 'Next definition →' : 'See results →'}
+              </button> : <button className="pv-main" onClick={submitAnswer} disabled={!selectedTermId || responseSaving}>
+                {responseSaving ? 'Saving…' : 'Check answer →'}
+              </button>}
+            </div>
+              {attemptContext?.stage === 'accuracy' && !showFeedback &&
+                (Boolean(currentQuestion.hint?.trim()) || remainingTerms.length > 3 || fewerOptions) && <div className="pv-prompts">
+                <button type="button" disabled={responseSaving} className="pv-prompt" aria-expanded={showHelpMenu}
+                  onClick={() => setShowHelpMenu(v => !v)}>{showHelpMenu ? 'Hide prompts' : 'Need a prompt?'}</button>
+                {showHelpMenu && <div className="pv-assist">
+                  <p>You can finish this round with a prompt, but it will not unlock timed practice.</p>
+                  {currentQuestion.hint?.trim() && <button type="button" disabled={responseSaving} className="pv-prompt" onClick={() => {
+                    if (!hintShown) { setHintUsedForItem(true); setHintUsedInAttempt(true); setAssistanceUsed(true) }
+                    setHintShown(v => !v)
+                  }}>{hintShown ? 'Hide hint' : 'Show a hint'}</button>}
+                  {(remainingTerms.length > 3 || fewerOptions) && <button type="button" disabled={responseSaving} className="pv-prompt" onClick={() => {
+                    if (!fewerOptions) { setFewerOptionsUsedForItem(true); setAssistanceUsed(true); setOptionsReduced(true); setSelectedTermId('') }
+                    setFewerOptions(v => !v)
+                  }}>{fewerOptions ? 'Show all options' : 'Show fewer options'}</button>}
+                  {hintShown && <div className="pv-example">{currentQuestion.hint}</div>}
+                </div>}
+              </div>}
+
+            <p className="pv-note">Finish this set before leaving to record your score.</p>
+          </Definition>
+        </PracticeFrame>
+      </div>
+    }
+  }
+
   if (quizCompleted && result) {
     const percentage = result.percentage
     const totalQuizTimeMinutes = result.minutes
@@ -720,24 +795,6 @@ export default function QuizTakerBanked({ contextPractice = false, optionsTiming
                   )
                 })}
               </div>
-
-              {attemptContext?.stage === 'accuracy' && !showFeedback &&
-                (Boolean(currentQuestion.hint?.trim()) || remainingTerms.length > 3 || fewerOptions) && <div className="bl-help-tools">
-                <button type="button" className="bl-hint-toggle" aria-expanded={showHelpMenu}
-                  onClick={() => setShowHelpMenu(v => !v)}>{showHelpMenu ? 'Hide prompts' : 'Need a prompt?'}</button>
-                {showHelpMenu && <div className="bl-help-choices">
-                  <p>You can finish this round with a prompt, but it will not unlock timed practice.</p>
-                  {currentQuestion.hint?.trim() && <button type="button" className="bl-hint-toggle" onClick={() => {
-                    if (!hintShown) { setHintUsedForItem(true); setHintUsedInAttempt(true); setAssistanceUsed(true) }
-                    setHintShown(v => !v)
-                  }}>{hintShown ? 'Hide hint' : 'Show a hint'}</button>}
-                  {(remainingTerms.length > 3 || fewerOptions) && <button type="button" className="bl-hint-toggle" onClick={() => {
-                    if (!fewerOptions) { setFewerOptionsUsedForItem(true); setAssistanceUsed(true); setOptionsReduced(true); setSelectedTermId('') }
-                    setFewerOptions(v => !v)
-                  }}>{fewerOptions ? 'Show all options' : 'Show fewer options'}</button>}
-                  {hintShown && <div className="bl-hint-panel">{currentQuestion.hint}</div>}
-                </div>}
-              </div>}
 
               {showFeedback && (
                 <div className={`bl-feedback ${selectedTermId === currentQuestion.correct_term_id ? 'is-correct' : 'is-incorrect'}`}>
