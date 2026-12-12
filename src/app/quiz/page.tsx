@@ -5,11 +5,14 @@ import { Suspense, useEffect, useState } from 'react'
 import QuizTakerBanked from '@/components/QuizTakerBanked'
 import QuizTakerBankedTyped from '@/components/QuizTakerBankedTyped'
 import AdaptiveBaseline from '@/components/AdaptiveBaseline'
+import ConceptPractice from '@/components/ConceptPractice'
+import { CONCEPT_PILOT_QUIZ_ID } from '@/lib/concept-practice'
 import { supabase } from '@/lib/supabase'
 import { useAuth } from '@/contexts/AuthContext'
 import AuthModal from '@/components/auth/AuthModal'
 import Link from 'next/link'
 import { loadPathwayAttempts } from '@/lib/pathway-client'
+import { optionsTimingAccess } from '@/lib/daily-progress'
 import { accuracyGate } from '@/lib/learning-stage'
 
 type ResponseMode = 'options' | 'typed' | null
@@ -18,6 +21,10 @@ function QuizLoader() {
   const searchParams = useSearchParams()
   const quizId = searchParams.get('id')
   const contextPractice = searchParams.get('stage') === 'context'
+  const conceptPractice = searchParams.get('stage') === 'concept'
+  const accuracyPractice = searchParams.get('stage') === 'accuracy'
+  const requestedTiming = searchParams.get('stage') === 'timing'
+  const [optionsTiming, setOptionsTiming] = useState(false)
   const { user } = useAuth()
 
   const [responseMode, setResponseMode] = useState<ResponseMode>(null)
@@ -31,6 +38,7 @@ function QuizLoader() {
       setLoading(true)
       setResponseMode(null)
       setAdaptiveActive(false)
+      setOptionsTiming(false)
       if (!quizId) {
         setLoading(false)
         setLoadedQuizId(null)
@@ -49,7 +57,7 @@ function QuizLoader() {
           setResponseMode(null)
         } else {
           const mode = (data.response_mode as ResponseMode) ?? 'options'
-          if (mode === 'options' && !contextPractice) {
+          if (mode === 'options' && !contextPractice && !conceptPractice) {
             const { data: settings, error: settingsError } = await supabase
               .from('adaptive_pack_settings').select('enabled').eq('quiz_id', quizId).maybeSingle()
             if (settingsError) throw settingsError
@@ -58,7 +66,11 @@ function QuizLoader() {
               const history = await loadPathwayAttempts(user.id, quizId)
               const alreadyFluent = history.adaptiveFluencyUnlocked ||
                 history.recognisedEarlierTimings || accuracyGate(history.attempts).met
-              if (!cancelled) setAdaptiveActive(!alreadyFluent)
+              if (!cancelled) {
+                const timingAvailable = optionsTimingAccess(history.baselineCompleted === true, alreadyFluent)
+                setAdaptiveActive(accuracyPractice || !timingAvailable)
+                setOptionsTiming(!accuracyPractice && timingAvailable)
+              }
             }
           }
           if (!cancelled) setResponseMode(mode)
@@ -78,7 +90,7 @@ function QuizLoader() {
 
     void fetchMode()
     return () => { cancelled = true }
-  }, [quizId, user?.id, contextPractice])
+  }, [quizId, user?.id, contextPractice, conceptPractice, accuracyPractice, requestedTiming])
 
   if (loading || loadedQuizId !== quizId) {
     return (
@@ -101,11 +113,15 @@ function QuizLoader() {
   }
 
   if (contextPractice && responseMode === 'typed') return <p>Practice questions use the options pack.</p>
+  if (conceptPractice) {
+    if (responseMode === 'options' && quizId === CONCEPT_PILOT_QUIZ_ID) return <ConceptPractice key={quizId} quizId={quizId} />
+    return <p>Examples and nonexamples are not available for this pack yet.</p>
+  }
   if (contextPractice) return <QuizTakerBanked key={`${quizId}:context`} contextPractice />
   if (responseMode === 'options' && quizId && adaptiveActive) {
     return <AdaptiveBaseline quizId={quizId} />
   }
-  return responseMode === 'typed' ? <QuizTakerBankedTyped /> : <QuizTakerBanked key={`${quizId}:definitions`} />
+  return responseMode === 'typed' ? <QuizTakerBankedTyped /> : <QuizTakerBanked key={`${quizId}:definitions`} optionsTiming={optionsTiming} />
 }
 
 export default function QuizPage() {

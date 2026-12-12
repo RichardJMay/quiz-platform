@@ -1,3 +1,4 @@
+import { optionsAimDate, OPTIONS_FLUENCY_AIM } from '../../lib/daily-progress'
 import { accuracyGate, type PathwayAttempt } from '../../lib/learning-stage'
 
 export type AttemptPurpose = 'accuracy_probe' | 'accuracy_practice' | 'fluency_probe' | 'fluency_practice' | null
@@ -34,7 +35,7 @@ export type CumulativePoint = {
   fluencyMastered: number
 }
 
-export const aims: Record<ResponseMode, number> = { options: 15, typed: 6 }
+export const aims: Record<ResponseMode, number> = { options: OPTIONS_FLUENCY_AIM, typed: 6 }
 
 export function dayKey(attempt: ProgressAttempt): string {
   return attempt.learner_local_date || attempt.completed_day_ldn || attempt.completed_at.slice(0, 10)
@@ -84,6 +85,11 @@ export function cumulativeRecord(rows: readonly ProgressAttempt[]): CumulativePo
   const accuracyMastered = new Set<string>()
   const fluencyMastered = new Set<string>()
   const firstDailyFluency = new Set(fluencyPoints(rows).filter(point => point.dailyProbe).map(point => point.attempt.id))
+  const optionsEvidence = new Map<string, string>()
+  for (const quizId of new Set(completed.filter(r => r.quizzes?.response_mode !== 'typed').map(r => r.quiz_id))) {
+    const date = optionsAimDate(completed.filter(r => r.quiz_id === quizId))
+    if (date) optionsEvidence.set(quizId, date)
+  }
   const totals = new Map<string, CumulativePoint>()
 
   for (const row of completed) {
@@ -111,8 +117,10 @@ export function cumulativeRecord(rows: readonly ProgressAttempt[]): CumulativePo
     }
 
     const mode = row.quizzes?.response_mode === 'typed' ? 'typed' : 'options'
-    if (accuracyMastered.has(key) && !fluencyMastered.has(key) && firstDailyFluency.has(row.id) &&
-      Number(row.correct_answers) === Number(row.total_questions) && Number(row.fluency_rate) >= aims[mode]) {
+    if (accuracyMastered.has(key) && !fluencyMastered.has(key) && (mode === 'options' ? Boolean(optionsEvidence.get(key) && row.completed_at >= optionsEvidence.get(key)!) : firstDailyFluency.has(row.id)) &&
+      (mode === 'options' || (Number(row.correct_answers) === Number(row.total_questions) && Number(row.fluency_rate) >= aims.typed &&
+      !row.assistance_used && !row.hint_used_any && !row.fewer_options_used &&
+      (row.attempt_purpose === null || (row.completed === true && row.independent === true))))) {
       fluencyMastered.add(key)
       point.fluencyMastered += 1
     }

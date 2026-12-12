@@ -280,29 +280,29 @@ export default function LandingPage() {
             <div className="bl-container">
               <div className="bl-section-heading">
                 <div><p className="bl-kicker">What makes it different</p><h2>A learning system, not just a term bank.</h2></div>
-                <p>Build accuracy with support, develop fluency, then practise using the terms in context across all 33 current packs.</p>
+                <p>Use learning sets and daily timings to build accuracy and pace, then practise the terms in context across all 33 current packs.</p>
               </div>
               <div className="bl-feature-grid">
-                <Link className="bl-feature-card bl-feature-link" href="/how-it-works#accuracy">
-                  <span className="bl-feature-code">01 / ACCURACY FIRST</span>
+                <Link className="bl-feature-card bl-feature-link" href="/science#adaptive">
+                  <span className="bl-feature-code">01 / ADAPTIVE PRACTICE</span>
                   <h3>Learn what needs work.</h3>
                   <p>Start with a check of every term. Adaptive practice focuses on the terms that need attention, with familiar items mixed in for review.</p>
                   <div className="bl-feature-tags"><span>Baseline</span><span>Targeted practice</span></div>
-                  <span className="bl-feature-more">How accuracy practice works <ArrowRight size={16} aria-hidden="true" /></span>
+                  <span className="bl-feature-more">Why practice is tailored <ArrowRight size={16} aria-hidden="true" /></span>
                 </Link>
-                <Link className="bl-feature-card bl-feature-link" href="/how-it-works#support">
+                <Link className="bl-feature-card bl-feature-link" href="/science#support">
                   <span className="bl-feature-code">02 / SUPPORT TO INDEPENDENCE</span>
                   <h3>Help when you need it.</h3>
                   <p>Use fewer options or study an example alongside the definition. Later answers without help show which terms you can identify independently.</p>
                   <div className="bl-feature-tags"><span>Study examples</span><span>Independent checks</span></div>
-                  <span className="bl-feature-more">How support and readiness work <ArrowRight size={16} aria-hidden="true" /></span>
+                  <span className="bl-feature-more">Why support and checks matter <ArrowRight size={16} aria-hidden="true" /></span>
                 </Link>
-                <Link className="bl-feature-card bl-feature-link" href="/how-it-works#fluency">
+                <Link className="bl-feature-card bl-feature-link" href="/science#fluency">
                   <span className="bl-feature-code">03 / FLUENCY AND PROGRESS</span>
                   <h3>Build speed. See progress.</h3>
-                  <p>Once accuracy is established, practise in short timed sessions. Track accuracy and response rate separately for options and typed answers.</p>
+                  <p>After baseline, take short options timings alongside learning sets. Track accuracy and response rate separately for options and typed answers.</p>
                   <div className="bl-feature-tags"><span>Timed practice</span><span>Learning records</span></div>
-                  <span className="bl-feature-more">How fluency is tracked <ArrowRight size={16} aria-hidden="true" /></span>
+                  <span className="bl-feature-more">Why accuracy and pace matter <ArrowRight size={16} aria-hidden="true" /></span>
                 </Link>
               </div>
             </div>
@@ -313,7 +313,8 @@ export default function LandingPage() {
               <p className="bl-kicker">Built from behavioural science</p>
               <h2>Serious practice. Clear feedback. No gimmicks.</h2>
               <p>BehaviorLingo is created by Dr Richard May, BCBA-D and Associate Professor of Behaviour Analysis, to bring fluency-based learning into everyday professional study.</p>
-              <a href="https://richardjmay.github.io/" target="_blank" rel="noopener noreferrer">About Dr May <ArrowRight size={16} /></a>
+              <div className="bl-credibility-links"><Link href="/science">Explore The Science <ArrowRight size={16} aria-hidden="true" /></Link>
+              <a href="https://richardjmay.github.io/" target="_blank" rel="noopener noreferrer">About Dr May <ArrowRight size={16} /></a></div>
             </div>
         </section>
       </main>
@@ -324,7 +325,7 @@ export default function LandingPage() {
         <div className="bl-container bl-footer-inner">
           <div><div className="bl-footer-wordmark">behavior<span>lingo</span></div><p>Fluency training for behaviour analysis.</p></div>
           <div className="bl-footer-links">
-            <Link href="/how-it-works">How it works</Link><button onClick={() => router.push('/privacy')}>Privacy</button><button onClick={() => router.push('/terms')}>Terms</button>
+            <Link href="/how-it-works">How it works</Link><Link href="/science">The Science</Link><button onClick={() => router.push('/privacy')}>Privacy</button><button onClick={() => router.push('/terms')}>Terms</button>
             <a href="https://richardjmay.github.io/" target="_blank" rel="noopener noreferrer">Dr May</a>
           </div>
           <span className="bl-copyright">© 2026 BehaviorLingo</span>

@@ -43,7 +43,7 @@ function ReadinessComparison({ baseline, summary }: {
       </g>)}
       <text x="10" y="145" transform="rotate(-90 10 145)" textAnchor="middle" className="bl-chart-axis">Terms</text>
     </svg>
-    <p>The baseline assessed {baseline.total} terms. Readiness counts terms answered without help in two completed sets and ready now.
+    <p>The baseline assessed {baseline.total} terms. Readiness counts terms answered without help in two completed sessions and ready now. Independent accuracy checks and unassisted options timing answers both count.
       {baseline.total !== summary.totalTerms ? ` The pack currently contains ${summary.totalTerms} terms.` : ''}</p>
   </div>
 }
@@ -154,9 +154,10 @@ export default function AdaptiveBaseline({ quizId }: { quizId: string }) {
         {summary ? <ReadinessComparison baseline={view} summary={summary} />
           : summaryError ? <p role="alert">Could not load your current term readiness. Your baseline was {view.correct} of {view.total}; try reloading this page.</p>
             : <p>Loading your current term readiness…</p>}
-        <p>Continue with a short learning set, or return later. Your progress is saved.</p>
+        <p>Choose a learning set to strengthen your terms, or a daily timing to measure whole-pack progress. Your progress is saved.</p>
         <div className="bl-response-actions">
           <button className="bl-button" onClick={() => setLearning(true)}>Start a learning set <span>→</span></button>
+          <button className="bl-button" onClick={() => window.location.assign(`/quiz?id=${quizId}&stage=timing`)}>Take a daily timing <span>→</span></button>
           <button className="bl-hint-toggle" onClick={() => router.push('/')}>Return to modules</button>
         </div>
       </section> : <>

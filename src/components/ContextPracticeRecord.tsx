@@ -4,13 +4,15 @@ import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import { useAuth } from '@/contexts/AuthContext'
 import { supabase } from '@/lib/supabase'
+import ConceptPracticeRecord from '@/components/ConceptPracticeRecord'
+import { CONCEPT_PILOT_QUIZ_ID } from '@/lib/concept-practice'
 
 type ContextTiming = {
   id: string; total_questions: number; correct_answers: number;
   accuracy_percentage: number; fluency_rate: number; completed_at: string;
 }
 
-export default function ContextPracticeRecord({ quizId }: { quizId: string }) {
+function LegacyContextPracticeRecord({ quizId }: { quizId: string }) {
   const { user } = useAuth()
   const [record, setRecord] = useState<{ quizId: string; unlocked: boolean; rows: ContextTiming[] } | null>(null)
   const [failed, setFailed] = useState(false)
@@ -45,7 +47,7 @@ export default function ContextPracticeRecord({ quizId }: { quizId: string }) {
     </div>
     {failed ? <p role="alert">Could not load practice questions. Reload to try again.</p>
       : !current ? <p role="status">Checking practice questions…</p>
-        : !current.unlocked ? <div className="bl-fluency-locked"><p>Reach 100% accuracy and 15 correct responses per minute in the first options timing of a day to unlock practice questions.</p></div>
+        : !current.unlocked ? <div className="bl-fluency-locked"><p>Get every term ready, then reach 100% and 14 correct/min on your first daily options timing, or average 14 correct/min across three consecutive independent timings on one day, each at 100%.</p></div>
           : <>
             <p className="bl-chart-note">These timings involve reading scenarios. They are recorded separately from definition fluency, with no response-rate aim applied.</p>
             {current.rows.length ? <>
@@ -60,4 +62,11 @@ export default function ContextPracticeRecord({ quizId }: { quizId: string }) {
             </> : <p>No practice-question timings yet. Your first run will appear here.</p>}
           </>}
   </section>
+}
+
+export default function ContextPracticeRecord({ quizId }: { quizId: string }) {
+  return <>
+    <LegacyContextPracticeRecord quizId={quizId} />
+    {quizId === CONCEPT_PILOT_QUIZ_ID && <ConceptPracticeRecord quizId={quizId} />}
+  </>
 }

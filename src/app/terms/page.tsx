@@ -18,7 +18,7 @@ export default function TermsPage() {
       </section>
       <section>
         <h2 className="text-xl font-semibold mb-2">Privacy and contact</h2>
-        <p>See the <a href="/privacy" className="underline">Privacy Notice</a> for how your information is used. Questions can be sent to <a className="underline" href="mailto:richard.may@southwales.ac.uk">richard.may@southwales.ac.uk</a>.</p>
+        <p>See the <a href="/privacy" className="underline">Privacy Notice</a> for how your information is used. Questions can be sent to <a className="underline" href="mailto:support@behaviorlingo.com">support@behaviorlingo.com</a>.</p>
       </section>
     </LegalLayout>
   )

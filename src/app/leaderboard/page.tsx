@@ -80,6 +80,7 @@ function computeBestAndCurrentStreak(londonDayKeys: string[]): { best: number; c
 export default function LeaderboardPage() {
   const { user, loading: authLoading } = useAuth();
   const router = useRouter();
+  const [mode, setMode] = useState<'options' | 'typed'>('options');
   const [rows, setRows] = useState<LeaderRow[]>([]);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState(false);
@@ -104,9 +105,10 @@ export default function LeaderboardPage() {
             quiz_id,
             fluency_rate,
             completed_at,
-            quizzes!inner(title)
+            quizzes!inner(title, response_mode)
           `)
-          .eq('user_id', user.id);
+          .eq('user_id', user.id)
+          .eq('quizzes.response_mode', mode);
 
         if (error) throw error;
 
@@ -165,7 +167,15 @@ export default function LeaderboardPage() {
       }
     })();
     return () => { cancelled = true; };
-  }, [user?.id, authLoading, router]);
+  }, [user?.id, authLoading, router, mode]);
+
+  const selectMode = (nextMode: 'options' | 'typed') => {
+    if (mode === nextMode) return;
+    setLoading(true);
+    setLoadError(false);
+    setRows([]);
+    setMode(nextMode);
+  };
 
   const topSpots = rows.filter(row => row.globalBestRaw !== null && row.yourBestRaw >= row.globalBestRaw).length;
   const longestStreak = rows.length ? Math.max(...rows.map(row => row.yourBestStreak)) : 0;
@@ -204,6 +214,25 @@ export default function LeaderboardPage() {
           </div>
         </section>
 
+        <div className="bl-mobile-mode-switch bl-practice-mode-switch" role="tablist"
+          aria-label="Leaderboard format" style={{ gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', width: 'min(340px, 100%)' }}>
+          {(['options', 'typed'] as const).map(value => (
+            <button key={value} id={`board-tab-${value}`} role="tab"
+              aria-selected={mode === value} aria-controls="leaderboard-records"
+              tabIndex={mode === value ? 0 : -1}
+              onClick={() => selectMode(value)}
+              onKeyDown={event => {
+                if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return;
+                event.preventDefault();
+                const next = event.key === 'Home' ? 'options' : event.key === 'End' ? 'typed' : mode === 'options' ? 'typed' : 'options';
+                selectMode(next);
+                document.getElementById(`board-tab-${next}`)?.focus();
+              }}>
+              {value === 'options' ? 'Options' : 'Typed'}
+            </button>
+          ))}
+        </div>
+
         {!loading && rows.length > 0 && (
           <section className="bl-leaderboard-summary" aria-label="Leaderboard summary">
             <div>
@@ -224,10 +253,10 @@ export default function LeaderboardPage() {
           </section>
         )}
 
-        <section className="bl-leaderboard-panel">
+        <section className="bl-leaderboard-panel" id="leaderboard-records" role="tabpanel" aria-labelledby={`board-tab-${mode}`} tabIndex={0}>
           <div className="bl-panel-heading bl-panel-heading-compact">
             <div>
-              <p className="bl-kicker">Your fluency packs</p>
+              <p className="bl-kicker">{mode === 'options' ? 'Your options packs' : 'Your typed packs'}</p>
               <h2>Personal records</h2>
             </div>
             <span className="bl-board-units">Correct / minute</span>
@@ -249,7 +278,7 @@ export default function LeaderboardPage() {
             <div className="bl-board-message">
               <span>NO_TIMINGS_RECORDED</span>
               <strong>Your first score starts the board.</strong>
-              <p>Complete a fluency pack and its personal best will appear here automatically.</p>
+              <p>Complete a {mode === 'options' ? 'options' : 'typed'} timing and its personal best will appear here automatically.</p>
               <Link href="/" className="bl-button">Choose a pack <span>→</span></Link>
             </div>
           ) : (

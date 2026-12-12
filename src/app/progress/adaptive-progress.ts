@@ -1,3 +1,4 @@
+import { optionsAimDate } from '../../lib/daily-progress'
 import type { CumulativePoint, ProgressAttempt } from './progress-records'
 
 export type AdaptiveSessionRecord = {
@@ -17,6 +18,11 @@ export type AdaptiveTrialRecord = {
   is_standard_format: boolean
   is_correct: boolean | null
   answered_at: string
+}
+
+export type TimingTermEvidence = {
+  attempt_id: string; quiz_id: string; term_id: string; ordinal: number;
+  independent: boolean; is_correct: boolean; completed_at: string;
 }
 
 export type AdaptiveUnlock = { quiz_id: string; fluency_unlocked_at: string }
@@ -62,16 +68,19 @@ export function adaptiveAccuracyAttempts(
     })
 }
 
-export function termEvidence(trials: readonly AdaptiveTrialRecord[], completedSessionIds: ReadonlySet<string>) {
+export function termEvidence(trials: readonly AdaptiveTrialRecord[], completedSessionIds: ReadonlySet<string>, timings: readonly TimingTermEvidence[] = [], completedTimes: ReadonlyMap<string, string> = new Map()) {
   const byTerm = new Map<string, { sessions: Set<string>; latestCorrect: boolean | null }>()
-  const sorted = trials.filter(row => completedSessionIds.has(row.session_id) &&
+  const adaptive = trials.filter(row => completedSessionIds.has(row.session_id) &&
     row.is_standard_format && row.support_level === 0 && row.is_correct !== null)
-    .slice().sort((a, b) => a.answered_at.localeCompare(b.answered_at))
+    .map(row => ({ termId: row.term_id, session: `adaptive:${row.session_id}`, correct: row.is_correct!, at: completedTimes.get(row.session_id) ?? row.answered_at, answeredAt: row.answered_at, ordinal: 0 }))
+  const timed = timings.filter(row => row.independent).map(row => ({ termId: row.term_id,
+    session: `timing:${row.attempt_id}`, correct: row.is_correct, at: row.completed_at, answeredAt: row.completed_at, ordinal: row.ordinal }))
+  const sorted = [...adaptive, ...timed].sort((a, b) => a.at.localeCompare(b.at) || a.answeredAt.localeCompare(b.answeredAt) || a.session.localeCompare(b.session) || a.ordinal - b.ordinal)
   for (const row of sorted) {
-    const item = byTerm.get(row.term_id) || { sessions: new Set<string>(), latestCorrect: null }
-    if (row.is_correct) item.sessions.add(row.session_id)
-    item.latestCorrect = row.is_correct
-    byTerm.set(row.term_id, item)
+    const item = byTerm.get(row.termId) || { sessions: new Set<string>(), latestCorrect: null }
+    if (row.correct) item.sessions.add(row.session)
+    item.latestCorrect = row.correct
+    byTerm.set(row.termId, item)
   }
   return byTerm
 }
@@ -81,6 +90,7 @@ export function termEvidence(trials: readonly AdaptiveTrialRecord[], completedSe
 export function cumulativeWithAdaptive(
   oldPoints: readonly CumulativePoint[], sessions: readonly AdaptiveSessionRecord[],
   unlocks: readonly AdaptiveUnlock[], legacyMasteredQuizIds: ReadonlySet<string>,
+  timings: readonly ProgressAttempt[] = [], legacyFluentQuizIds: ReadonlySet<string> = new Set(),
 ): CumulativePoint[] {
   const days = new Map<string, { daily: number; accuracy: number; fluency: number }>()
   const entry = (day: string) => {
@@ -109,6 +119,15 @@ export function cumulativeWithAdaptive(
       seen.add(unlock.quiz_id)
     }
   }
+  // Access to timings is open after baseline; mastery still needs accuracy AND qualifying aim evidence.
+  const seenFluent = new Set(legacyFluentQuizIds)
+  for (const unlock of unlocks) {
+    if (seenFluent.has(unlock.quiz_id)) continue
+    const aimDate = optionsAimDate(timings.filter(t => t.quiz_id === unlock.quiz_id))
+    if (!aimDate) continue
+    entry((aimDate > unlock.fluency_unlocked_at ? aimDate : unlock.fluency_unlocked_at).slice(0, 10)).fluency += 1
+    seenFluent.add(unlock.quiz_id)
+  }
   let completed = 0
   let accuracyMastered = 0
   let fluencyMastered = 0
@@ -118,4 +137,12 @@ export function cumulativeWithAdaptive(
     fluencyMastered += delta.fluency
     return { day, dailyCompleted: delta.daily, completed, accuracyMastered, fluencyMastered }
   })
+}
+
+/** Latest qualifying errors take priority over historical success counts. */
+export function readinessStatus(certified: boolean, successfulSessions: number, latestCorrect: boolean | null) {
+  if (latestCorrect === false) return { color: 'red', label: 'Needs practice' }
+  if (certified) return { color: 'green', label: 'Ready' }
+  if (successfulSessions > 0) return { color: 'amber', label: 'Check again' }
+  return { color: 'red', label: 'Needs practice' }
 }

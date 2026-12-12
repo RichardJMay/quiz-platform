@@ -6,6 +6,7 @@ import { supabase } from '@/lib/supabase'
 import { useAuth } from '../contexts/AuthContext'
 import { getPackGuide } from '@/lib/quiz-pathway'
 import { loadPathwayAttempts, nextAttemptContext, learnerLocalDate, type AttemptContext } from '@/lib/pathway-client'
+import { gradeTypedAnswer } from '@/lib/typed-answer'
 import { accuracyGate, firstLetterPrompt, fluencyPurposeForDay, type PathwayAttempt } from '@/lib/learning-stage'
 
 interface Quiz {
@@ -40,9 +41,6 @@ function shuffle<T>(arr: T[]): T[] {
 
 const IDLE_TIMEOUT_MS = 5 * 60 * 1000
 const IDLE_WARNING_MS = 4.5 * 60 * 1000
-
-const normalize = (s: string) =>
-  s.toLowerCase().trim().replace(/\s+/g, ' ').replace(/[“”‘’]/g, '"')
 
 async function adaptiveReceptiveAccess(userId: string, typedQuizId: string) {
   const { data: link, error: linkError } = await supabase.from('adaptive_pack_links')
@@ -96,6 +94,7 @@ export default function QuizTakerBankedTyped() {
   const finishingRef = useRef(false)
   const [loading, setLoading] = useState(false)
   const [startTime, setStartTime] = useState<Date | null>(null)
+  const endTimeRef = useRef<number | null>(null)
 
   const [tick, setTick] = useState(0)
 
@@ -222,6 +221,7 @@ export default function QuizTakerBankedTyped() {
       setQuizCompleted(false)
       setResult(null)
       finishingRef.current = false
+      endTimeRef.current = null
       setStartTime(new Date())
 
       startIdleTimers()
@@ -241,7 +241,7 @@ export default function QuizTakerBankedTyped() {
 
   const getCurrentFluencyRate = () => {
     if (!startTime) return 0
-    const elapsedMinutes = (Date.now() - startTime.getTime()) / (1000 * 60)
+    const elapsedMinutes = ((endTimeRef.current ?? Date.now()) - startTime.getTime()) / (1000 * 60)
     return elapsedMinutes > 0 ? score / elapsedMinutes : 0
   }
   const currentRate = useMemo(() => getCurrentFluencyRate(), [score, startTime, tick])
@@ -256,7 +256,7 @@ export default function QuizTakerBankedTyped() {
     if (idleWarnTimerRef.current) { clearTimeout(idleWarnTimerRef.current); idleWarnTimerRef.current = null }
   }
   const startIdleTimers = () => {
-    if (finishingRef.current) return
+    if (finishingRef.current || endTimeRef.current !== null) return
     clearIdleTimers()
     setIdleWarning(false)
     idleWarnTimerRef.current = setTimeout(() => setIdleWarning(true), attemptContext?.stage === 'accuracy' ? 29.5 * 60 * 1000 : IDLE_WARNING_MS)
@@ -295,20 +295,19 @@ export default function QuizTakerBankedTyped() {
 
   const gradeTyped = (): { isCorrect: boolean; matchedTermId?: string } => {
     if (!currentQuestion || !correctTerm) return { isCorrect: false }
-    const t = normalize(typed)
-    if (!t) return { isCorrect: false }
-
-    const candidates = [correctTerm.term_text]
-      .map(normalize)
-      .filter(Boolean)
-
-    const isCorrect = candidates.includes(t)
-    return { isCorrect, matchedTermId: isCorrect ? correctTerm.id : undefined }
+    return gradeTypedAnswer(typed, correctTerm.id, terms)
   }
 
   const submitAnswer = async () => {
     if (!currentQuestion || !user || submittingRef.current || finishingRef.current) return
     submittingRef.current = true
+    // Freeze the clock before feedback or any response-saving network request.
+    // The final response ends the timing, whether it is correct or incorrect.
+    if (currentQuestionIndex === questions.length - 1) {
+      endTimeRef.current = Date.now()
+      clearIdleTimers()
+      setIdleWarning(false)
+    }
     setResponseSaving(true)
 
     const { isCorrect, matchedTermId } = gradeTyped()
@@ -356,7 +355,7 @@ export default function QuizTakerBankedTyped() {
     if (finishingRef.current || !selectedQuiz || !startTime || questions.length === 0) return
     finishingRef.current = true
     clearIdleTimers()
-    const totalTimeMinutes = Math.max(0, (Date.now() - startTime.getTime()) / (1000 * 60))
+    const totalTimeMinutes = Math.max(0, ((endTimeRef.current ?? Date.now()) - startTime.getTime()) / (1000 * 60))
     const accuracyPercentage = Math.round((score / questions.length) * 100)
     const fluencyRate = attemptContext?.stage === 'fluency' && totalTimeMinutes > 0 ? score / totalTimeMinutes : 0
     setSaving(complete)
@@ -429,6 +428,7 @@ export default function QuizTakerBankedTyped() {
     setResult(null)
     finishingRef.current = false
     setStudentName('')
+    endTimeRef.current = null
     setStartTime(null)
     setAttemptContext(null)
     setPathwayError(false)
@@ -550,7 +550,7 @@ export default function QuizTakerBankedTyped() {
               <span>How this pack works</span>
               <ol>
                 <li><b>01</b><p>Read the definition and type the matching term.</p></li>
-                <li><b>02</b><p>Type the term as listed in the pack. Letter case and extra spaces do not matter.</p></li>
+                <li><b>02</b><p>Type the term as listed in the pack. Letter case, spaces and hyphens do not matter. Small spelling slips in longer terms are accepted when the answer is unambiguous.</p></li>
                 <li><b>03</b><p>Use the letter prompt when you need help. Prompted runs are recorded as supported practice.</p></li>
                 <li><b>04</b><p>Work accurately and build toward {threshold} correct responses per minute.</p></li>
               </ol>

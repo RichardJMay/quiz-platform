@@ -7,6 +7,8 @@ import AuthModal from '@/components/auth/AuthModal'
 import { useAuth } from '@/contexts/AuthContext'
 import { ArrowLeft } from 'lucide-react'
 import { getPackGuide, pathwayOrder } from '@/lib/quiz-pathway'
+import { CONCEPT_PILOT_QUIZ_ID } from '@/lib/concept-practice'
+import { firstAimDate, optionsAimDate, OPTIONS_FLUENCY_AIM } from '@/lib/daily-progress'
 import { unlockedOptionsPacks, type UnlockAttempt } from '@/lib/options-unlock'
 
 type QuizMode = 'mcq' | 'banked'
@@ -31,6 +33,8 @@ interface Category {
 }
 
 interface AttemptRow {
+  id: string
+  total_time_minutes: number
   quiz_id: string
   accuracy_percentage: number
   fluency_rate: number
@@ -49,13 +53,15 @@ function CategoryPageContent() {
   const [performanceUserId, setPerformanceUserId] = useState<string | null>(null)
   const [typedLinks, setTypedLinks] = useState<Record<string, string>>({})
   const [contextPacks, setContextPacks] = useState<Set<string>>(new Set())
+  const [testPacks, setTestPacks] = useState<Set<string>>(new Set())
+  const [aimPacks, setAimPacks] = useState<Set<string>>(new Set())
   const [unlockedOptions, setUnlockedOptions] = useState<Set<string>>(new Set())
   const [accessLoading, setAccessLoading] = useState(false)
   const [accessError, setAccessError] = useState(false)
   const [loading, setLoading] = useState(true)
   const [authModalOpen, setAuthModalOpen] = useState(false)
   const [authMode, setAuthMode] = useState<'login' | 'register' | 'reset'>('login')
-  const [practiceMode, setPracticeMode] = useState<'options' | 'typed' | 'context'>('options')
+  const [practiceMode, setPracticeMode] = useState<'options' | 'typed' | 'context' | 'concept'>('options')
 
   const router = useRouter()
   const searchParams = useSearchParams()
@@ -100,7 +106,9 @@ function CategoryPageContent() {
       setPerfByQuiz({})
       setTypedLinks({})
       setUnlockedOptions(new Set())
+      setAimPacks(new Set())
       setContextPacks(new Set())
+      setTestPacks(new Set())
       setAccessError(false)
       if (!user || quizzes.length === 0) return
       setAccessLoading(true)
@@ -108,23 +116,26 @@ function CategoryPageContent() {
         const records: Array<AttemptRow & UnlockAttempt> = []
         for (let offset = 0; ; offset += 500) {
           const { data, error } = await supabase.from('quiz_attempts')
-            .select('quiz_id, accuracy_percentage, fluency_rate, completed_at, completed_day_ldn, attempt_purpose, session_id, completed, independent, assistance_used, terminal_option_condition, correct_answers, total_questions, learner_local_date')
+            .select('id, total_time_minutes, quiz_id, accuracy_percentage, fluency_rate, completed_at, completed_day_ldn, attempt_purpose, session_id, completed, independent, assistance_used, terminal_option_condition, correct_answers, total_questions, learner_local_date, hint_used_any, fewer_options_used')
             .eq('user_id', user.id).order('completed_at', { ascending: true })
             .range(offset, offset + 499)
           if (error) throw error
           records.push(...((data || []) as Array<AttemptRow & UnlockAttempt>))
           if (!data || data.length < 500) break
         }
-        const [linkResult, progressResult, contextResult] = await Promise.all([
+        const [linkResult, progressResult, contextResult, testResult] = await Promise.all([
           supabase.from('adaptive_pack_links').select('typed_quiz_id, options_quiz_id'),
           supabase.from('adaptive_pack_progress').select('quiz_id').eq('user_id', user.id),
           supabase.rpc('context_practice_packs'),
+          supabase.from('practice_test_access').select('quiz_id').eq('user_id', user.id).gt('expires_at', new Date().toISOString()),
         ])
         if (linkResult.error) throw linkResult.error
         if (progressResult.error) throw progressResult.error
         if (contextResult.error) throw contextResult.error
+        if (testResult.error) throw testResult.error
         if (cancelled) return
         setContextPacks(new Set((contextResult.data || []) as string[]))
+        setTestPacks(new Set((testResult.data || []).map(r => r.quiz_id)))
         setTypedLinks(Object.fromEntries((linkResult.data || []).map(row => [row.typed_quiz_id, row.options_quiz_id])))
         setUnlockedOptions(unlockedOptionsPacks(records, new Set((progressResult.data || []).map(row => row.quiz_id))))
 
@@ -146,6 +157,7 @@ function CategoryPageContent() {
           }
         }
       })
+      setAimPacks(new Set(quizzes.filter(quiz => (quiz.response_mode === 'typed' ? firstAimDate(records.filter(r => r.quiz_id === quiz.id), 6) : optionsAimDate(records.filter(r => r.quiz_id === quiz.id)))).map(q => q.id)))
       setPerfByQuiz(stats)
       setPerformanceUserId(user.id)
       } catch (error) {
@@ -167,7 +179,7 @@ function CategoryPageContent() {
     }
     if (navigatingRef.current) return
     navigatingRef.current = true
-    router.push(`/quiz?id=${quizId}${practiceMode === 'context' ? '&stage=context' : ''}`)
+    router.push(`/quiz?id=${quizId}${practiceMode === 'concept' ? '&stage=concept' : practiceMode === 'context' ? '&stage=context' : ''}`)
     setTimeout(() => {
       navigatingRef.current = false
     }, 2000)
@@ -204,13 +216,13 @@ function CategoryPageContent() {
     const performance = perfByQuiz[quiz.id]
     const accuracy = performance?.bestAccuracy ?? null
     const fluency = performance?.bestFluency ?? null
-    const mode = practiceMode === 'context' ? 'Context' : quiz.response_mode === 'typed' ? 'Typed' : 'Options'
-    const aim = mode === 'Typed' ? 6 : 15
+    const mode = practiceMode === 'concept' ? 'Concept' : practiceMode === 'context' ? 'Context' : quiz.response_mode === 'typed' ? 'Typed' : 'Options'
+    const aim = mode === 'Typed' ? 6 : OPTIONS_FLUENCY_AIM
 
     let state: 'learning' | 'accurate' | 'fluent' = 'learning'
     let stateLabel = accuracy === null ? 'Not yet practised' : 'Building'
-    if (mode === 'Context') { state = 'accurate'; stateLabel = 'Unlocked' }
-    else if (accuracy === 100 && (fluency ?? 0) >= aim) {
+    if (mode === 'Context' || mode === 'Concept') { state = 'accurate'; stateLabel = testPacks.has(quiz.id) ? 'Test access' : 'Unlocked' }
+    else if (aimPacks.has(quiz.id) && (mode === 'Typed' || unlockedOptions.has(quiz.id))) {
       state = 'fluent'
       stateLabel = 'Fluent'
     } else if (mode === 'Options' && unlockedOptions.has(quiz.id)) {
@@ -239,7 +251,7 @@ function CategoryPageContent() {
         <div className="bl-quiz-card-bottom">
           <span className="bl-access-label">Account access</span>
           <button className="bl-button bl-card-action" onClick={() => startQuiz(quiz.id)}>
-            {mode === 'Context' ? 'Practice questions' : mode === 'Typed' ? 'Start sprint' : 'Practise options'}
+            {mode === 'Concept' ? 'Examples and nonexamples' : mode === 'Context' ? 'Terms in context' : mode === 'Typed' ? 'Start sprint' : 'Practise options'}
           </button>
         </div>
       </article>
@@ -253,7 +265,7 @@ function CategoryPageContent() {
     description,
     items,
   }: {
-    mode: 'options' | 'typed' | 'context'
+    mode: 'options' | 'typed' | 'context' | 'concept'
     code: string
     title: string
     description: string
@@ -267,7 +279,7 @@ function CategoryPageContent() {
         ? guided.find(item => perfByQuiz[item.id]?.bestAccuracy === null)
           ?? guided.find(item => {
             const stats = perfByQuiz[item.id]
-            return stats && (stats.bestAccuracy !== 100 || (stats.bestFluency ?? 0) < (mode === 'typed' ? 6 : 15))
+            return stats && (stats.bestAccuracy !== 100 || (stats.bestFluency ?? 0) < (mode === 'typed' ? 6 : OPTIONS_FLUENCY_AIM))
           })
           ?? guided[0]
         : undefined
@@ -287,7 +299,7 @@ function CategoryPageContent() {
         <strong aria-label={`${items.length} practice sets`}>{items.length}</strong>
       </div>
       {items.length === 0 ? (
-        <div className="bl-column-empty">{mode === 'context' ? accessError ? 'Could not check access. Please reload this page.' : accessLoading ? 'Checking practice-question access…' : 'Meet the options fluency aim for a pack to unlock its practice questions.' : mode === 'typed' ? !user ? 'Sign in to see your unlocked typed sprints.'
+        <div className="bl-column-empty">{mode === 'context' || mode === 'concept' ? accessError ? 'Could not check access. Please reload this page.' : accessLoading ? 'Checking practice-question access…' : 'Meet the options fluency aim for a pack to unlock its practice questions.' : mode === 'typed' ? !user ? 'Sign in to see your unlocked typed sprints.'
           : accessError ? 'Could not check typed access. Please reload this page.'
           : accessLoading ? 'Checking available typed sprints…'
             : 'No typed sprints unlocked yet. Complete the options accuracy pathway for a pack first.'
@@ -371,7 +383,7 @@ function CategoryPageContent() {
             <p>{category?.description}</p>
             {quizzes.length > 0 && <p className="bl-pathway-intro">Follow the suggested sequence, or choose any practice set that fits what you want to study now.</p>}
             <div className="bl-category-meta">
-              <span><i aria-hidden="true" /> Options aim: 15/min</span>
+              <span><i aria-hidden="true" /> Options aim: 14/min</span>
               <span><i aria-hidden="true" /> Typed aim: 6/min</span>
               <span><i aria-hidden="true" /> 100% accuracy target</span>
             </div>
@@ -393,7 +405,8 @@ function CategoryPageContent() {
             </div>
           ) : (
             <>
-              <div className="bl-mobile-mode-switch bl-practice-mode-switch" role="tablist" aria-label="Practice mode">
+              {testPacks.size > 0 && <p className="bl-chart-note" role="status">Temporary test access is active for your account. It opens generalisation practice without marking a pack as mastered.</p>}
+              <div className="bl-mobile-mode-switch bl-practice-mode-switch bl-generalisation-mode-switch" role="tablist" aria-label="Practice mode">
                 <button
                   id="tab-options"
                   role="tab"
@@ -414,7 +427,11 @@ function CategoryPageContent() {
                 </button>
                 <button id="tab-context" role="tab" aria-selected={practiceMode === 'context'}
                   aria-controls="practice-context" onClick={() => setPracticeMode('context')}>
-                  Practice questions <span>{bankedOptions.filter(quiz => contextPacks.has(quiz.id)).length}</span>
+                  Terms in context <span>{bankedOptions.filter(quiz => contextPacks.has(quiz.id)).length}</span>
+                </button>
+                <button id="tab-concept" role="tab" aria-selected={practiceMode === 'concept'}
+                  aria-controls="practice-concept" onClick={() => setPracticeMode('concept')}>
+                  Examples / nonexamples <span>{bankedOptions.filter(quiz => quiz.id === CONCEPT_PILOT_QUIZ_ID && contextPacks.has(quiz.id)).length}</span>
                 </button>
               </div>
               <div className="bl-practice-columns">
@@ -432,9 +449,12 @@ function CategoryPageContent() {
                   description="Strengthen independent retrieval without response prompts."
                   items={bankedTyped}
                 />
-                <PracticeColumn mode="context" code="MODE_03" title="Practice questions"
+                <PracticeColumn mode="context" code="MODE_03" title="Terms in context"
                   description="Use the terms in timed scenarios. Correct terms leave the option bank as you answer."
                   items={bankedOptions.filter(quiz => contextPacks.has(quiz.id))} />
+                <PracticeColumn mode="concept" code="MODE_04" title="Examples and nonexamples"
+                  description="Take your time to distinguish one example from three closely related nonexamples. Schedules of Reinforcement 1 pilot."
+                  items={bankedOptions.filter(quiz => quiz.id === CONCEPT_PILOT_QUIZ_ID && contextPacks.has(quiz.id))} />
               </div>
             </>
           )}

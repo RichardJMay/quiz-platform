@@ -100,7 +100,7 @@ export default function AdaptiveTeaching({ quizId, title }: { quizId: string; ti
         {!busy && <button className="bl-button" onClick={() => void begin()}>Try again</button>}
       </section>}
       {view?.status === 'unlocked' && <section className="bl-question-panel">
-        <p className="bl-kicker">Accuracy complete</p><h1>Fluency practice is unlocked.</h1>
+        <p className="bl-kicker">Accuracy complete</p><h1>All terms are ready.</h1>
         <p>You have shown independent knowledge of every term in two completed sessions.</p>
         <button className="bl-button" onClick={() => router.push('/')}>Return to modules <span>→</span></button>
       </section>}
@@ -108,11 +108,12 @@ export default function AdaptiveTeaching({ quizId, title }: { quizId: string; ti
         <p className="bl-kicker">Learning set complete</p>
         <h1>{view.ready} of {view.terms} terms ready</h1>
         <p>{view.correct} of {view.answered} responses correct in this set.
-          {view.unlocked ? ' Fluency practice is unlocked.' : ' A term needs correct answers without help in two completed sessions to count as ready.'}</p>
+          {view.unlocked ? ' All terms are ready. Keep building your timed performance.' : ' A term needs correct answers without help in two completed sessions to count as ready.'}</p>
         <div className="bl-response-actions">
           {!view.unlocked && <button className="bl-button" onClick={() => void begin()} disabled={busy}>
             {busy ? 'Preparing…' : 'Start another learning set'} <span>→</span>
           </button>}
+          <button className="bl-button" onClick={() => window.location.assign(`/quiz?id=${quizId}&stage=timing`)}>Take a daily timing →</button>
           <button className="bl-hint-toggle" onClick={() => router.push('/')}>Return to modules</button>
         </div>
       </section>}

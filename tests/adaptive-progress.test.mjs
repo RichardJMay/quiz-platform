@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { adaptiveAccuracyAttempts, cumulativeWithAdaptive, termEvidence } from '../src/app/progress/adaptive-progress.ts'
+import { adaptiveAccuracyAttempts, cumulativeWithAdaptive, termEvidence, readinessStatus } from '../src/app/progress/adaptive-progress.ts'
 
 const sessions = [
   { id: 'baseline', quiz_id: 'pack', kind: 'baseline', status: 'completed', completed_at: '2026-09-28T10:00:00Z', quizzes: null },
@@ -42,4 +42,65 @@ test('cumulative sets increase and only pack unlock counts adaptive mastery', ()
   ], new Set())
   assert.deepEqual(points.map(row => [row.completed, row.accuracyMastered]), [[1, 0], [2, 1]])
   assert.deepEqual(cumulativeWithAdaptive([], sessions, [], new Set()).map(row => row.accuracyMastered), [0, 0])
+})
+
+test('timings combine with baseline; repeats and help do not add a second session', () => {
+  const timing = { attempt_id: 'run', quiz_id: 'pack', term_id: 'term', ordinal: 0,
+    independent: true, is_correct: true, completed_at: '2026-10-04T10:00:00Z' }
+  const checks = [response('baseline', 'baseline', true)]
+  const evidence = termEvidence(checks, new Set(['baseline']), [timing, timing,
+    { ...timing, attempt_id: 'supported', independent: false }]).get('term')
+  assert.equal(evidence.sessions.size, 2)
+  assert.equal(evidence.latestCorrect, true)
+})
+
+test('a later independent timing error overrides historical successes', () => {
+  const t = { quiz_id: 'pack', term_id: 'term', ordinal: 0, independent: true }
+  const result = termEvidence([], new Set(), [
+    { ...t, attempt_id: 'a', is_correct: true, completed_at: '2026-10-04T10:00:00Z' },
+    { ...t, attempt_id: 'b', is_correct: true, completed_at: '2026-10-04T10:10:00Z' },
+    { ...t, attempt_id: 'c', is_correct: false, completed_at: '2026-10-04T10:20:00Z' },
+  ]).get('term')
+  assert.equal(result.sessions.size, 2)
+  assert.equal(result.latestCorrect, false)
+})
+
+test('completed-session order wins when teaching was paused across a timing', () => {
+  const t = { attempt_id: 'timing', quiz_id: 'pack', term_id: 'term', ordinal: 0,
+    independent: true, is_correct: true, completed_at: '2026-09-29T09:30:00Z' }
+  const rows = [response('teaching', 'check', false)]
+  const result = termEvidence(rows, new Set(['teaching']), [t],
+    new Map([['teaching', '2026-09-29T10:00:00Z']])).get('term')
+  assert.equal(result.latestCorrect, false)
+})
+
+test('a sole remaining option can count; distinct timings can occur on one day', () => {
+  const t = { quiz_id: 'pack', term_id: 'term', ordinal: 18, independent: true,
+    is_correct: true, option_count: 1 }
+  const result = termEvidence([], new Set(), [
+    { ...t, attempt_id: 'a', completed_at: '2026-10-04T10:00:00Z' },
+    { ...t, attempt_id: 'b', completed_at: '2026-10-04T10:10:00Z' },
+  ]).get('term')
+  assert.equal(result.sessions.size, 2)
+  assert.equal(result.latestCorrect, true)
+})
+
+
+test('traffic lights have words and a latest error takes priority', () => {
+  assert.deepEqual(readinessStatus(false, 0, null), { color: 'red', label: 'Needs practice' })
+  assert.deepEqual(readinessStatus(false, 1, true), { color: 'amber', label: 'Check again' })
+  assert.deepEqual(readinessStatus(true, 2, true), { color: 'green', label: 'Ready' })
+  assert.equal(readinessStatus(true, 2, false).color, 'red')
+})
+
+test('same-day rolling timings count fluency when readiness is already earned, without any test access input', () => {
+ const timings = [0,1,2,3].map(n => ({ id:`run-${n}`,session_id:`session-${n}`,quiz_id:'pack',
+  completed_at:`2026-10-01T10:0${n}:00Z`,learner_local_date:'2026-10-01',completed_day_ldn:null,
+  attempt_purpose:n===0?'fluency_probe':'fluency_practice',completed:true,independent:true,
+  assistance_used:false,hint_used_any:false,fewer_options_used:false,total_questions:11,
+  correct_answers:n===0?0:11,total_time_minutes:1,fluency_rate:n===1?15:n===2?14:13 }))
+ const unlocks=[{quiz_id:'pack',fluency_unlocked_at:'2026-09-30T10:00:00Z'}]
+ const points=cumulativeWithAdaptive([],[],unlocks,new Set(),timings)
+ assert.equal(points.at(-1).fluencyMastered,1)
+ assert.equal(cumulativeWithAdaptive([],[],unlocks,new Set(),timings.slice(0,3)).at(-1).fluencyMastered,0)
 })

@@ -45,7 +45,7 @@ function shuffle<T>(arr: T[]): T[] {
 const IDLE_TIMEOUT_MS = 5 * 60 * 1000
 const IDLE_WARNING_MS = 4.5 * 60 * 1000
 
-export default function QuizTakerBanked({ contextPractice = false }: { contextPractice?: boolean }) {
+export default function QuizTakerBanked({ contextPractice = false, optionsTiming = false }: { contextPractice?: boolean; optionsTiming?: boolean }) {
   const searchParams = useSearchParams()
   const router = useRouter()
   const quizId = searchParams.get('id')
@@ -81,6 +81,9 @@ export default function QuizTakerBanked({ contextPractice = false }: { contextPr
   const [contextUnlocked, setContextUnlocked] = useState(false)
   const [contextLocked, setContextLocked] = useState(false)
   const contextAttemptId = useRef<string | null>(null)
+  const timingAttemptId = useRef<string | null>(null)
+  const timingResponses = useRef<Array<{ question_id: string; selected_term_id: string; hint_used: boolean; fewer_options_used: boolean }>>([])
+  const [fewerOptionsUsedForItem, setFewerOptionsUsedForItem] = useState(false)
 
   const [score, setScore] = useState(0)
   const [quizCompleted, setQuizCompleted] = useState(false)
@@ -89,6 +92,7 @@ export default function QuizTakerBanked({ contextPractice = false }: { contextPr
   const finishingRef = useRef(false)
   const [loading, setLoading] = useState(false)
   const [startTime, setStartTime] = useState<Date | null>(null)
+  const endTimeRef = useRef<number | null>(null)
 
   const [tick, setTick] = useState(0)
 
@@ -103,7 +107,7 @@ export default function QuizTakerBanked({ contextPractice = false }: { contextPr
       loadQuizzes()
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [quizId, contextPractice])
+  }, [quizId, contextPractice, optionsTiming])
 
   const loadQuizzes = async () => {
     const { data, error } = await supabase
@@ -153,7 +157,7 @@ export default function QuizTakerBanked({ contextPractice = false }: { contextPr
         return
       }
       const history = await loadPathwayAttempts(user.id, id)
-      setReadyStage(history.adaptiveFluencyUnlocked || history.recognisedEarlierTimings || accuracyGate(history.attempts).met ? 'fluency' : 'accuracy')
+      setReadyStage(optionsTiming || history.adaptiveFluencyUnlocked || history.recognisedEarlierTimings || accuracyGate(history.attempts).met ? 'fluency' : 'accuracy')
       setRecognisedEarlierTimings(history.recognisedEarlierTimings)
     } catch (err) {
       console.error('Error loading quiz:', err)
@@ -177,8 +181,13 @@ export default function QuizTakerBanked({ contextPractice = false }: { contextPr
 
     try {
       const previousAttempts = await loadPathwayAttempts(user.id, quiz.id)
-      const context = nextAttemptContext(previousAttempts, user.id, quiz.id)
+      const context = nextAttemptContext(previousAttempts, user.id, quiz.id, optionsTiming)
       if (contextPractice) { context.stage = 'fluency'; context.purpose = 'fluency_practice' }
+      if (optionsTiming && !contextPractice) {
+        timingAttemptId.current = window.crypto.randomUUID()
+        timingResponses.current = []
+        context.sessionId = timingAttemptId.current
+      }
       setReadyStage(context.stage)
       setRecognisedEarlierTimings(context.recognisedEarlierTimings)
       setPriorPathwayAttempts(previousAttempts.attempts)
@@ -232,11 +241,13 @@ export default function QuizTakerBanked({ contextPractice = false }: { contextPr
       setShowHelpMenu(false)
       setAssistanceUsed(false)
       setFewerOptions(false)
+      setFewerOptionsUsedForItem(false)
       setOptionsReduced(false)
       setScore(0)
       setQuizCompleted(false)
       setResult(null)
       finishingRef.current = false
+      endTimeRef.current = null
       setStartTime(new Date())
       startIdleTimers()
     } catch (err) {
@@ -262,13 +273,13 @@ export default function QuizTakerBanked({ contextPractice = false }: { contextPr
 
   const getCurrentFluencyRate = () => {
     if (!startTime) return 0
-    const elapsedMinutes = (Date.now() - startTime.getTime()) / (1000 * 60)
+    const elapsedMinutes = ((endTimeRef.current ?? Date.now()) - startTime.getTime()) / (1000 * 60)
     return elapsedMinutes > 0 ? score / elapsedMinutes : 0
   }
 
   const currentRate = useMemo(() => getCurrentFluencyRate(), [score, startTime, tick])
 
-  const threshold = 15
+  const threshold = contextPractice ? 15 : 14
   const maxBarRate = 24
   const barPercentage = Math.min(100, (currentRate / maxBarRate) * 100)
   const isAboveThreshold = currentRate >= threshold
@@ -279,7 +290,7 @@ export default function QuizTakerBanked({ contextPractice = false }: { contextPr
   }
 
   const startIdleTimers = () => {
-    if (finishingRef.current) return
+    if (finishingRef.current || endTimeRef.current !== null) return
     clearIdleTimers()
     setIdleWarning(false)
     idleWarnTimerRef.current = setTimeout(() => setIdleWarning(true), attemptContext?.stage === 'accuracy' ? 29.5 * 60 * 1000 : IDLE_WARNING_MS)
@@ -330,6 +341,13 @@ export default function QuizTakerBanked({ contextPractice = false }: { contextPr
     }
     if (!currentQuestion || !user || submittingRef.current || finishingRef.current) return
     submittingRef.current = true
+    // Freeze the clock before feedback or any response-saving network request.
+    // The final response ends the timing, whether it is correct or incorrect.
+    if (currentQuestionIndex === questions.length - 1) {
+      endTimeRef.current = Date.now()
+      clearIdleTimers()
+      setIdleWarning(false)
+    }
     setResponseSaving(true)
 
     const isCorrect = selectedTermId === currentQuestion.correct_term_id
@@ -340,16 +358,21 @@ export default function QuizTakerBanked({ contextPractice = false }: { contextPr
     }
 
     try {
-      const { error } = contextPractice
-        ? await supabase.rpc('save_context_response', {
-          p_attempt_id: contextAttemptId.current, p_quiz_id: selectedQuiz?.id,
-          p_question_id: currentQuestion.id, p_selected_term_id: selectedTermId,
-        })
-        : await supabase.from('student_responses').insert([{
-          user_id: user.id, student_name: studentName, question_id: currentQuestion.id,
-          selected_term_id: selectedTermId, is_correct: isCorrect, hint_used: hintUsedForItem,
-        }])
-      if (error) throw error
+      if (optionsTiming && !contextPractice) {
+        timingResponses.current.push({ question_id: currentQuestion.id, selected_term_id: selectedTermId,
+          hint_used: hintUsedForItem, fewer_options_used: fewerOptionsUsedForItem })
+      } else {
+        const { error } = contextPractice
+          ? await supabase.rpc('save_context_response', {
+            p_attempt_id: contextAttemptId.current, p_quiz_id: selectedQuiz?.id,
+            p_question_id: currentQuestion.id, p_selected_term_id: selectedTermId,
+          })
+          : await supabase.from('student_responses').insert([{
+            user_id: user.id, student_name: studentName, question_id: currentQuestion.id,
+            selected_term_id: selectedTermId, is_correct: isCorrect, hint_used: hintUsedForItem,
+          }])
+        if (error) throw error
+      }
     } catch (error) {
       console.error('Could not save item response:', error)
       setItemSaveFailed(true)
@@ -371,6 +394,7 @@ export default function QuizTakerBanked({ contextPractice = false }: { contextPr
       setHintUsedForItem(false)
       setShowHelpMenu(false)
       setFewerOptions(false)
+      setFewerOptionsUsedForItem(false)
     } else {
       void finishTiming(true)
     }
@@ -380,7 +404,7 @@ export default function QuizTakerBanked({ contextPractice = false }: { contextPr
     if (finishingRef.current || !selectedQuiz || !startTime || questions.length === 0) return
     finishingRef.current = true
     clearIdleTimers()
-    const totalTimeMinutes = Math.max(0, (Date.now() - startTime.getTime()) / (1000 * 60))
+    const totalTimeMinutes = Math.max(0, ((endTimeRef.current ?? Date.now()) - startTime.getTime()) / (1000 * 60))
     const accuracyPercentage = Math.round((score / questions.length) * 100)
     const fluencyRate = attemptContext?.stage === 'fluency' && totalTimeMinutes > 0 ? score / totalTimeMinutes : 0
     setSaving(complete)
@@ -441,6 +465,14 @@ export default function QuizTakerBanked({ contextPractice = false }: { contextPr
     }
 
     try {
+      if (optionsTiming) {
+        if (!timingAttemptId.current) return false
+        const { data, error } = await supabase.rpc('save_options_timing_readiness', {
+          p_attempt_id: timingAttemptId.current, p_attempt: attemptData, p_responses: timingResponses.current,
+        })
+        if (error) { console.error('Could not save timing and readiness:', error.message, error.code, error.details, error.hint); return false }
+        return data?.saved === true
+      }
       const { error } = await supabase
         .from('quiz_attempts')
         .insert([attemptData])
@@ -474,12 +506,14 @@ export default function QuizTakerBanked({ contextPractice = false }: { contextPr
     setResult(null)
     finishingRef.current = false
     setStudentName('')
+    endTimeRef.current = null
     setStartTime(null)
     setAttemptContext(null)
     setPathwayError(false)
     setAssistanceUsed(false)
     setOptionsReduced(false)
     setFewerOptions(false)
+    setFewerOptionsUsedForItem(false)
     setHintUsedForItem(false)
     setHintUsedInAttempt(false)
     setShowHelpMenu(false)
@@ -498,7 +532,7 @@ export default function QuizTakerBanked({ contextPractice = false }: { contextPr
   if (contextPractice && contextLocked) {
     return <div className="bl-page bl-quiz-signin"><main className="bl-container">
       <p className="bl-kicker">Practice questions</p><h1>Build fluency first.</h1>
-      <p>Complete the accuracy pathway, then reach 100% accuracy and 15 correct responses per minute in the first options timing of a day to unlock this pack’s questions.</p>
+      <p>Complete the accuracy pathway, then reach 100% accuracy and 14 correct/min on your first daily options timing, or average at least 14 correct/min across three consecutive timings on one day, each independent and 100% accurate.</p>
       <button className="bl-button" onClick={() => router.push(`/quiz?id=${quizId}`)}>Return to options practice →</button>
     </main></div>
   }
@@ -508,7 +542,7 @@ export default function QuizTakerBanked({ contextPractice = false }: { contextPr
     const totalQuizTimeMinutes = result.minutes
     const correctResponsesPerMinute = result.rate
 
-    const isAbove = correctResponsesPerMinute >= threshold
+    const isAbove = correctResponsesPerMinute >= threshold && score === questions.length && !assistanceUsed && !optionsReduced
     const completionRateWidth = Math.min(100, (correctResponsesPerMinute / maxBarRate) * 100)
 
     return (
@@ -564,12 +598,23 @@ export default function QuizTakerBanked({ contextPractice = false }: { contextPr
                 <div className={isAbove ? 'is-on-aim' : ''} style={{ width: `${completionRateWidth}%` }} />
                 <i style={{ left: `${(threshold / maxBarRate) * 100}%` }} />
               </div>
-              <p>{isAbove ? 'You reached the current fluency aim. Repeat the pack to strengthen retention.' : 'Prioritise accurate responding; speed should increase as the terms become more familiar.'}</p>
+              <p>{isAbove ? 'You reached the timing target without help. Pack mastery also requires every term to meet the independent readiness rule.' : 'Use an accuracy learning set for terms still needing work, and take a daily timing to track progress.'}</p>
             </div>}
 
             <div className="bl-session-actions">
+              {result.complete && !result.saved && optionsTiming && !contextPractice && <button className="bl-button" disabled={saving} onClick={async () => {
+                setSaving(true)
+                const saved = await saveQuizAttempt(result.minutes, result.percentage, result.rate)
+                setResult({ ...result, saved })
+                setSaving(false)
+                if (saved && selectedQuiz) {
+                  const { data } = await supabase.rpc('context_practice_access', { p_quiz_id: selectedQuiz.id })
+                  setContextUnlocked(data === true)
+                }
+              }}>{saving ? 'Saving…' : 'Retry saving this timing'}</button>}
               <button onClick={() => router.push('/')} className="bl-button bl-button-secondary">Return home</button>
               {user && <button onClick={() => router.push(`/progress?id=${selectedQuiz?.id}`)} className="bl-button">View progress</button>}
+              {!contextPractice && optionsTiming && <button className="bl-button" onClick={() => router.push(`/quiz?id=${selectedQuiz?.id}&stage=accuracy`)}>Accuracy practice →</button>}
               {!contextPractice && contextUnlocked && <button className="bl-button" onClick={() => router.push(`/quiz?id=${selectedQuiz?.id}&stage=context`)}>Practice questions →</button>}
             </div>
           </section>
@@ -598,6 +643,8 @@ export default function QuizTakerBanked({ contextPractice = false }: { contextPr
               <p>{guide?.theme || selectedQuiz.description}</p>
               {guide && <p className="bl-tasklist-codes">Task-list areas: {guide.codes}</p>}
               {user && <div className="bl-ready-label">Ready, <strong>{displayName}</strong></div>}
+              {!contextPractice && optionsTiming && <p>Take a daily timing to see your progress. Accuracy practice and unassisted timing answers both contribute to term readiness. A term needs correct answers in two completed sessions, with its latest independent answer correct.</p>}
+              {!contextPractice && optionsTiming && <button className="bl-hint-toggle" onClick={() => router.push(`/quiz?id=${selectedQuiz.id}&stage=accuracy`)}>Choose accuracy practice instead</button>}
               {!contextPractice && readyStage === 'fluency' && recognisedEarlierTimings && <p>Earlier perfect timings count toward your progress. You can start timed practice.</p>}
             </div>
             <div className="bl-start-console">
@@ -685,7 +732,7 @@ export default function QuizTakerBanked({ contextPractice = false }: { contextPr
                     setHintShown(v => !v)
                   }}>{hintShown ? 'Hide hint' : 'Show a hint'}</button>}
                   {(remainingTerms.length > 3 || fewerOptions) && <button type="button" className="bl-hint-toggle" onClick={() => {
-                    if (!fewerOptions) { setAssistanceUsed(true); setOptionsReduced(true); setSelectedTermId('') }
+                    if (!fewerOptions) { setFewerOptionsUsedForItem(true); setAssistanceUsed(true); setOptionsReduced(true); setSelectedTermId('') }
                     setFewerOptions(v => !v)
                   }}>{fewerOptions ? 'Show all options' : 'Show fewer options'}</button>}
                   {hintShown && <div className="bl-hint-panel">{currentQuestion.hint}</div>}

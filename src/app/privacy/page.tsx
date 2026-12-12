@@ -5,7 +5,7 @@ export default function PrivacyPage() {
     <LegalLayout title="Privacy Notice" label="Your data">
       <section>
         <h2 className="text-xl font-semibold mb-2">Who is responsible</h2>
-        <p>Dr Richard May operates BehaviorLingo personally and is responsible for the personal information used by this service. For privacy questions or requests, email <a className="underline" href="mailto:richard.may@southwales.ac.uk">richard.may@southwales.ac.uk</a>.</p>
+        <p>Dr Richard May operates BehaviorLingo personally and is responsible for the personal information used by this service. For privacy questions or requests, email <a className="underline" href="mailto:support@behaviorlingo.com">support@behaviorlingo.com</a>.</p>
       </section>
       <section>
         <h2 className="text-xl font-semibold mb-2">Information used</h2>

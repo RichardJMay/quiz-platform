@@ -1,0 +1,18 @@
+.chartScroll { width: 100%; overflow-x: auto; overscroll-behavior-x: contain; }
+.chartScroll:focus-visible { outline: 2px solid #2f6f4e; outline-offset: 3px; }
+.chart { display: block; width: 100%; min-width: 670px; height: auto; }
+.notice { margin: 1rem 0; padding: .85rem 1rem; border: 1px solid #81946b; font-size: .9rem; line-height: 1.6; }
+.change { margin: 1.25rem 0 0; padding: 1rem 1.2rem; border-top: 1px solid #81946b; }
+.change strong { display: block; font-size: .95rem; }
+.change p { margin: .55rem 0 0; font-size: .9rem; line-height: 1.65; }
+.change span { color: #4f604b; }
+.uncertain { padding: .6rem .8rem; background: #e6ebd9; }
+.technical { margin: 0 0 1.5rem; border: 1px solid #81946b; padding: 1rem 1.2rem; }
+.technical summary { cursor: pointer; font-weight: 700; line-height: 1.5; }
+.technical p { max-width: 85ch; margin: .9rem 0 0; font-size: .9rem; line-height: 1.7; }
+@media (max-width: 600px) {
+  .change, .technical { padding: .85rem; }
+  .change span { display: block; }
+}
+
+.change a { margin: .75rem .75rem 0 0; }

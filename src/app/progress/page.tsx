@@ -5,154 +5,38 @@ import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { useAuth } from '../../contexts/AuthContext'
 import { supabase } from '@/lib/supabase'
-import stateSpaceBundleJson from './behaviorlingo_state_space_posterior_bundle_v3.json'
 import { AccuracyByAttempt, CumulativeRecord } from './PathwayCharts'
-import { completedAttempts, cumulativeRecord, dayKey, fluencyPoints, type ProgressAttempt } from './progress-records'
+import { completedAttempts, cumulativeRecord, fluencyPoints, type ProgressAttempt } from './progress-records'
 import { recognisesEarlierTimings } from '@/lib/learning-stage'
-import { adaptiveAccuracyAttempts, cumulativeWithAdaptive, type AdaptiveSessionRecord, type AdaptiveTrialRecord, type AdaptiveUnlock } from './adaptive-progress'
+import { adaptiveAccuracyAttempts, cumulativeWithAdaptive, type AdaptiveSessionRecord, type AdaptiveTrialRecord, type AdaptiveUnlock, type TimingTermEvidence } from './adaptive-progress'
+import { londonToday } from '../../lib/daily-progress'
+import OptionsFluencyProgress from './OptionsFluencyProgress'
 import ContextPracticeRecord from '@/components/ContextPracticeRecord'
 import { AdaptiveTermProgress, type TermRow, type TermState } from './AdaptiveTermProgress'
 import { unlockedOptionsPacks } from '@/lib/options-unlock'
-import {
-  forecastNextAttempt,
-  filterObservedFluency,
-  type AttemptObservation,
-  type ObservedFluencyTrajectory,
-  type StateSpacePosteriorBundleV3,
-} from './behaviorlingo-state-space-v3'
+import TypedFluencyChart from './TypedFluencyChart'
+import { typedTimingPoints } from '../../lib/typed-fluency'
 
 type ResponseMode = 'options' | 'typed'
 type QuizMeta = { id: string; title: string; category_id: string; response_mode: ResponseMode | null }
 type PackLink = { typed_quiz_id: string; options_quiz_id: string }
 
 interface QuizAttempt extends ProgressAttempt {
+  user_id: string
   student_name: string
 }
 
-interface ObservedPoint {
-  attempt: number
-  rate: number
-  accuracy: number
-  date: string
-  dailyProbe: boolean
-}
-
-const STATE_SPACE_BUNDLE =
-  stateSpaceBundleJson as unknown as StateSpacePosteriorBundleV3
 const ACCURACY_AIM = 100
-const FLUENCY_AIMS: Record<ResponseMode, number> = { options: 15, typed: 6 }
+const FLUENCY_AIMS: Record<ResponseMode, number> = { options: 14, typed: 6 }
 const EXCLUDED_ATTEMPT_IDS = new Set([
   '157f465a-957c-46bf-b523-0b56134d5118',
   '163bbf23-690b-4530-961d-c1d2edb702b2',
 ])
 
-const daysBetween = (later: Date, earlier: Date) =>
-  Math.max(0, (later.getTime() - earlier.getTime()) / 86_400_000)
 const formatDate = (value: string) =>
   new Intl.DateTimeFormat('en-GB', {
     day: '2-digit', month: 'short', year: 'numeric', timeZone: 'UTC',
   }).format(new Date(value))
-
-function eligibleAttempts(attempts: QuizAttempt[]): QuizAttempt[] {
-  return fluencyPoints(attempts).filter(point => point.dailyProbe).map(point => point.attempt as QuizAttempt)
-    .filter(attempt => {
-      const questions = Number(attempt.total_questions)
-      const correct = Number(attempt.correct_answers)
-      const minutes = Number(attempt.total_time_minutes)
-      return !EXCLUDED_ATTEMPT_IDS.has(attempt.id) && questions > 0 &&
-        correct >= 0 && correct <= questions && minutes > 0 && minutes <= 30 &&
-        Boolean(attempt.completed_at)
-    })
-    .slice()
-    .sort((first, second) => {
-      const difference = new Date(first.completed_at).getTime() -
-        new Date(second.completed_at).getTime()
-      return difference || first.id.localeCompare(second.id)
-    })
-}
-
-function toStateSpaceHistory(attempts: QuizAttempt[]): AttemptObservation[] {
-  const chronological = eligibleAttempts(attempts)
-  return chronological.map((attempt, index) => {
-    const previous = index > 0 ? chronological[index - 1] : null
-    return {
-      correctAnswers: Number(attempt.correct_answers),
-      totalQuestions: Number(attempt.total_questions),
-      secondsPerItem: Number(attempt.total_time_minutes) * 60 /
-        Number(attempt.total_questions),
-      gapDays: previous
-        ? daysBetween(new Date(attempt.completed_at), new Date(previous.completed_at))
-        : 0,
-    }
-  })
-}
-
-function toObservedPoints(attempts: QuizAttempt[]): ObservedPoint[] {
-  return fluencyPoints(attempts).filter(point => !EXCLUDED_ATTEMPT_IDS.has(point.attempt.id)).map(({ attempt, dailyProbe }, index) => ({
-    attempt: index + 1,
-    rate: Math.max(0, Number(attempt.fluency_rate) || 0),
-    accuracy: Number(attempt.accuracy_percentage) || 0,
-    date: dayKey(attempt),
-    dailyProbe,
-  }))
-}
-
-function FluencyTrajectory({ observed, filtered, aim }: {
-  observed: ObservedPoint[]
-  filtered: ObservedFluencyTrajectory
-  aim: number
-}) {
-  if (observed.length === 0) return <p>No timed attempts on this pack yet.</p>
-  const width = 920
-  const height = 450
-  const margin = { top: 32, right: 38, bottom: 67, left: 76 }
-  const plotWidth = width - margin.left - margin.right
-  const plotHeight = height - margin.top - margin.bottom
-  const dayMillis = (date: string) => new Date(`${date.slice(0, 10)}T12:00:00Z`).getTime()
-  const first = dayMillis(observed[0].date)
-  const last = dayMillis(observed[observed.length - 1].date)
-  const span = Math.max(86_400_000, last - first)
-  const xAt = (date: string) => margin.left + (dayMillis(date) - first) / span * plotWidth
-  const floor = 0.5
-  const ceiling = Math.max(aim * 2, ...observed.map(point => point.rate),
-    ...filtered.points.map(point => point.upper80), 2)
-  const maxRate = 2 ** Math.ceil(Math.log2(ceiling))
-  const yAt = (value: number) => margin.top + plotHeight *
-    (1 - Math.log2(Math.max(floor, value) / floor) / Math.log2(maxRate / floor))
-  const probes = observed.filter(point => point.dailyProbe)
-  const trajectory = probes.slice(0, filtered.points.length)
-  const upper = trajectory.map((point, index) => `${xAt(point.date)},${yAt(filtered.points[index].upper80)}`)
-  const lower = trajectory.map((point, index) => `${xAt(point.date)},${yAt(filtered.points[index].lower80)}`).reverse()
-  const band = [...upper, ...lower].join(' ')
-  const median = trajectory.map((point, index) => `${xAt(point.date)},${yAt(filtered.points[index].median)}`).join(' ')
-  const yTicks: number[] = []
-  for (let rate = floor; rate <= maxRate; rate *= 2) yTicks.push(rate)
-  const xDates = [observed[0].date, observed[Math.floor((observed.length - 1) / 2)].date, observed[observed.length - 1].date]
-    .filter((date, index, dates) => dates.findIndex(item => item.slice(0, 10) === date.slice(0, 10)) === index)
-  return <div className="bl-trajectory-scroll"><svg viewBox={`0 0 ${width} ${height}`} className="bl-trajectory-chart"
-    role="img" aria-label="Timed responses per minute by day on a logarithmic axis, with modelled fluency and an 80 percent credible band">
-    <rect x={margin.left} y={margin.top} width={plotWidth} height={plotHeight} fill="#f4f1df" stroke="#152219" />
-    {yTicks.map(tick => <g key={tick}>
-      <line x1={margin.left} y1={yAt(tick)} x2={width - margin.right} y2={yAt(tick)} stroke="#9aaa83" strokeWidth="0.7" />
-      <text x={margin.left - 11} y={yAt(tick) + 4} textAnchor="end" className="bl-chart-tick">{tick}/min</text>
-    </g>)}
-    <line x1={margin.left} y1={yAt(aim)} x2={width - margin.right} y2={yAt(aim)} className="bl-aim-line" />
-    <text x={width - margin.right - 5} y={yAt(aim) - 9} textAnchor="end" className="bl-aim-label">Aim {aim}/min</text>
-    {trajectory.length > 1 && <polygon points={band} fill="#2f6f4e" opacity="0.19" />}
-    {trajectory.length === 1 && <line x1={xAt(trajectory[0].date)} y1={yAt(filtered.points[0].lower80)}
-      x2={xAt(trajectory[0].date)} y2={yAt(filtered.points[0].upper80)} stroke="#2f6f4e" strokeWidth="5" opacity="0.38" />}
-    {trajectory.length > 1 && <polyline points={median} fill="none" stroke="#2f6f4e" strokeWidth="3" />}
-    {observed.map(point => <circle key={point.attempt} cx={xAt(point.date)} cy={yAt(point.rate)}
-      r={point.dailyProbe ? 6 : 4} fill={point.dailyProbe ? '#152219' : '#758077'}
-      opacity={point.dailyProbe ? 1 : 0.35} stroke="#f4f1df" strokeWidth="1.5">
-      <title>{`${point.dailyProbe ? 'Daily probe' : 'Later timing'} · ${point.rate.toFixed(1)}/min · ${point.accuracy.toFixed(0)}% · ${formatDate(point.date)}`}</title>
-    </circle>)}
-    {xDates.map(date => <text key={date} x={xAt(date)} y={height - 31} textAnchor="middle" className="bl-chart-tick">{formatDate(date)}</text>)}
-    <text x={margin.left + plotWidth / 2} y={height - 8} textAnchor="middle" className="bl-chart-axis">Calendar day</text>
-    <text x="20" y={margin.top + plotHeight / 2} textAnchor="middle"
-      transform={`rotate(-90 20 ${margin.top + plotHeight / 2})`} className="bl-chart-axis">Correct/min · ratio scale</text>
-  </svg></div>
-}
 
 function AreaSelector({ areas, selectedArea, onSelect }: {
   areas: [string, string][]
@@ -199,6 +83,7 @@ function AreaSelector({ areas, selectedArea, onSelect }: {
 export default function ProgressPage() {
   const [attempts, setAttempts] = useState<QuizAttempt[]>([])
   const [adaptiveSessions, setAdaptiveSessions] = useState<AdaptiveSessionRecord[]>([])
+  const [timingEvidence, setTimingEvidence] = useState<TimingTermEvidence[]>([])
   const [adaptiveTrials, setAdaptiveTrials] = useState<AdaptiveTrialRecord[]>([])
   const [unlocks, setUnlocks] = useState<AdaptiveUnlock[]>([])
   const [allQuizMeta, setAllQuizMeta] = useState<QuizMeta[]>([])
@@ -209,7 +94,6 @@ export default function ProgressPage() {
   const [loading, setLoading] = useState(true)
   const [loadError, setLoadError] = useState(false)
   const [reloadKey, setReloadKey] = useState(0)
-  const [showTechnical, setShowTechnical] = useState(false)
   const { user, loading: authLoading } = useAuth()
   const router = useRouter()
 
@@ -218,6 +102,7 @@ export default function ProgressPage() {
     setAttempts([])
     setAdaptiveSessions([])
     setAdaptiveTrials([])
+    setTimingEvidence([])
     setUnlocks([])
     setAllQuizMeta([])
     setAreaNames({})
@@ -235,7 +120,7 @@ export default function ProgressPage() {
           const records: any[] = []
           for (let offset = 0; ; offset += 500) {
             const { data, error } = await supabase.from('quiz_attempts').select(`
-            id, quiz_id, student_name, total_questions, correct_answers,
+            id, user_id, quiz_id, student_name, total_questions, correct_answers,
             accuracy_percentage, fluency_rate, total_time_minutes, completed_at, completed_day_ldn,
             attempt_purpose, session_id, independent, assistance_used, terminal_option_condition,
             learner_local_date, completed, hint_used_any, fewer_options_used,
@@ -248,20 +133,25 @@ export default function ProgressPage() {
           }
           return records
         }
-        const loadPages = async (table: 'adaptive_sessions' | 'adaptive_trials',
+        const loadPages = async (table: 'adaptive_sessions' | 'adaptive_trials' | 'timing_term_evidence',
           columns: string, orderColumn: string) => {
           const records: any[] = []
           for (let offset = 0; ; offset += 500) {
-            const { data, error } = await supabase.from(table).select(columns)
-              .eq('user_id', user.id).order(orderColumn, { ascending: false })
-              .range(offset, offset + 499)
+            let query = supabase.from(table).select(columns).eq('user_id', user.id)
+              .order(orderColumn, { ascending: false })
+            query = table === 'timing_term_evidence'
+              ? query.order('attempt_id', { ascending: false }).order('ordinal', { ascending: false })
+              : table === 'adaptive_trials'
+                ? query.order('session_id', { ascending: false }).order('ordinal', { ascending: false })
+                : query.order('id', { ascending: false })
+            const { data, error } = await query.range(offset, offset + 499)
             if (error) throw error
             records.push(...(data || []))
             if (!data || data.length < 500) break
           }
           return records
         }
-        const [records, sessions, trials, unlockResult, quizResult, areaResult, linkResult] = await Promise.all([
+        const [records, sessions, trials, unlockResult, quizResult, areaResult, linkResult, timingRows] = await Promise.all([
           loadLegacy(),
           loadPages('adaptive_sessions',
             'id, quiz_id, kind, status, completed_at, quizzes!inner(title, description, response_mode)',
@@ -274,6 +164,7 @@ export default function ProgressPage() {
             .eq('quiz_mode', 'banked').eq('is_listed', true).limit(1000),
           supabase.from('quiz_categories').select('id, name').limit(500),
           supabase.from('adaptive_pack_links').select('typed_quiz_id, options_quiz_id').limit(1000),
+          loadPages('timing_term_evidence', 'attempt_id, quiz_id, term_id, ordinal, independent, is_correct, completed_at', 'completed_at'),
         ])
         if (unlockResult.error) throw unlockResult.error
         if (quizResult.error) throw quizResult.error
@@ -290,6 +181,7 @@ export default function ProgressPage() {
         setAttempts(typedData)
         setAdaptiveSessions(sessionData)
         setAdaptiveTrials(trials as AdaptiveTrialRecord[])
+        setTimingEvidence(timingRows as TimingTermEvidence[])
         setUnlocks((unlockResult.data || []) as AdaptiveUnlock[])
         setAllQuizMeta((quizResult.data || []) as QuizMeta[])
         setAreaNames(Object.fromEntries((areaResult.data || []).map(row => [row.id, row.name])))
@@ -364,50 +256,25 @@ export default function ProgressPage() {
   }, [adaptiveTrials, selectedSessions])
   const selectedUnlock = useMemo(() => unlockedOptionsPacks(attempts,
     new Set(unlocks.map(row => row.quiz_id))).has(selectedQuiz), [attempts, unlocks, selectedQuiz])
-  const selectedMode: ResponseMode = selectedMeta?.response_mode ?? 'options'
-  const fluencyAim = FLUENCY_AIMS[selectedMode]
   const accuracyAttempts = useMemo(() => completedAttempts([
     ...selectedAttempts, ...adaptiveAccuracyAttempts(selectedSessions, selectedTrials),
   ]), [selectedAttempts, selectedSessions, selectedTrials])
   const cumulative = useMemo(() => {
     const old = cumulativeRecord(attempts)
     const mastered = new Set<string>()
+    const fluent = new Set<string>()
     for (const id of new Set(attempts.map(row => row.quiz_id))) {
       const record = cumulativeRecord(attempts.filter(row => row.quiz_id === id))
       if (record.at(-1)?.accuracyMastered) mastered.add(id)
+      if (record.at(-1)?.fluencyMastered) fluent.add(id)
     }
-    return cumulativeWithAdaptive(old, adaptiveSessions, unlocks, mastered)
+    return cumulativeWithAdaptive(old, adaptiveSessions, unlocks, mastered, attempts, fluent)
   }, [attempts, adaptiveSessions, unlocks])
-  const fluencySource = useMemo(() => recognisesEarlierTimings(selectedAttempts)
-    ? selectedAttempts : selectedAttempts.filter(attempt => attempt.attempt_purpose !== null), [selectedAttempts])
-  const chronological = useMemo(() => eligibleAttempts(fluencySource), [fluencySource])
-  const history = useMemo(() => toStateSpaceHistory(fluencySource), [fluencySource])
-  const observed = useMemo(() => toObservedPoints(fluencySource), [fluencySource])
-  const filtered = useMemo(() => {
-    const probes = eligibleAttempts(fluencySource)
-    const firstDay = probes[0] ? new Date(`${dayKey(probes[0])}T12:00:00Z`).getTime() : 0
-    const elapsed = probes.map(probe => (new Date(`${dayKey(probe)}T12:00:00Z`).getTime() - firstDay) / 86_400_000)
-    return filterObservedFluency(STATE_SPACE_BUNDLE, selectedMode, history, elapsed)
-  }, [fluencySource, selectedMode, history])
-  const latest = chronological[chronological.length - 1]
-  const plannedItems = latest
-    ? Math.max(1, Math.round(Number(latest.total_questions))) : 36
-  const elapsedDaysSinceLatest = latest
-    ? daysBetween(new Date(), new Date(latest.completed_at)) : 0
-  const nextForecast = useMemo(() => forecastNextAttempt(STATE_SPACE_BUNDLE, {
-    mode: selectedMode, history, nextGapDays: elapsedDaysSinceLatest, plannedItems,
-  }), [selectedMode, history, elapsedDaysSinceLatest, plannedItems])
-  const bestRate = observed.length ? Math.max(...observed.map(point => point.rate)) : 0
+  const fluencyAim = FLUENCY_AIMS[selectedMeta?.response_mode ?? 'options']
+  const latest = useMemo(() => fluencyPoints(selectedAttempts).at(-1)?.attempt, [selectedAttempts])
   const typedSource = useMemo(() => recognisesEarlierTimings(typedAttempts)
     ? typedAttempts : typedAttempts.filter(attempt => attempt.attempt_purpose !== null), [typedAttempts])
-  const typedObserved = useMemo(() => toObservedPoints(typedSource), [typedSource])
-  const typedHistory = useMemo(() => toStateSpaceHistory(typedSource), [typedSource])
-  const typedFiltered = useMemo(() => {
-    const probes = eligibleAttempts(typedSource)
-    const firstDay = probes[0] ? new Date(`${dayKey(probes[0])}T12:00:00Z`).getTime() : 0
-    const elapsed = probes.map(probe => (new Date(`${dayKey(probe)}T12:00:00Z`).getTime() - firstDay) / 86_400_000)
-    return filterObservedFluency(STATE_SPACE_BUNDLE, 'typed', typedHistory, elapsed)
-  }, [typedSource, typedHistory])
+  const typedObserved = useMemo(() => typedTimingPoints(typedSource, EXCLUDED_ATTEMPT_IDS), [typedSource])
 
   if (loading || authLoading || !user) return <div className="bl-page bl-loading min-h-screen">
     <div className="bl-loader" aria-hidden="true"><span /><span /><span /><span /></div>
@@ -444,7 +311,7 @@ export default function ProgressPage() {
           <h1>Your practice, accuracy and speed.</h1>
           <div className="bl-progress-rules">
             <p><strong>Accuracy record</strong><span>Every completed attempt, including timed practice.</span></p>
-            <p><strong>Fluency aims</strong><span>One daily timing at 100%: options 15/min, typed 6/min.</span></p>
+            <p><strong>Fluency aims</strong><span>Options: 14/min on the first daily timing or a same-day average of three consecutive independent timings, each at 100%. Typed: 6/min on the daily probe.</span></p>
           </div>
         </div>
         {areas.length > 0 && <AreaSelector areas={areas} selectedArea={selectedArea}
@@ -474,98 +341,27 @@ export default function ProgressPage() {
 
         {selectedSessions.length > 0 && (termRecord?.quizId === selectedQuiz
           ? <AdaptiveTermProgress terms={termRecord.terms} states={termRecord.states}
-            sessions={selectedSessions} trials={selectedTrials} unlocked={selectedUnlock} />
+            sessions={selectedSessions} trials={selectedTrials} timings={timingEvidence.filter(t => t.quiz_id === selectedQuiz)} unlocked={selectedUnlock} />
           : <section className="bl-trajectory-panel"><p>Loading term readiness…</p></section>)}
 
         {latest ? <>
-        <section className="bl-trajectory-panel">
-          <div className="bl-panel-heading"><div>
-            <p className="bl-kicker">02 · Options fluency</p><h2>{selectedMeta?.title}</h2>
-          </div><div className="bl-model-state"><i />
-            <span>{history.length < 2 ? 'Limited history' : 'Observed timings'}</span>
-          </div></div>
-          <FluencyTrajectory observed={observed} filtered={filtered} aim={fluencyAim} />
-          <div className="bl-chart-key">
-            <span><i className="bl-key-point" />First timing each day</span>
-            <span><i className="bl-key-point" style={{ opacity: 0.28 }} />Later practice</span>
-            <span><i className="bl-key-observed" />Filtered rate and 80% band</span>
-          </div>
-          <p className="bl-chart-note">The band covers the observed days. Zero-correct timings appear at the chart floor on the ratio scale. The next-attempt estimate below is separate.</p>
-          {filtered.weeklyFactor && history.length >= 3 && observed.filter(point => point.dailyProbe).length >= 3 &&
-            daysBetween(new Date(observed.filter(point => point.dailyProbe).at(-1)!.date), new Date(observed.find(point => point.dailyProbe)!.date)) >= 7 &&
-            <p className="bl-celeration">Provisional model-implied change over these observed days: ×{filtered.weeklyFactor.point.toFixed(2)}/week
-              <span> · 80% across parameter draws ×{filtered.weeklyFactor.lower80.toFixed(2)}–×{filtered.weeklyFactor.upper80.toFixed(2)}</span>
-            </p>}
-          {history.length < 2 && <div className="bl-early-notice">
-            <strong>Limited history</strong>
-            <span>Complete at least two timings on this pack before interpreting the personalised next-attempt estimate. Until then, the population prior contributes most of the information.</span>
-          </div>}
-        </section>
-
-        <section className="bl-progress-summary" aria-label="Performance summary">
-          <div><span>Latest timing</span>
-            <strong>{Number(latest.fluency_rate).toFixed(1)}<small>/min</small></strong>
-            <p>{Number(latest.accuracy_percentage).toFixed(0)}% accuracy</p>
-          </div>
-          <div><span>Predicted if attempted now</span>
-            <strong>{nextForecast.correctPerMinute.point.toFixed(1)}<small>/min</small></strong>
-            <p>{nextForecast.correctPerMinute.lower80.toFixed(1)}–{nextForecast.correctPerMinute.upper80.toFixed(1)}/min · 80% range</p>
-          </div>
-          <div className={nextForecast.accuracyProbability.point >= ACCURACY_AIM / 100
-            ? 'is-positive' : ''}>
-            <span>Predicted accuracy</span>
-            <strong>{(100 * nextForecast.accuracyProbability.point).toFixed(0)}<small>%</small></strong>
-            <p>{(100 * nextForecast.accuracyProbability.lower80).toFixed(0)}–{(100 * nextForecast.accuracyProbability.upper80).toFixed(0)}% · 80% range</p>
-          </div>
-          <div><span>Best observed</span>
-            <strong>{bestRate.toFixed(1)}<small>/min</small></strong>
-            <p>{observed.length} timed attempt{observed.length === 1 ? '' : 's'}</p>
-          </div>
-        </section>
-
-        <section className="bl-technical-panel">
-          <button onClick={() => setShowTechnical(value => !value)}
-            aria-expanded={showTechnical}>
-            <span><b>Technical view</b><small>Model assumptions and validation</small></span>
-            <i>{showTechnical ? '−' : '+'}</i>
-          </button>
-          {showTechnical && <div className="bl-technical-content">
-            <div><span>Bayesian model</span>
-              <strong>Bivariate damped local-linear-trend state-space model</strong>
-              <p>The latent learner state tracks accuracy and log seconds per item together, including changing levels, trends, practice gaps and residual association.</p>
-            </div>
-            <div><span>Personalisation</span>
-              <strong>{history.length} first-daily timing{history.length === 1 ? '' : 's'} on this pack</strong>
-              <p>Only the first timing each day updates the filtered latent state. Later timings that day remain on the chart as practice.</p>
-            </div>
-            <div><span>Uncertainty</span>
-              <strong>Filtered latent rate with an 80% interval</strong>
-              <p>The green band represents uncertainty in latent rate over the days with observed daily probes. Later same-day practice remains visible but does not update that curve.</p>
-            </div>
-            <div><span>Numerical validation</span><strong>Next-attempt engine checked against R</strong>
-              <p>The original next-attempt forecasts matched five offline R reference scenarios. The new observed-day filter and weekly summary still need separate equivalence checks.</p>
-            </div>
-            <div><span>Weekly change</span><strong>Exploratory within the observed period</strong>
-              <p>The weekly factor summarises the modelled rate over recorded daily probes. Its interval reflects parameter-draw variation and is not a fully calibrated celeration interval.</p>
-            </div>
-            <div><span>Interpretation</span><strong>Estimate if attempted now, not a guarantee</strong>
-              <p>No multi-session trajectory is extrapolated. Typed-mode estimates remain tentative because the historical typed sample is small.</p>
-            </div>
-          </div>}
-        </section>
-      </> : <section className="bl-trajectory-panel" aria-label={selectedUnlock ? 'Timed practice unlocked' : 'Timed practice locked'}>
+          <OptionsFluencyProgress records={selectedAttempts} learnerId={user.id} quizId={selectedQuiz}
+            title={selectedMeta?.title || 'Options practice'} accuracyReady={selectedUnlock}
+            teachingDates={selectedSessions.filter(s => s.kind === 'teaching' && s.status === 'completed' && s.completed_at).map(s => londonToday(new Date(s.completed_at!)))} />
+      </> : <section className="bl-trajectory-panel" aria-label="Daily timings">
         <div className="bl-panel-heading"><div>
           <p className="bl-kicker">02 · Options fluency</p><h2>{selectedMeta?.title}</h2>
         </div></div>
         <div className="bl-fluency-locked">
-          {!selectedUnlock && <svg viewBox="0 0 64 64" fill="none" aria-hidden="true" focusable="false">
+          {!selectedUnlock && !selectedSessions.some(s => s.kind === 'baseline' && s.status === 'completed') && <svg viewBox="0 0 64 64" fill="none" aria-hidden="true" focusable="false">
             <rect x="12" y="28" width="40" height="29" rx="3" stroke="currentColor" strokeWidth="4" />
             <path d="M21 28v-9a11 11 0 0 1 22 0v9" stroke="currentColor" strokeWidth="4" strokeLinecap="round" />
             <circle cx="32" cy="41" r="3" fill="currentColor" />
           </svg>}
-          <p>{selectedUnlock ? 'Timed practice is unlocked. Your fluency graph will appear after your first timing.'
-            : selectedSessions.length > 0 ? 'Get each term right without help in two completed sets to unlock timed practice'
-              : 'Complete two accuracy sets at 100% to unlock fluency practice'}</p>
+          <p>{selectedUnlock || selectedSessions.some(s => s.kind === 'baseline' && s.status === 'completed')
+            ? 'Take a daily timing to start your 90-day progress record. Accuracy practice remains available alongside timings.'
+            : 'Complete the baseline to start daily timings and accuracy teaching.'}</p>
+          <Link className="bl-button" href={`/quiz?id=${selectedQuiz}`}>Choose practice →</Link>
         </div>
       </section>}
 
@@ -574,16 +370,16 @@ export default function ProgressPage() {
             <p className="bl-kicker">03 · Typed fluency</p><h2>{selectedMeta?.title}</h2>
           </div><div className="bl-model-state"><i /><span>{typedObserved.length} timed attempt{typedObserved.length === 1 ? '' : 's'}</span></div></div>
           {typedObserved.length ? <>
-            <FluencyTrajectory observed={typedObserved} filtered={typedFiltered} aim={FLUENCY_AIMS.typed} />
+            <TypedFluencyChart points={typedObserved} aim={FLUENCY_AIMS.typed} />
             <div className="bl-chart-key">
-              <span><i className="bl-key-point" />First timing each day</span>
-              <span><i className="bl-key-point" style={{ opacity: 0.28 }} />Later practice</span>
-              <span><i className="bl-key-observed" />Filtered rate and 80% band</span>
+              <span><i className="bl-key-point" />Corrects · dots</span>
+              <span><b className="bl-typed-error-key" aria-hidden="true">×</b>Errors · crosses</span>
+              <span><i className="bl-typed-floor-key" />Counting-time bar</span>
+              <span><i className="bl-key-point" style={{ opacity: 0.28 }} />Later or supported practice · faint</span>
             </div>
-            <p className="bl-chart-note">Typed timings use the observed-day model separately from options. The rate aim is 6 correct/min.</p>
-            {typedHistory.length < 2 && <div className="bl-early-notice"><strong>Limited history</strong>
-              <span>Complete more first-daily typed timings before interpreting the filtered curve.</span></div>}
-          </> : <div className="bl-fluency-locked"><p>{selectedUnlock || latest
+            <p className="bl-chart-note">Observed typed performance on a 90-day PT-style chart, from 0.1–30 responses/min. Dark points are the first eligible independent daily timing. Later and supported runs are faint. The aim is 6 correct/min with every answer correct.</p>
+            <p className="bl-chart-note">Each short bar marks one response in that timing’s counting period (1 ÷ minutes). Zero counts are shown below their bar, not as positive rates. Rates outside the chart’s scale are marked at its edge; actual values remain in the record. Days without timings remain blank. There is no fitted curve or uncertainty band.</p>
+          </> : <div className="bl-fluency-locked"><p>{selectedUnlock
             ? 'Typed practice is available. The graph will appear after your first typed sprint.'
             : 'Complete the options accuracy pathway to unlock typed sprints.'}</p></div>}
         </section>}

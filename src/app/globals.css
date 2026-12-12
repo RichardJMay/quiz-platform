@@ -2475,7 +2475,7 @@ a:focus-visible {
 
 .bl-trajectory-chart {
   width: 100%;
-  min-width: 720px;
+  min-width: 670px;
   height: auto;
   display: block;
   background: var(--bl-paper);
@@ -4289,3 +4289,47 @@ a:focus-visible {
 .bl-practice-mode-switch { grid-template-columns: repeat(3, minmax(0, 1fr)); width: min(620px, 100%); }
 .bl-practice-mode-switch button { white-space: normal; }
 .bl-context-history td, .bl-context-history th { white-space: nowrap; }
+
+/* Readiness communicates status through words as well as colour. */
+.bl-term-list .is-red strong { color: #953b35; }
+.bl-term-list .is-amber strong { color: #826009; }
+.bl-term-list .is-green strong { color: #2f6f4e; }
+.bl-term-list strong { display: inline-flex; align-items: center; gap: .5rem; }
+.bl-readiness-light { width: .65rem; height: .65rem; border-radius: 50%; background: currentColor; flex-shrink: 0; }
+
+.bl-typed-error-key { color: #775333; font-size: 1.25rem; line-height: 1; }
+.bl-typed-floor-key { display: inline-block; width: 14px; height: 2px; background: #152219; }
+
+.bl-credibility-links { display: flex; justify-content: center; flex-wrap: wrap; gap: 16px 28px; }
+
+/* Untimed concept-discrimination pilot: full scenarios, fixed four choices. */
+.bl-concept-page .bl-concept-intro > p { max-width: 68ch; margin: 16px 0; line-height: 1.65; }
+.bl-concept-metrics { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.bl-concept-page .bl-concept-untimed { font-size: clamp(0.9rem, 2vw, 1.2rem); }
+.bl-concept-options { min-width: 0; margin: 24px 0 0; padding: 0; border: 0; }
+.bl-concept-options legend { width: 100%; margin-bottom: 18px; padding: 0; font-family: var(--font-geist-mono), monospace; font-size: 0.95rem; line-height: 1.65; }
+.bl-concept-option-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.bl-concept-option { display: flex; align-items: flex-start; gap: 12px; padding: 18px; border: 2px solid var(--bl-line); background: var(--bl-paper); color: var(--bl-ink); cursor: pointer; font-family: var(--font-geist-mono), monospace; font-size: 0.9rem; line-height: 1.65; overflow-wrap: anywhere; }
+.bl-concept-option input { flex-shrink: 0; margin-top: 6px; accent-color: var(--bl-forest-deep); }
+.bl-concept-option span { min-width: 0; }
+.bl-concept-letter { display: block; margin-bottom: 8px; font-size: 0.72rem; }
+.bl-concept-option.is-selected { border-color: var(--bl-forest-deep); background: var(--bl-lcd-light); }
+.bl-concept-option.is-correct { border-color: var(--bl-forest); background: var(--bl-lcd-light); }
+.bl-concept-option.is-incorrect { border-style: dashed; }
+.bl-concept-option small { display: block; margin-top: 12px; font-weight: 750; }
+.bl-concept-option:focus-within { outline: 3px solid var(--bl-forest-deep); outline-offset: 3px; }
+.bl-concept-options:disabled .bl-concept-option { cursor: default; }
+.bl-concept-page .bl-feedback { margin-top: 24px; }
+.bl-concept-page .bl-feedback p { line-height: 1.65; }
+.bl-concept-error { margin-bottom: 18px; padding: 14px 18px; border: 2px dashed var(--bl-ink); font-family: var(--font-geist-mono), monospace; font-size: 0.85rem; line-height: 1.6; }
+@media (max-width: 720px) {
+  .bl-concept-option-grid { grid-template-columns: 1fr; }
+  .bl-concept-option { padding: 16px; font-size: 0.87rem; }
+  .bl-concept-metrics { gap: 8px; }
+}
+
+/* Keep the two generalisation activities separate and readable on phones. */
+.bl-generalisation-mode-switch { grid-template-columns: repeat(4, minmax(0, 1fr)); width: min(900px, 100%); }
+@media (max-width: 720px) {
+  .bl-generalisation-mode-switch { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
