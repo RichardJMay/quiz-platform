@@ -300,7 +300,7 @@ export default function ProgressPage() {
           <span>behavior<span>lingo</span></span>
         </Link>
         <nav className="bl-progress-nav" aria-label="Progress navigation">
-          <Link href="/leaderboard">Leaderboard</Link><Link href="/">Home</Link>
+          <Link href="/">Home</Link>
         </nav>
       </div>
     </header>
