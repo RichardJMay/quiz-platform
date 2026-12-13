@@ -1,5 +1,7 @@
 'use client'
 
+import ActivityHistory from './ActivityHistory'
+import LoadingMark from '@/components/LoadingMark'
 import { useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
 import { useAuth } from '@/contexts/AuthContext'
@@ -73,6 +75,8 @@ export default function ConceptPractice({ quizId }: { quizId: string }) {
     else void request('next')
   }
 
+  if (loading) return <LoadingMark label="Preparing practice…"/>
+
   return <div className="bl-page bl-session-page bl-concept-page">
     <header className="bl-session-topbar"><div className="bl-session-shell bl-session-topbar-inner">
       <div className="bl-session-title"><span>Examples and nonexamples</span><strong>{title}</strong></div>
@@ -80,9 +84,8 @@ export default function ConceptPractice({ quizId }: { quizId: string }) {
     </div></header>
     <main className="bl-session-shell bl-workspace">
       {error && <div className="bl-concept-error" role="alert"><p>{error}</p></div>}
-      {loading ? <section className="bl-question-panel" role="status"><p>Preparing practice questions…</p></section>
-        : !unlocked ? <section className="bl-question-panel"><h1>Practice questions are locked.</h1>
-          <p>Meet this pack’s existing options fluency criterion to unlock examples and nonexamples.</p>
+      {!unlocked ? <section className="bl-question-panel"><h1>Practice questions are locked.</h1>
+          <p>Complete one Choose the term sprint at 14 or more correct per minute with no errors or help. A retry counts too.</p>
           <Link className="bl-button" href={`/quiz?id=${quizId}&stage=timing`}>Return to options practice →</Link></section>
           : !session ? <section className="bl-question-panel bl-concept-intro">
             <p className="bl-kicker">Put the terms to work</p><h1>Which example fits?</h1>
@@ -92,6 +95,7 @@ export default function ConceptPractice({ quizId }: { quizId: string }) {
             <button className="bl-button" disabled={busy} onClick={() => void request('start')}>
               {busy ? 'Opening practice…' : hasResume ? 'Continue practice' : 'Start practice'} →
             </button>
+            <ActivityHistory quizId={quizId} concept/>
           </section>
             : summary ? <section className="bl-question-panel bl-concept-intro" aria-live="polite">
               <p className="bl-kicker">Practice complete</p><h1>{session.correct_answers} of {session.total} correct.</h1>
@@ -101,6 +105,7 @@ export default function ConceptPractice({ quizId }: { quizId: string }) {
                 <Link className="bl-button" href={`/progress?id=${quizId}`}>View progress →</Link>
                 <button className="bl-button bl-button-secondary" disabled={busy} onClick={() => void request('start')}>Practise again</button>
               </div>
+              <ActivityHistory quizId={quizId} concept/>
             </section> : <>
               <section className="bl-live-status"><div className="bl-live-metrics bl-concept-metrics">
                 <div><span>Question</span><strong>{session.ordinal + 1} / {session.total}</strong></div>

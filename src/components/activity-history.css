@@ -1,0 +1,8 @@
+.activity-history{margin:20px 0 0;border-top:1px solid #deded5;text-align:left;font-size:15px;line-height:1.45}
+.activity-history summary{display:flex;min-height:48px;align-items:center;justify-content:space-between;cursor:pointer;font-weight:600;list-style:none}
+.activity-history summary::-webkit-details-marker{display:none}
+.activity-history summary::after{content:'+';font-size:22px}
+.activity-history[open] summary::after{content:'−'}
+.activity-history>div{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px;padding:12px 0;border-top:1px solid #deded5}
+.activity-history time{margin-right:auto}
+.activity-history strong{background:linear-gradient(transparent 76%,#ffdf7a 76%)}

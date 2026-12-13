@@ -40,37 +40,30 @@ export function optionsTimingAccess(baselineCompleted: boolean, accuracyReady: b
   return baselineCompleted || accuracyReady
 }
 
-/** Earned options aim evidence. Test access is deliberately excluded. */
-export function optionsAimDate(rows: readonly AimTiming[]): string | null {
-  const sorted = rows.filter(r => r.completed !== false &&
-    [null, 'fluency_probe', 'fluency_practice'].includes(r.attempt_purpose) &&
-    Number(r.total_questions) > 0 && r.correct_answers !== null && r.fluency_rate != null && Number(r.correct_answers) >= 0 && Number(r.correct_answers) <= Number(r.total_questions) &&
-    Number.isFinite(Number(r.fluency_rate)) && Number(r.fluency_rate) >= 0 && Number.isFinite(Date.parse(r.completed_at)) &&
-    (r.total_time_minutes === undefined || (Number(r.total_time_minutes) > 0 && Number(r.total_time_minutes) <= 30)))
-    .slice().sort((a,b) => (Date.parse(a.completed_at) - Date.parse(b.completed_at)) || (a.id ?? '').localeCompare(b.id ?? ''))
-  const sessions = new Set<string>()
-  const days = new Map<string, AimTiming[]>()
-  const probeDays = new Set<string>()
-  for (const r of sorted) {
-    const session = r.session_id || r.id
-    if (session && sessions.has(session)) continue
-    if (session) sessions.add(session)
-    const day = r.learner_local_date || r.completed_day_ldn || londonToday(new Date(r.completed_at))
-    const independent = (r.attempt_purpose === null || (r.completed === true && r.independent === true)) &&
-      r.assistance_used !== true && r.hint_used_any !== true && r.fewer_options_used !== true
-    const perfect = Number(r.correct_answers) === Number(r.total_questions)
-    // Keep the first eligible independent probe as the single-run route.
-    if (independent && r.attempt_purpose !== 'fluency_practice' && !probeDays.has(day)) {
-      probeDays.add(day)
-      if (perfect && Number(r.fluency_rate) >= OPTIONS_FLUENCY_AIM) return r.completed_at
-    }
-    const window = [...(days.get(day) || []), r].slice(-3)
-    days.set(day, window)
-    if (window.length === 3 && window.every(t =>
-      (t.attempt_purpose === null || (t.completed === true && t.independent === true)) &&
-      t.assistance_used !== true && t.hint_used_any !== true && t.fewer_options_used !== true &&
-      Number(t.correct_answers) === Number(t.total_questions)) &&
-      window.reduce((sum,t) => sum + Number(t.fluency_rate), 0) / 3 >= OPTIONS_FLUENCY_AIM) return r.completed_at
-  }
-  return null
+type Sprint = Omit<AimTiming, 'completed_at' | 'fluency_rate'> & {
+  completed_at: string | null
+  fluency_rate: number | null
+  terminal_option_condition?: boolean | null
+}
+
+// Keep in sync with options_fluency_aim_date. Daily chart selection is separate.
+export function meetsSprintAim(row: Sprint, aim = OPTIONS_FLUENCY_AIM): row is Sprint & { completed_at: string } {
+  return (row.attempt_purpose === 'fluency_probe' || row.attempt_purpose === 'fluency_practice') &&
+    row.completed === true && row.independent === true && row.assistance_used === false &&
+    !row.hint_used_any && !row.fewer_options_used && row.terminal_option_condition !== false &&
+    Number(row.total_questions) > 0 && Number(row.correct_answers) === Number(row.total_questions) &&
+    Number(row.total_time_minutes) > 0 && Number(row.total_time_minutes) <= 30 &&
+    Number.isFinite(Number(row.fluency_rate)) && Number(row.fluency_rate) >= aim &&
+    !!row.completed_at && Number.isFinite(Date.parse(row.completed_at))
+}
+
+export function sprintDate(row: Sprint & { completed_at: string }) {
+  return row.learner_local_date || row.completed_day_ldn || londonToday(new Date(row.completed_at))
+}
+
+/** Supply a single learner, pack and response mode. Retries count once per date. */
+export function aimDays(rows: readonly Sprint[], aim = OPTIONS_FLUENCY_AIM) {
+  const days = new Set<string>()
+  for (const row of rows) if (meetsSprintAim(row, aim)) days.add(sprintDate(row))
+  return Array.from(days).sort()
 }

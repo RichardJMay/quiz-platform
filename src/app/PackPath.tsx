@@ -47,7 +47,7 @@ function Checkpoint({point,index,current}: {point:Point;index:number;current:boo
 }
 
 function aim(days:number, rate:number) {
-  return days >= 2 ? 'Mastered' : days === 1 ? 'Aim met once' : rate+' correct/min'
+  return days >= 2 ? 'Mastered' : days === 1 ? 'Aim met on one day' : rate+' correct/min'
 }
 
 export default function PackPath({pack,area,name,record:r,register}: {
@@ -75,13 +75,13 @@ export default function PackPath({pack,area,name,record:r,register}: {
       chart:r?.typed ? progress+'&chart=typed' : undefined,passed:!!r && r.typedDays >= 2,
       hint:'Optional · '+(r?.typed ? aim(r.typedDays,6) : r && !r.hasTyped ? 'Unavailable' : 'After accuracy')},
     {label:'Terms in context',mark:'4a',href:r?.context ? quiz+'&stage=context' : undefined,
-      passed:r?.contextDone,hint:r?.contextDone ? 'Perfect set completed' : r?.context ? 'Match situations to terms' : 'Not yet available'},
+      passed:r?.contextDone,hint:r?.contextDone ? 'Perfect set completed' : r?.context ? 'Match situations to terms' : r && !r.days ? 'Meet the sprint aim once' : 'Not yet available'},
     {label:'Marginal differences',mark:'4b',href:pilot && r?.context ? quiz+'&stage=concept' : undefined,
       passed:r?.conceptDone,hint:!pilot ? 'Coming soon' : r?.conceptPending ? 'Resume set' :
-        r?.conceptDone ? 'Perfect set completed' : r?.context ? 'Examples and nonexamples' : 'Not yet available'},
+        r?.conceptDone ? 'Perfect set completed' : r?.context ? 'Examples and nonexamples' : r && !r.days ? 'Meet the sprint aim once' : 'Not yet available'},
   ]
-  const priority = r?.conceptPending ? [5,0,1,2,4] : [0,1,2,4,5]
-  const next = priority.find(i => points[i].href && !points[i].passed && !(i === 2 && r?.days && r.context))
+  const priority = r?.conceptPending ? [5,0,1,2,4] : r?.days && r.context ? [4,5,2,1,0] : [0,1,2,4,5]
+  const next = priority.find(i => points[i].href && !points[i].passed)
     ?? [2,1,0,4,5].find(i => points[i].href)
   const step = next === undefined ? undefined : points[next]
   const action = next === 0 ? (r?.baselinePending ? 'Resume baseline' : 'Start baseline') :
@@ -101,16 +101,16 @@ export default function PackPath({pack,area,name,record:r,register}: {
         {r?.started && <Link href={progress}>Pack progress ↗</Link>}
       </div>
       {r && <p className="pp-aim">{r.days >= 2 ? <><strong>Pack mastered.</strong> You met the sprint aim on {r.days} different days.</> :
-        r.days === 1 ? <><strong>Aim met once.</strong> Repeat it on another day to master the pack.</> :
+        r.days === 1 ? <><strong>Aim met on one day.</strong> Repeat on another day to master the pack.</> :
         baseline ? 'Match each definition to a term at your own pace. You’ll see your score at the end.' :
-        <>Choose {OPTIONS_FLUENCY_AIM} or more correct terms per minute with no errors or help on two different days to master the pack.</>}</p>}
-      {r?.temporary && r.context && <p>Temporary access to extra practice doesn’t count towards mastery.</p>}
+        <>Choose {OPTIONS_FLUENCY_AIM} or more correct terms per minute with no errors or help. Meet the aim once to open available extra practice and on two different days to master the pack.</>}</p>}
+      {r?.temporary && r.context && !r.days && <p>Temporary access to extra practice doesn’t count towards mastery.</p>}
       <details>
         <summary>How the path works</summary>
         <p>Gold marks the suggested step. Choose any open checkpoint. A tick marks a completed goal.</p>
         <p>Build accuracy at your own pace or choose terms against the clock when the sprint opens. Each term needs two correct answers without help in separate completed sessions to become ready.</p>
         <p>The sprint aim is {OPTIONS_FLUENCY_AIM} correct terms per minute with 100% accuracy and no help. Meet it on two different days to master the pack.</p>
-        <p>Typing is optional. The two application activities branch from Choose the term. They open when the pack has content and your account has access.</p>
+        <p>Typing is optional. The two application activities branch from Choose the term. One successful sprint opens them where available. A retry counts even if you missed the aim earlier that day.</p>
         {guide && <p>Task list · {guide.codes}</p>}
       </details>
     </aside>

@@ -1,3 +1,4 @@
+import { cumulativeRecord } from '../src/app/progress/progress-records.ts'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { adaptiveAccuracyAttempts, cumulativeWithAdaptive, termEvidence, readinessStatus } from '../src/app/progress/adaptive-progress.ts'
@@ -93,14 +94,16 @@ test('traffic lights have words and a latest error takes priority', () => {
   assert.equal(readinessStatus(true, 2, false).color, 'red')
 })
 
-test('same-day rolling timings count fluency when readiness is already earned, without any test access input', () => {
- const timings = [0,1,2,3].map(n => ({ id:`run-${n}`,session_id:`session-${n}`,quiz_id:'pack',
-  completed_at:`2026-10-01T10:0${n}:00Z`,learner_local_date:'2026-10-01',completed_day_ldn:null,
-  attempt_purpose:n===0?'fluency_probe':'fluency_practice',completed:true,independent:true,
-  assistance_used:false,hint_used_any:false,fewer_options_used:false,total_questions:11,
-  correct_answers:n===0?0:11,total_time_minutes:1,fluency_rate:n===1?15:n===2?14:13 }))
+test('mastery counts once per pack on the second distinct day, independent of readiness', () => {
+ const rows = ['01','01','04','08'].map((day,i) => ({
+   id:String(i),quiz_id:'pack',completed_at:'2026-10-'+day+'T10:00:00Z',learner_local_date:'2026-10-'+day,
+   attempt_purpose:'fluency_practice',completed:true,independent:true,assistance_used:false,
+   total_questions:14,correct_answers:14,total_time_minutes:1,fluency_rate:14,quizzes:{response_mode:'options'}
+ }))
+ const typed = rows.map(r=>({...r,id:'t'+r.id,quiz_id:'typed',quizzes:{response_mode:'typed'}}))
+ const record = cumulativeRecord([...rows,...typed].reverse())
+ assert.deepEqual(record.map(p=>p.fluencyMastered),[0,1,1])
+ assert.equal(cumulativeRecord(typed).at(-1).fluencyMastered,0)
  const unlocks=[{quiz_id:'pack',fluency_unlocked_at:'2026-09-30T10:00:00Z'}]
- const points=cumulativeWithAdaptive([],[],unlocks,new Set(),timings)
- assert.equal(points.at(-1).fluencyMastered,1)
- assert.equal(cumulativeWithAdaptive([],[],unlocks,new Set(),timings.slice(0,3)).at(-1).fluencyMastered,0)
+ assert.equal(cumulativeWithAdaptive(record,[],unlocks,new Set()).at(-1).fluencyMastered,1)
 })

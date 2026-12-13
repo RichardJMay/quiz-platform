@@ -1,91 +1,66 @@
-import type { Metadata } from 'next'
+import { research } from './research'
+import Chapters from './Chapters'
 import Link from 'next/link'
-import InformationLayout from '@/components/layout/InformationLayout'
-import styles from '@/components/layout/InformationLayout.module.css'
+import GuideLayout from '@/components/layout/GuideLayout'
+import s from './page.module.css'
 
-export const metadata: Metadata = {
-  title: 'The Science | BehaviorLingo',
-  description: 'The research and design behind BehaviorLingo: acquisition, feedback, prompting, adaptive knowledge tracing, interspersal, fluency, generalisation and progress modelling.',
+export const metadata = {
+  title: 'The science behind your practise | BehaviorLingo',
+  description: 'Explore the science behind Fluency, Bitesize and Battles with a hands-on example from schedules of reinforcement.',
 }
-const Ref = ({ n }: { n: number }) => <a className={styles.ref} href={`#ref-${n}`} aria-label={`Source ${n}`}> [{n}]</a>
+
+const principles = [
+  ['baseline','Start with what you know','Baseline (pretest)','Your first pass through a pack gives you one chance at each term, without hints, feedback or a timer. Those answers help shape your first practice set.'],
+  ['adaptive','Give tricky terms more attention','Adaptive teaching and Bayesian Knowledge Tracing','A correct answer might be a guess. A mistake might be a slip. As you answer, the model updates its estimate of how well you know each term. That helps us choose what to practise next. Your independent answers determine readiness.'],
+  ['support','Use a hint, then try without it','Error control and transfer of stimulus control','Fewer choices or a worked example can help you avoid repeating a mistake. Later you meet the term without the prompt, sometimes in different words. Can you still recognise the feature that matters? Supported answers don’t count towards readiness.'],
+  ['interspersal','Mix new learning with review','Interspersal','A familiar term can turn up between two you find difficult. You keep practising what you know while giving the harder terms more attention.'],
+  ['acquisition','Bring the answer to mind','Retrieval practice','Try to name the term before you look at the choices. During teaching you get feedback straight away. For a term to be ready, answer independently and correctly in two separate completed sessions. Your latest independent answer must also be correct.'],
+  ['fluency','Build speed without losing accuracy','Fluency and gamification','In a sprint, correct choices disappear and missed ones stay in play. Each one you clear brings you closer to finishing the pack. You race your own aim. Meet it once to open the next available activities, then meet it on a different day to show mastery. Your chart lets you compare first attempts across days.'],
+  ['generalisation','Spot what makes an example fit','Conceptual generalisation','Terms in context asks you to recognise the same concept in a new setting. Marginal differences puts two similar situations side by side. Can you tell when one small change means the term no longer applies?'],
+]
 
 export default function SciencePage() {
-  return <InformationLayout active="science">
-    <section className={styles.hero} aria-labelledby="page-title"><p className="bl-kicker">The Science</p>
-      <h1 id="page-title">The learning principles behind the practice.</h1>
-      <p className={styles.lede}>BehaviorLingo brings active responding, supported teaching, repeated measurement and practice in context into one system. Research informs these ingredients; the platform’s particular combination, targets and models remain part of an ongoing pilot.</p>
-      <div className={styles.pageLinks}><Link href="/how-it-works">See the pack journey →</Link><a href="#sources">Research sources →</a></div>
-    </section>
-    <nav className={styles.toc} aria-label="Science topics"><a href="#acquisition">Acquisition</a><a href="#support">Support</a><a href="#adaptive">Adaptive tracking</a><a href="#interspersal">Interspersal</a><a href="#contingencies">Consequences</a><a href="#fluency">Fluency</a><a href="#generalisation">Generalisation</a><a href="#modelling">Modelling</a></nav>
-    <section id="acquisition" className={styles.section}><span className={styles.sectionNumber}>01 / INITIAL ACQUISITION</span><h2>Respond, get feedback, practise again.</h2>
-      <div className={styles.prose}><p>The baseline samples every term before teaching, without hints or response-by-response feedback. It gives a starting record and helps identify where instruction should focus. A baseline is a sample of performance, not a complete measure of retained knowledge.</p>
-      <p>Learning sets require an active response to a definition, followed by feedback showing the correct term. Retrieval research supports practising responses rather than relying only on rereading. Multiple-choice research also shows that corrective feedback can reduce later repetition of distractor answers. These findings inform the design; they do not establish an effect size for this platform or prove that recognition practice has the same benefits as free recall.<Ref n={1} /></p>
-      <p>Short sets keep the teaching task manageable. The same options remain available across an accuracy set, so a correct answer does not automatically make later teaching trials easier. Term order and option positions vary. A study presentation pairs the definition with its term and an example before later independent checks.</p></div>
-    </section>
-    <section id="support" className={styles.section}><span className={styles.sectionNumber}>02 / PROMPTING &amp; INDEPENDENCE</span><h2>Make learning possible, then check it without help.</h2>
-      <div className={styles.prose}><p>Accuracy teaching offers two levels of support: fewer answer options, or a study example alongside the definition with reduced options. These procedures reduce task demands and provide additional cues during acquisition. Later responses without those cues help assess whether the definition itself controls identification.</p>
-      <p>Supported responses remain learning events. They can update the adaptive estimate, but do not certify independence. Simply viewing a study trial applies the model’s learning update; it is not counted as a correct answer. This is supported teaching with repeated independent checks, rather than a guarantee of errorless learning.</p>
-      <p>Typed practice adds a first-letter prompt. Prompted runs are labelled supported and cannot meet independent fluency mastery. Flexible scoring ignores formatting and accepts one unambiguous spelling slip in longer terms, while retaining the canonical answer in feedback. It measures term identification with modest spelling tolerance rather than exact transcription.</p></div>
-    </section>
-    <section id="adaptive" className={styles.section}><span className={styles.sectionNumber}>03 / BAYESIAN ADAPTIVE TRACKING</span><h2>Use response history to guide what comes next.</h2>
-      <div className={styles.prose}><p>A Bayesian knowledge-tracing approach maintains an estimated probability that each term is known. Correct and incorrect responses change that estimate while allowing for a correct guess, a slip on a known term and learning through practice. Knowledge tracing has a history in tutoring systems; transferring it to this task requires checking its assumptions and calibration.<Ref n={2} /></p>
-      <p>Baseline and accuracy-teaching responses drive this estimate. Lower estimated knowledge, recent errors and previously confused terms receive priority when a teaching set is selected. Whole-pack timings contribute to observed readiness, but do not update the term-level knowledge probability.</p>
-      <details className={styles.details}><summary>What the current tracking settings mean</summary>
-        <p>The guess allowance is one divided by the number of answer options presented. The current default slip probability is 0.08 and the learning update is 0.15. Starting estimates can use configured difficulty priors; the fallback prior is 0.30. These are working settings, not measured probabilities of an individual’s competence.</p>
-        <p>The uniform-guess assumption is a simplification: distractors differ in plausibility, and learners may rule some out. There is no explicit forgetting process in this term model. Estimated knowledge helps schedule practice; observed responses determine readiness.</p>
-      </details></div>
-    </section>
-    <section id="interspersal" className={styles.section}><span className={styles.sectionNumber}>04 / ACQUISITION &amp; REVIEW</span><h2>Mix terms needing work with familiar terms.</h2>
-      <div className={styles.prose}><p>Teaching sets target roughly 70% terms that are not yet ready, with the remaining places used for review where suitable ready terms exist. If there are too few ready terms, other terms needing work fill the set. Familiar items offer additional successful responding and checks on earlier learning.</p>
-      <p>This is informed by task interspersal: mixing maintenance and acquisition tasks. Findings depend on the task, learner and consequences arranged; research does not establish that every mixture is beneficial. Studies in children learning object labels also do not directly validate the platform’s adult learners or its 70/30 setting.<Ref n={3} /></p>
-      <p>The system also considers how recently a term was encountered. Daily practice and review can create repeated opportunities over time, but this implementation is not a validated optimum-spacing schedule.</p></div>
-    </section>
-    <section id="contingencies" className={styles.section}><span className={styles.sectionNumber}>05 / CONSEQUENCES &amp; PROGRESS</span><h2>Let successful responding change the experience.</h2>
-      <div className={styles.prose}><p>The platform arranges visible consequences at several levels: answer feedback during teaching, disappearance of correctly answered options during timings, readiness indicators, accumulating records and access to additional practice when criteria are met. These give learners information about what their responses have achieved.</p>
-      <p>Opening typed practice and in-context questions makes additional material available contingent on progress. Removing a correctly used option reduces the remaining selection task and can signal completion. These consequences may support engagement, but a consequence is only a reinforcer if it increases the behaviour it follows. Their reinforcing effects on practice have not yet been demonstrated in this platform.</p>
-      <p>Disappearing options also change measurement conditions: choosing among fewer terms is easier and guessing becomes more likely. This is why baseline and accuracy teaching retain their banks, while options timing performance is interpreted as the performance of that whole-pack task, including its shrinking bank.</p></div>
-    </section>
-    <section id="readiness" className={styles.section}><span className={styles.sectionNumber}>06 / AN OBSERVED READINESS RULE</span><h2>Repeated independent answers, term by term.</h2>
-      <div className={styles.prose}><p>Readiness requires correct responses without help in two distinct completed sessions, with the latest qualifying response correct. Baseline, independent teaching checks and unassisted options timing answers can combine. An error requires another independent check; the successful sessions need not be consecutive or on separate days.</p>
-      <p>For the pilot, timing answers can contribute even when only one option remains. Randomised order and repeated sessions provide additional occasions to respond, but this pragmatic rule does not remove guessing or make all checks equally demanding. A perfect short teaching set also cannot stand in for evidence about terms it did not include.</p>
-      <p>Readiness unlocks typed practice. Pack mastery for opening practice questions additionally needs the first independent daily options timing at 100% and at least 14 correct/min, or three consecutive independent timings on one day, each at 100% and averaging at least 14 correct/min. These are platform criteria to evaluate, not validated standards of retention, examination performance or clinical competence.</p></div>
-    </section>
-    <section id="fluency" className={styles.section}><span className={styles.sectionNumber}>07 / ACCURACY &amp; FLUENCY</span><h2>Knowing the answer and responding readily are different measures.</h2>
-      <div className={styles.prose}><p>Accuracy tells us how often responses were correct. Fluency practice also measures how readily those responses occur, using correct and error rates per minute. Behavioral fluency research motivates measuring both, and examining outcomes such as retention and application rather than treating a high score alone as sufficient.<Ref n={4} /></p>
-      <p>Options timings begin after baseline, alongside teaching. The first eligible independent timing each day provides a consistent daily probe; additional timings remain practice for charting, while three consecutive independent timings within a day can also meet the access criterion. Options and typed responding have separate records and current aims of 14 and 6 correct/min respectively, alongside 100% accuracy. Those rates are pilot targets, not outcomes demonstrated for every pack.</p>
-      <p>Typed practice measures generating a term from a definition, rather than selecting from a visible bank. It opens after receptive readiness, but receptive success does not guarantee typed fluency. Learners can keep taking accuracy sets while building pace.</p>
-      <p>Both charts use a fixed 90-day calendar window and a logarithmic rate scale. Equal vertical distances show equal proportional changes. On the typed PT-style chart, corrects are dots, errors are crosses and counting-time bars show one response divided by the observation duration. Zero symbols sit below their own bar. The custom window and vertical range make this an adaptation of SCC conventions, rather than a standard printed SCC.<Ref n={6} /></p></div>
-    </section>
-    <section id="generalisation" className={styles.section}><span className={styles.sectionNumber}>08 / VARIED CUES &amp; APPLICATION</span><h2>Teach the concept across more than one wording.</h2>
-      <div className={styles.prose}><p>Where an alternative definition is available, baseline and accuracy teaching randomly select the original or rephrased wording, with equal probability. Both refer to the same term and evidence record. A learner therefore encounters variation from the start rather than having to master one wording before seeing another. Timed definition runs retain the canonical wording.</p>
-      <p>Study examples connect a term with a situation during acquisition. After options mastery, in-context questions provide another task: identifying the concept illustrated by a scenario. They have their own timed record because reading and interpreting a situation differs from definition matching.</p>
-      <p>These arrangements draw on programming for generalisation through varied examples and cues, rather than expecting transfer to happen automatically.<Ref n={5} /> Success on the trained wording and scenarios does not demonstrate transfer to every new situation. Untrained examples, delayed checks and applied tasks would be needed to assess broader generalisation and retention.</p></div>
-    </section>
-    <section id="modelling" className={styles.section}><span className={styles.sectionNumber}>09 / OBSERVATIONS &amp; ESTIMATES</span><h2>Keep the data visible. Use models cautiously.</h2>
-      <div className={styles.prose}><p>Raw attempts are the record of what happened. The options chart additionally uses a joint model of daily accuracy and time per item to describe changes in correct and error rates. Estimated curves and 95% model-based bands appear after five distinct eligible practice days; raw points are available immediately.</p>
-      <p>All eligible independent options timings contribute, including several on one day. They are grouped by calendar day, and same-day repetition contributes to the estimate without becoming extra practice days. Supported and older unclassified timings remain visible but do not update the options estimate.</p>
-      <details className={styles.details}><summary>How the options model works</summary>
-        <p>Population parameters are fitted offline and exported to the website. Learner-and-pack estimates are then updated using the eligible timing history. The model combines a beta-binomial accuracy component with a speed component based on log time per item above a positive floor. Practice time uses a log(1 + weeks) transformation, and speed includes an adjustment for timing order within a day.</p>
-        <p>The positive time floor is a model assumption, not a measured physical speed limit. Raw timings faster than its support remain visible but are excluded from the model. New packs without a matching fitted quiz effect start from population information; estimates for the current task still need pilot evaluation.</p>
-        <p>Reported weekly celeration summarises estimated proportional change over the observed practice span. It is not a constant future growth rate or a forecast of when mastery will occur. The intervals are conditional on the exported population parameters and the model assumptions; they do not propagate every source of uncertainty.</p>
-      </details>
-      <p>Typed practice currently uses observed PT-style charting only. It has no fitted curve, credible band or model-derived celeration, because we do not yet have an adequately supported model for this task. Practice-question performance is also kept separate from definition fluency.</p>
-      <p>The rolling chart window changes what is displayed, not what remains stored. Older eligible options records still inform the options model. Teaching-event markers show when sets were completed; an apparent improvement afterwards is an association, not evidence that those sets caused it.</p></div>
-    </section>
-    <section className={styles.section}><h2>What the pilot needs to establish.</h2><div className={styles.prose}>
-      <p>The research above informs the design. It does not validate this exact combination of prompts, item selection, unlocking rules, aims and consequences. The pilot needs to assess learning and retention, transfer to new examples, usability, engagement and the calibration of the estimates.</p>
-      <p>Records show performance on these practice tasks. They do not certify clinical competence or BACB examination readiness. The workflow and model settings can be revised as better evidence becomes available.</p>
-    </div></section>
-    <section id="sources" className={styles.section}><h2>Research sources</h2><p className={styles.prose}>These sources inform particular ingredients, rather than validate the complete platform.</p>
-      <ol className={styles.references}>
-        <li id="ref-1">Butler, A. C., &amp; Roediger, H. L. (2008). <a href="https://doi.org/10.3758/MC.36.3.604">Feedback enhances the positive effects and reduces the negative effects of multiple-choice testing.</a> <i>Memory &amp; Cognition, 36</i>, 604–616.</li>
-        <li id="ref-2">Corbett, A. T., &amp; Anderson, J. R. (1995). <a href="https://doi.org/10.1007/BF01099821">Knowledge tracing: Modeling the acquisition of procedural knowledge.</a> <i>User Modeling and User-Adapted Interaction, 4</i>, 253–278.</li>
-        <li id="ref-3">Volkert, V. M., Lerman, D. C., Trosclair, N., Addison, L., &amp; Kodak, T. (2008). <a href="https://doi.org/10.1901/jaba.2008.41-335">An exploratory analysis of task-interspersal procedures while teaching object labels to children with autism.</a> <i>Journal of Applied Behavior Analysis, 41</i>, 335–350.</li>
-        <li id="ref-4">Binder, C. (1996). <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC2733609/">Behavioral fluency: Evolution of a new paradigm.</a> <i>The Behavior Analyst, 19</i>, 163–197.</li>
-        <li id="ref-5">Stokes, T. F., &amp; Baer, D. M. (1977). <a href="https://doi.org/10.1901/jaba.1977.10-349">An implicit technology of generalization.</a> <i>Journal of Applied Behavior Analysis, 10</i>, 349–367.</li>
-        <li id="ref-6"><a href="https://celeration.org/wp-content/uploads/2020/05/2003_JPTC_V19.02_00.pdf">Basic charting conventions for the daily Standard Celeration Chart.</a> <i>Journal of Precision Teaching and Celeration, 19(2)</i> (2003).</li>
-      </ol>
-    </section>
-    <div className={styles.cta}><p>See how these ideas fit your practice.</p><Link className="bl-button bl-button-primary" href="/how-it-works">How it works</Link><Link href="/#modules">Browse modules →</Link></div>
-  </InformationLayout>
+  return <GuideLayout active="/science">
+    <article className={s.page}>
+      <header className={s.intro}>
+        <h1>
+  The science behind{' '}
+  <span className={s.mark} role="img" aria-label="BehaviorLingo">
+    behavior
+    <svg viewBox="0 0 100 100" aria-hidden="true">
+      <path
+        fill="currentColor"
+        d="M36 0H64V36H100V64H64V100H36V64H0V36H36Z"
+      />
+    </svg>
+    lingo
+  </span>
+</h1>
+        <p>We use <strong>evidence-based instructional design</strong> to help you recall behaviour analysis terms, build fluency and recognise when a concept applies.</p>
+      </header>
+      <Chapters fluency={principles} />
+      <div className={s.end}>
+        <div className={s.links}>
+          <Link href="/#fluency">Choose a pack <span aria-hidden="true">→</span></Link>
+          <Link href="/how-it-works">See the pack map ↗</Link>
+        </div>
+        {/* A direct #ref-N link can make the browser open both native disclosures
+            before hydration. Leave that state with the browser on these two levels only. */}
+        <details className={s.reading} id="sources" suppressHydrationWarning>
+          <summary>Research behind the design</summary>
+          <p>Choose a question to see the research behind each activity. These studies examine teaching methods across different settings. They don’t tell us how using BehaviorLingo affects exam pass rates.</p>
+          {research.map(({heading,note,papers})=><details key={heading} className={s.topic} suppressHydrationWarning>
+            <summary>{heading}</summary>
+            <p>{note}</p>
+            <ul>{papers.map(([id,authors,year,title,journal,pages,source])=>
+              <li key={id} id={'ref-'+id}>
+                {authors && authors+' ('+year+'). '}
+                <a href={source.startsWith('https://')?source:'https://doi.org/'+source}>{title}</a>.
+                {!authors && ' ('+year+').'} <i>{journal}</i>, {pages}.
+              </li>)}</ul>
+          </details>)}
+        </details>
+      </div>
+    </article>
+  </GuideLayout>
 }

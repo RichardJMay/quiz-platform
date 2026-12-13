@@ -1,5 +1,7 @@
 'use client'
 
+import LoadingMark from '@/components/LoadingMark'
+import TimedSprint from './TimedSprint'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useSearchParams, useRouter } from 'next/navigation'
 import { supabase } from '@/lib/supabase'
@@ -10,6 +12,7 @@ import { gradeTypedAnswer } from '@/lib/typed-answer'
 import { accuracyGate, firstLetterPrompt, fluencyPurposeForDay, type PathwayAttempt } from '@/lib/learning-stage'
 
 interface Quiz {
+  category_id?: string
   id: string
   title: string
   description: string
@@ -92,7 +95,7 @@ export default function QuizTakerBankedTyped() {
   const [saving, setSaving] = useState(false)
   const [result, setResult] = useState<TimingResult | null>(null)
   const finishingRef = useRef(false)
-  const [loading, setLoading] = useState(false)
+  const [loading, setLoading] = useState(Boolean(quizId))
   const [startTime, setStartTime] = useState<Date | null>(null)
   const endTimeRef = useRef<number | null>(null)
 
@@ -114,7 +117,7 @@ export default function QuizTakerBankedTyped() {
   const loadQuizzes = async () => {
     const { data, error } = await supabase
       .from('quizzes')
-      .select('id, title, description, quiz_mode, is_listed')
+      .select('id, title, description, quiz_mode, is_listed, category_id')
       .eq('quiz_mode', 'banked')
       .eq('is_listed', true)
       .order('created_at', { ascending: false })
@@ -131,13 +134,13 @@ export default function QuizTakerBankedTyped() {
     try {
       const { data: quiz, error } = await supabase
         .from('quizzes')
-        .select('id, title, description, quiz_mode, is_listed')
+        .select('id, title, description, quiz_mode, is_listed, category_id')
         .eq('id', id)
         .eq('is_listed', true)
         .single()
       if (error || !quiz) throw error || new Error('Quiz not found')
       setSelectedQuiz({
-        id: quiz.id, title: quiz.title, description: quiz.description,
+        id: quiz.id, title: quiz.title, description: quiz.description, category_id: quiz.category_id,
       })
       if (!user) throw new Error('Sign in is required to load your learning pathway')
       const history = await loadPathwayAttempts(user.id, id)
@@ -438,13 +441,16 @@ export default function QuizTakerBankedTyped() {
     setIdleWarning(false)
   }
 
-  if (loading) {
-    return (
-      <div className="bl-page bl-loading min-h-screen">
-        <div className="bl-loader" aria-hidden="true"><span /><span /><span /><span /></div>
-        <p className="bl-kicker">Loading term bank</p>
-      </div>
-    )
+  if (loading) return <LoadingMark label="Preparing practice…"/>
+
+  if (selectedQuiz && selectedQuiz.id === quizId && user && readyStage === 'fluency' && receptiveQuizId && !questions.length) {
+    const back = selectedQuiz.category_id ? '/category?id='+encodeURIComponent(selectedQuiz.category_id)+'#pack-'+receptiveQuizId : '/#modules'
+    return <TimedSprint key={user.id+':'+selectedQuiz.id} quiz={selectedQuiz} user={user} back={back}
+      mode="typed" packId={receptiveQuizId} adaptive={false}
+      checkTyping={async () => {
+        const access = await adaptiveReceptiveAccess(user.id,selectedQuiz.id)
+        return access.unlocked && access.optionsQuizId === receptiveQuizId
+      }}/>
   }
 
   if (quizCompleted && result) {

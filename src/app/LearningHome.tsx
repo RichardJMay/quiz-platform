@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect, useState, useRef, type CSSProperties } from 'react'
-import Link from 'next/link'
+import Footer from '@/components/layout/Footer'
 import { supabase, supabasePublic } from '@/lib/supabase'
 import { useRouter } from 'next/navigation'
 import AuthModal from '@/components/auth/AuthModal'
@@ -19,12 +19,8 @@ const choices = [
   ['Battles', 'Meet the opponents for each topic and see which packs you find trickiest.', 'Explore matchups', 'keys'],
   ['Bitesize modules', 'Work through tricky concepts with examples, practice and a battle.', 'Browse modules', 'reader'],
 ] as const
-type Panel = 'account' | 'why' | 'battles' | 'bitesize'
+type Panel = 'account' | 'battles' | 'bitesize'
 import ProgressLink from './ProgressLink'
-
-function Wordmark() {
-  return <span className="wordmark" role="img" aria-label="BehaviorLingo">behavior<svg viewBox="0 0 100 100" aria-hidden="true"><path fill="currentColor" d="M36 0H64V36H100V64H64V100H36V64H0V36H36Z"/></svg>lingo</span>
-}
 
 function AnimatedLogo() {
   const [motion, setMotion] = useState<{order:number[], angles:number[], replay:number} | null>(null)
@@ -64,7 +60,7 @@ interface ContinueQuiz {
 
 export default function LearningHome({ areaId }: { areaId?: string }) {
   const dialog = useRef<HTMLDialogElement>(null)
-  const [panel, setPanel] = useState<Panel>('why')
+  const [panel, setPanel] = useState<Panel>('account')
   const [areas, setAreas] = useState(false)
 
   function openPanel(next: Panel) {
@@ -212,15 +208,8 @@ export default function LearningHome({ areaId }: { areaId?: string }) {
               </button>)}
           </section>
         </main>}
-        <footer>
-          <span>© 2026 <Wordmark /></span>
-          <div className="legal">
-            <Link href="/how-it-works">How it works</Link><Link href="/science">The science</Link>
-            <Link href="/privacy">Privacy</Link><Link href="/terms">Terms</Link>
-          </div>
-          <button onClick={() => openPanel('why')} aria-haspopup="dialog"><span>Why <Wordmark />?</span><span className="arrow" aria-hidden="true">↗</span></button>
-        </footer>
-        <dialog ref={dialog} aria-labelledby="panel-title" data-view={panel === 'why' ? '4' : panel}
+        <Footer homeAnchor={!areaId} />
+        <dialog ref={dialog} aria-labelledby="panel-title" data-view={panel}
           onClick={event => {
             const d = event.currentTarget
             const box = d.getBoundingClientRect()
@@ -233,13 +222,6 @@ export default function LearningHome({ areaId }: { areaId?: string }) {
             <ProgressLink />
             <button className="launch" onClick={() => { dialog.current?.close(); void handleSignOut() }}>Sign out</button>
           </>}
-          {panel === 'why' && <div className="story">
-            <h2 id="panel-title">Why <Wordmark />?</h2>
-            <div className="byline"><span className="initials" aria-hidden="true">RM</span><div><b>Dr Richard May</b> <small>PhD, BCBA-D</small><a href="https://pure.southwales.ac.uk/en/persons/richard-may/" target="_blank" rel="noopener">Associate Professor, University of South Wales ↗</a></div></div>
-            <p>Profile coming soon.</p>
-            <p className="series"><strong>The science behind <Wordmark /></strong>Blog series in development.</p>
-            <Link href="/science" className="secondary">How the practice works <ArrowRight/></Link>
-          </div>}
           {panel === 'battles' && <>
             <h2 id="panel-title">Battles</h2>
             <p>Preview the opponents for each topic. The preview uses sample progress and runs separately from your account.</p>

@@ -1,5 +1,6 @@
 'use client'
 
+import LoadingMark from '@/components/LoadingMark'
 import Image from 'next/image'
 import ProgressLink from './ProgressLink'
 import Link from 'next/link'
@@ -35,7 +36,7 @@ const number = (i:number) => String(i + 1).padStart(2,'0')
 const title = (p:Pack) => p.title.replace(/^Principles:\s*/i,'')
 function status(r: Evidence) {
   if (r.days >= 2) return 'Mastered'
-  if (r.days) return 'Aim met once'
+  if (r.days) return 'Aim met on one day'
   if (r.typed) return 'Typing available'
   return r.started ? 'In progress' : 'Not started'
 }
@@ -96,7 +97,7 @@ export default function FluencyLibrary({areaId,userId,authLoading,register,recen
   const back = areaId ? <Link className="fl-back" href="/#modules">← Fluency</Link> : <a className="fl-back" href="#top">← Home</a>
   const retryButton = <button onClick={() => setRetry(n => n+1)}><u>Try again</u></button>
   if (failed || !snapshot || authLoading) return <main className="fl" id="modules">{back}
-    {failed ? <p role="alert">Couldn’t load practice packs. {retryButton}</p> : <p role="status">Loading fluency…</p>}</main>
+    {failed ? <p role="alert">Couldn’t load practice packs. {retryButton}</p> : <LoadingMark inline label="Loading fluency…"/>}</main>
   const {area, areas, packs, typed} = snapshot.library
   const history = userId && snapshot.owner === userId ? snapshot.history : undefined
   const stats = summary(packs,history)
@@ -108,7 +109,7 @@ export default function FluencyLibrary({areaId,userId,authLoading,register,recen
     return <main className="fl" id="modules">
       <div className="fl-rail"><a href="#packs">← All packs</a>{userId && <ProgressLink />}</div>
       {error && <p role="alert">Some progress or activities couldn’t be loaded. {retryButton}</p>}
-      {userId && !record ? (!error && <p role="status">Checking your progress…</p>) :
+      {userId && !record ? (!error && <LoadingMark inline label="Checking your progress…"/>) :
         <PackPath pack={selected} name={title(selected)} area={area.name} record={record} register={register}/>}
     </main>
   }
@@ -127,11 +128,11 @@ export default function FluencyLibrary({areaId,userId,authLoading,register,recen
           <small>{stats.terms ? stats.ready+' of '+stats.terms+' terms ready' : stats.started+' packs started'}</small>
           <details><summary>How is progress measured?</summary>
             <p>A term is ready when you’ve answered it correctly without help in two completed sessions. A later error can put it back into practice.</p>
-            <p>Master a pack by choosing at least {OPTIONS_FLUENCY_AIM} correct terms per minute with 100% accuracy and no help on two different days. Typing is optional.</p>
+            <p>Choose at least {OPTIONS_FLUENCY_AIM} correct terms per minute without errors or help. Meet this aim once to open available extra practice and on two different days to master the pack. Typing is optional.</p>
           </details>
         </div>}
         {error ? <p role="alert">Some progress or activities couldn’t be loaded. {retryButton}</p> :
-         userId && !history && <p role="status">Checking your progress…</p>}
+         userId && !history && <LoadingMark inline label="Checking your progress…"/>}
         {!userId && <p><button onClick={register}><u>Create an account</u></button> to save your progress.</p>}
       </aside>
       <section aria-label={areaId ? 'Practice packs' : 'Fluency areas'}>

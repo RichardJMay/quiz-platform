@@ -1,5 +1,6 @@
 'use client'
 
+import LoadingMark from '@/components/LoadingMark'
 import { useEffect, useRef, useState } from 'react'
 import { PracticeFrame, Definition, Readiness } from './PracticeFrame'
 import Link from 'next/link'
@@ -97,7 +98,7 @@ export default function AdaptiveBaseline({quizId,title,back}: {quizId:string;tit
   return <PracticeFrame title={title} stage="Baseline" back={back} busy={!!active && busy}
     exit={active ? 'Exit to map' : 'Pack map'} answered={active?.answered} total={active?.total}>
     {!view && <section className="pv-result">
-      <h1 role="status">{busy ? 'Preparing your baseline…' : 'Couldn’t start the baseline'}</h1>
+      {busy ? <LoadingMark inline label="Preparing your baseline…"/> : <h1>Couldn’t start the baseline</h1>}
       {error && <p role="alert">{error}</p>}
       {!busy && <button className="pv-main" onClick={() => window.location.reload()}>Try again</button>}
     </section>}
@@ -106,7 +107,7 @@ export default function AdaptiveBaseline({quizId,title,back}: {quizId:string;tit
       <p>Your baseline is saved. Practise with feedback or try a timed sprint using the whole pack.</p>
       {summary ? <Readiness ready={summary.readyTerms} total={summary.totalTerms}/> :
         summaryError ? <p role="alert">Couldn’t load term readiness. You can still continue.</p> :
-          <p>Checking term readiness…</p>}
+          <LoadingMark inline label="Checking term readiness…"/>}
       <div className="pv-actions">
         <button className="pv-main" onClick={() => setLearning(true)}>Build accuracy →</button>
         <Link href={'/quiz?id='+encodeURIComponent(quizId)+'&stage=timing'}>Choose the term →</Link>

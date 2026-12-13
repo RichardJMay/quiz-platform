@@ -1,0 +1,41 @@
+.page {
+  display: grid;
+  place-items: center;
+  min-height: 100vh;
+  min-height: 100svh;
+  padding: 24px;
+  background: #fcfbf7;
+}
+.inline {
+  display: flex;
+  justify-content: center;
+  padding: 24px 0;
+}
+.content {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  font-size: 17px;
+  font-weight: 500;
+  line-height: 1.4;
+  letter-spacing: -.018em;
+  color: #171815;
+  /* Only the mark waits. A ready page can replace it immediately. */
+  animation: reveal 140ms ease-out 200ms backwards;
+}
+.content svg {
+  flex: none;
+  color: #edb800;
+  animation: quarterTurn 1.7s cubic-bezier(.24,.74,.32,1) 300ms infinite;
+}
+.inline .content {font-size: 15px}
+.inline svg {width: 18px; height: 18px}
+@keyframes reveal {from {opacity: 0} to {opacity: 1}}
+@keyframes quarterTurn {
+  0% {transform: rotate(0)}
+  35%,100% {transform: rotate(90deg)}
+}
+@media (prefers-reduced-motion: reduce) {
+  .content {animation: reveal 0s 200ms backwards}
+  .content svg {animation: none}
+}

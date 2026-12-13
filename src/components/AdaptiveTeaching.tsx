@@ -1,5 +1,6 @@
 'use client'
 
+import LoadingMark from '@/components/LoadingMark'
 import { useEffect, useRef, useState } from 'react'
 import { PracticeFrame, Definition, Readiness } from './PracticeFrame'
 import Link from 'next/link'
@@ -95,7 +96,7 @@ export default function AdaptiveTeaching({ quizId, title, back }: { quizId: stri
     exit={active ? 'Exit to map' : 'Pack map'} answered={active ? active.answered + (feedback ? 1 : 0) : undefined}
     total={active?.total} ready={active ? active.ready+' of '+active.terms+' terms ready' : undefined}>
     {!view && <section className="pv-result">
-      <h1 role="status">{busy ? 'Preparing your set…' : 'Couldn’t start this set'}</h1>
+      {busy ? <LoadingMark inline label="Preparing your set…"/> : <h1>Couldn’t start this set</h1>}
       {!busy && <button className="pv-main" onClick={() => void begin()}>Try again</button>}
     </section>}
     {view?.status === 'unlocked' && <section className="pv-result">

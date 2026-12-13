@@ -1,5 +1,6 @@
 'use client';
 
+import LoadingMark from '@/components/LoadingMark'
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
@@ -181,10 +182,7 @@ export default function LeaderboardPage() {
   const longestStreak = rows.length ? Math.max(...rows.map(row => row.yourBestStreak)) : 0;
   const activeStreak = rows.length ? Math.max(...rows.map(row => row.yourCurrentStreak)) : 0;
 
-  if (authLoading || !user || (loadedUserId !== null && loadedUserId !== user.id)) return <div className="bl-page bl-loading min-h-screen" role="status">
-    <div className="bl-loader" aria-hidden="true"><span /><span /><span /><span /></div>
-    <p className="bl-kicker">Checking your account</p>
-  </div>;
+  if (authLoading || !user || (loadedUserId !== null && loadedUserId !== user.id)) return <LoadingMark label="Checking your account…"/>;
 
   return (
     <div className="bl-page bl-leaderboard-page">
@@ -263,11 +261,7 @@ export default function LeaderboardPage() {
           </div>
 
           {loading ? (
-            <div className="bl-board-message" aria-live="polite">
-              <div className="bl-loader" aria-hidden="true"><span /><span /><span /><span /></div>
-              <strong>Reading the performance board…</strong>
-              <p>Your personal bests and current streaks are being calculated.</p>
-            </div>
+            <LoadingMark inline label="Loading records…"/>
           ) : loadError ? (
             <div className="bl-board-message is-error" role="alert">
               <span>BOARD_SYNC_ERROR</span>

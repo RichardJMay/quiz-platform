@@ -38,7 +38,7 @@ export default function ConceptPracticeRecord({ quizId }: { quizId: string }) {
     </div>
     {failed ? <p role="alert">Could not load the practice record. Reload the page to try again.</p>
       : !current ? <p role="status">Checking your practice record…</p>
-        : !current.unlocked ? <div className="bl-fluency-locked"><p>Meet this pack’s options fluency criterion to unlock untimed practice questions.</p></div>
+        : !current.unlocked ? <div className="bl-fluency-locked"><p>Complete one Choose the term sprint at 14 or more correct per minute with no errors or help. A retry counts too.</p></div>
           : <><p className="bl-chart-note">Untimed scenario discrimination, recorded separately from definition fluency. These scores do not change your sprint rates or term readiness.</p>
             {current.rows.length ? <><p className="bl-chart-note">Latest {current.rows.length} completed practice set{current.rows.length === 1 ? '' : 's'}.</p>
               <div className="bl-history-scroll"><table><thead><tr><th>Date</th><th>Correct</th><th>Accuracy</th></tr></thead>

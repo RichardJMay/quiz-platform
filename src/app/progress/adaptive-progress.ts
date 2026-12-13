@@ -1,4 +1,3 @@
-import { optionsAimDate } from '../../lib/daily-progress'
 import type { CumulativePoint, ProgressAttempt } from './progress-records'
 
 export type AdaptiveSessionRecord = {
@@ -90,7 +89,6 @@ export function termEvidence(trials: readonly AdaptiveTrialRecord[], completedSe
 export function cumulativeWithAdaptive(
   oldPoints: readonly CumulativePoint[], sessions: readonly AdaptiveSessionRecord[],
   unlocks: readonly AdaptiveUnlock[], legacyMasteredQuizIds: ReadonlySet<string>,
-  timings: readonly ProgressAttempt[] = [], legacyFluentQuizIds: ReadonlySet<string> = new Set(),
 ): CumulativePoint[] {
   const days = new Map<string, { daily: number; accuracy: number; fluency: number }>()
   const entry = (day: string) => {
@@ -119,15 +117,7 @@ export function cumulativeWithAdaptive(
       seen.add(unlock.quiz_id)
     }
   }
-  // Access to timings is open after baseline; mastery still needs accuracy AND qualifying aim evidence.
-  const seenFluent = new Set(legacyFluentQuizIds)
-  for (const unlock of unlocks) {
-    if (seenFluent.has(unlock.quiz_id)) continue
-    const aimDate = optionsAimDate(timings.filter(t => t.quiz_id === unlock.quiz_id))
-    if (!aimDate) continue
-    entry((aimDate > unlock.fluency_unlocked_at ? aimDate : unlock.fluency_unlocked_at).slice(0, 10)).fluency += 1
-    seenFluent.add(unlock.quiz_id)
-  }
+  // cumulativeRecord already counted each pack on its second qualifying date.
   let completed = 0
   let accuracyMastered = 0
   let fluencyMastered = 0

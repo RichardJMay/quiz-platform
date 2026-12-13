@@ -13,7 +13,7 @@
   --bl-line: #9aaa83;
   --bl-accent: #d6ec72;
   --bl-alert: #925d38;
-  --background: var(--bl-paper);
+  --background: #fcfbf7;
   --foreground: var(--bl-ink);
 }
 

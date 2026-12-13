@@ -1,6 +1,6 @@
 import { supabase, supabasePublic } from '@/lib/supabase'
 import { unlockedOptionsPacks, type UnlockAttempt } from '@/lib/options-unlock'
-import { londonToday, OPTIONS_FLUENCY_AIM } from '@/lib/daily-progress'
+import { aimDays, OPTIONS_FLUENCY_AIM } from '@/lib/daily-progress'
 import { pathwayOrder } from '@/lib/quiz-pathway'
 
 export type Area = { id: string; name: string }
@@ -22,17 +22,17 @@ export type Evidence = {
 
 // A count of observed dates, independent of test access or the server's stage gates.
 export function sprintDays(rows: Timing[], aim: number = OPTIONS_FLUENCY_AIM) {
-  const days = new Set<string>()
-  for (const r of rows) {
-    if (r.attempt_purpose !== 'fluency_probe' && r.attempt_purpose !== 'fluency_practice') continue
-    if (!r.completed || !r.independent || r.assistance_used !== false ||
-        r.hint_used_any || r.fewer_options_used || r.terminal_option_condition === false) continue
-    if (!r.total_questions || r.total_questions < 1 || r.correct_answers !== r.total_questions ||
-        !(Number(r.total_time_minutes) > 0) || !(Number(r.fluency_rate) >= aim) ||
-        !r.completed_at || !Number.isFinite(Date.parse(r.completed_at))) continue
-    days.add(r.learner_local_date || r.completed_day_ldn || londonToday(new Date(r.completed_at)))
-  }
-  return days.size
+  return aimDays(rows, aim).length
+}
+
+const sprintFields = 'quiz_id,attempt_purpose,session_id,completed,independent,assistance_used,terminal_option_condition,correct_answers,total_questions,learner_local_date,completed_day_ldn,completed_at,fluency_rate,hint_used_any,fewer_options_used,total_time_minutes'
+
+export async function savedSprintDays(user: string, quiz: string, aim: number) {
+  const records = await collect<Timing>((a,b) => supabase.from('quiz_attempts')
+    .select(sprintFields).eq('user_id',user).eq('quiz_id',quiz)
+    .in('attempt_purpose',['fluency_probe','fluency_practice']).gte('fluency_rate',aim)
+    .order('completed_at').order('id').range(a,b))
+  return aimDays(records, aim)
 }
 
 type Result = { data: unknown; error: unknown }
@@ -71,7 +71,7 @@ export async function evidence(user: string, library: Catalogue) {
   const timingIds = library.area ? ids.concat(Array.from(library.typed)) : ids
   const [attempts, sessions, progress, readiness, access] = await Promise.all([
     collect<Timing>((a,b) => supabase.from('quiz_attempts')
-      .select('quiz_id,attempt_purpose,session_id,completed,independent,assistance_used,terminal_option_condition,correct_answers,total_questions,learner_local_date,completed_day_ldn,completed_at,fluency_rate,hint_used_any,fewer_options_used,total_time_minutes')
+      .select(sprintFields)
       .eq('user_id',user).in('quiz_id',timingIds).order('completed_at').order('id').range(a,b)),
     collect<Session>((a,b) => supabase.from('adaptive_sessions').select('quiz_id,kind,status')
       .eq('user_id',user).in('quiz_id',ids).order('id').range(a,b)),

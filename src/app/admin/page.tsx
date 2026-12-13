@@ -1,5 +1,6 @@
 'use client'
 
+import LoadingMark from '@/components/LoadingMark'
 import { useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
@@ -97,16 +98,7 @@ export default function AdminPage() {
   }, [authLoading, isAuthorized])
 
   // --- UI states ---
-  if (authLoading) {
-    return (
-      <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-purple-50 flex items-center justify-center">
-        <div className="text-center">
-          <div className="w-16 h-16 border-4 border-blue-200 border-t-blue-600 rounded-full animate-spin mx-auto mb-4"></div>
-          <div className="text-xl text-gray-700">Checking authorization...</div>
-        </div>
-      </div>
-    )
-  }
+  if (authLoading) return <LoadingMark label="Checking your account…"/>
 
   if (!user) {
     return (
@@ -149,16 +141,7 @@ export default function AdminPage() {
     )
   }
 
-  if (loading) {
-    return (
-      <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-purple-50 flex items-center justify-center">
-        <div className="text-center">
-          <div className="w-16 h-16 border-4 border-blue-200 border-t-blue-600 rounded-full animate-spin mx-auto mb-4"></div>
-          <div className="text-xl text-gray-700">Testing database connection...</div>
-        </div>
-      </div>
-    )
-  }
+  if (loading) return <LoadingMark label="Opening the dashboard…"/>
 
   if (!connected) {
     return (

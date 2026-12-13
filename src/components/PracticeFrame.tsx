@@ -9,7 +9,7 @@ import './practice-frame.css'
 const outfit = Outfit({subsets:['latin']})
 
 export function PracticeFrame({title, stage, back, children, answered, total, ready, exit = 'Pack map', busy = false}: {
-  title:string; stage:'Baseline' | 'Build accuracy'; back:string; children:ReactNode
+  title:string; stage:'Baseline' | 'Build accuracy' | 'Choose the term' | 'Type the term'; back:string; children:ReactNode
   answered?:number; total?:number; ready?:string; exit?:string; busy?:boolean
 }) {
   const active = answered !== undefined && total !== undefined && total > 0

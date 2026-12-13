@@ -47,7 +47,7 @@ function LegacyContextPracticeRecord({ quizId }: { quizId: string }) {
     </div>
     {failed ? <p role="alert">Could not load practice questions. Reload to try again.</p>
       : !current ? <p role="status">Checking practice questions…</p>
-        : !current.unlocked ? <div className="bl-fluency-locked"><p>Get every term ready, then reach 100% and 14 correct/min on your first daily options timing, or average 14 correct/min across three consecutive independent timings on one day, each at 100%.</p></div>
+        : !current.unlocked ? <div className="bl-fluency-locked"><p>Complete one Choose the term sprint at 14 or more correct per minute with no errors or help. A retry counts too.</p></div>
           : <>
             <p className="bl-chart-note">These timings involve reading scenarios. They are recorded separately from definition fluency, with no response-rate aim applied.</p>
             {current.rows.length ? <>

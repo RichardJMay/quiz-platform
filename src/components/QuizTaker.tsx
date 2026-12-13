@@ -1,5 +1,6 @@
 'use client'
 
+import LoadingMark from '@/components/LoadingMark'
 import { useState, useEffect, useRef, useMemo } from 'react'
 import { useSearchParams, useRouter } from 'next/navigation'
 import { supabase } from '@/lib/supabase'
@@ -479,15 +480,7 @@ export default function QuizTaker() {
   }
 
   // Loading state
-  if (checkingAccess || loading) {
-    return (
-      <div className="flex items-center justify-center min-h-screen">
-        <div className="text-xl">
-          {checkingAccess ? 'Checking quiz access...' : 'Loading quiz...'}
-        </div>
-      </div>
-    )
-  }
+  if (checkingAccess || loading) return <LoadingMark label="Preparing practice…"/>
 
   // Completion screen
   if (quizCompleted) {

@@ -1,84 +1,235 @@
-import type { Metadata } from 'next'
+import ClearChoice from './ClearChoice'
+import Image from 'next/image'
+import GuideTabs from './GuideTabs'
 import Link from 'next/link'
-import InformationLayout from '@/components/layout/InformationLayout'
-import shared from '@/components/layout/InformationLayout.module.css'
-import styles from './page.module.css'
+import GuideLayout from '@/components/layout/GuideLayout'
+import { OPTIONS_FLUENCY_AIM } from '../../lib/daily-progress'
+import s from './page.module.css'
 
-export const metadata: Metadata = {
-  title: 'How it works | BehaviorLingo',
-  description: 'Your pack journey: baseline, targeted learning, daily options timings, term readiness, optional typed practice and questions in context.',
+export const metadata = {
+  title:'How it works | BehaviorLingo',
+  description:'Explore the Fluency pack map, see a Bitesize lesson and learn how to play a Battle.',
 }
 
-function PackJourney() {
-  return <section className={shared.section} aria-labelledby="journey-title">
-    <h2 id="journey-title">Your pack journey</h2>
-    <figure className={styles.journey} aria-labelledby="journey-title" aria-describedby="journey-caption">
-      <div className={styles.node}><span className={styles.nodeLabel}>01 / START HERE</span>
-        <h3>Check your starting point</h3><p>Complete an untimed baseline covering every term. No hints or feedback during the check.</p></div>
-      <div className={styles.connector} aria-hidden="true" />
-      <p className={styles.parallelLabel}>02 / After baseline, use both as you need them</p>
-      <div className={styles.parallel}>
-        <div className={styles.node}><h3>Accuracy learning sets</h3><p>Learn terms that need work, review familiar ones and use help when needed.</p></div>
-        <div className={styles.node}><h3>Daily options timings</h3><p>Practise the whole pack and track corrects and errors. Aim for 100% and 14 correct/min.</p></div>
-      </div>
-      <div className={styles.connector} aria-hidden="true" />
-      <div className={styles.ready}><h3>Every term ready</h3><p>For each term: correct without help in two completed sessions, with the latest independent answer correct.</p></div>
-      <div className={styles.connector} aria-hidden="true" />
-      <div className={styles.branches}>
-        <div className={styles.node}><span className={styles.nodeLabel}>03A / OPTIONAL</span><h3>Typed practice opens</h3>
-          <span className={styles.requirement}>Requires every term ready</span><p>Type the term from its definition. Aim for 100% and 6 correct/min. A letter prompt is available.</p></div>
-        <div className={styles.node}><span className={styles.nodeLabel}>03B / APPLY THE CONCEPTS</span><h3>Practice questions open</h3>
-          <span className={styles.requirement}>Requires every term ready + the daily options timing aim</span><p>Match situations to the terms they illustrate in separate timed practice.</p></div>
-      </div>
-      <figcaption id="journey-caption" className={styles.caption}>Move between learning sets and options timings throughout your practice. Typed practice is optional. Practice questions unlock from your options readiness and timing results; completing typed practice is not required.</figcaption>
-    </figure>
-  </section>
+function Trail({route}:{route:'bend'|'fork'|'apply'}) {
+  const d = {
+    bend:'M440 0C435 56 569 25 560 100',
+    fork:'M560 0C546 64 245 15 250 100M560 0C580 60 765 22 750 100',
+    apply:'M250 0C244 40 261 53 250 100M250 0C267 69 741 12 750 100',
+  }[route]
+  return <svg viewBox="0 0 1000 100" className={s.trail} preserveAspectRatio="none" fill="none" aria-hidden="true">
+    <path d={d} vectorEffect="non-scaling-stroke" stroke="#eae5d6" strokeWidth="15"/>
+    <path d={d} vectorEffect="non-scaling-stroke" stroke="#9b9480" strokeWidth="2" strokeDasharray="4 7" strokeLinecap="round"/>
+  </svg>
+}
+
+function Flag() {
+  return <svg className={s.flag} viewBox="0 0 100 86" aria-hidden="true" fill="none" stroke="#24251f" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round">
+    <path d="M12 77Q27 73 44 76M25 75L34 9"/>
+    <path d="M34 12Q53 2 80 16L65 27L77 40Q47 29 30 38Z" fill="#ffce37"/>
+    <path d="M40 18Q51 14 64 19M21 21l-10-4M24 12l-4-8M41 67l7-7m-12 8 1-7"/>
+  </svg>
 }
 
 export default function HowItWorksPage() {
-  return <InformationLayout active="journey">
-    <section className={shared.hero} aria-labelledby="page-title">
-      <p className="bl-kicker">How it works</p><h1 id="page-title">A clear path through every pack.</h1>
-      <p className={shared.lede}>Find your starting point, learn the terms that need work and take daily timings to see your progress. Here is what to do, what the targets mean and what opens next.</p>
-      <div className={shared.pageLinks}><Link href="/#modules">Browse modules →</Link><Link href="/science">Explore The Science →</Link></div>
+  return <GuideLayout active="/how-it-works">
+    <header className={s.intro}>
+      <h1>How it works</h1>
+    </header>
+    <GuideTabs>
+      <FluencyGuide />
+      <ActivityGuide />
+      <ActivityGuide battle />
+    </GuideTabs>
+  </GuideLayout>
+}
+
+function FluencyGuide(){
+  return <>
+    <div className={s.intro}>
+      <p>Sign in, choose an area and open a fluency pack. The gold checkpoint suggests a next step. You can choose any open one.</p>
+    </div>
+    <figure className={s.map} aria-label="Annotated fluency pack map">
+      <div className={s.start} id="baseline">
+        <Flag/>
+        <div className={s.stop}>
+          <span className={s.pin}>1</span>
+          <h2>Baseline</h2>
+          <p>Match each definition to a term once, without hints or a timer. This shows you where to start.</p>
+        </div>
+      </div>
+      <Trail route="bend"/>
+      <div className={s.learn} id="accuracy">
+        <div className={s.stop}>
+          <span className={s.pin}>2</span>
+          <h2>Build accuracy</h2>
+          <p>Use hints and feedback in short sets. You can switch to a sprint as soon as you finish baseline.</p>
+        </div>
+      </div>
+      <Trail route="fork"/>
+      <div className={s.pair}>
+        <div className={s.stop} id="fluency">
+          <span className={s.pin}>3</span>
+          <h2>Choose the term</h2>
+          <span className={s.note}>After baseline</span>
+          <p>Race the clock. Each correct match leaves fewer terms to scan. Missed choices stay in play. Aim for <strong>{OPTIONS_FLUENCY_AIM} correct/min</strong> with no errors or help.</p>
+        </div>
+        <div className={s.stop} id="readiness">
+          <span className={s.pin}>+</span>
+          <h2>Type the term</h2>
+          <span className={s.note}>Optional</span>
+          <p>When every term is ready, you can type from memory in packs with this option. Aim for <strong>6 correct/min</strong> without errors or prompts.</p>
+        </div>
+      </div>
+      <Trail route="apply"/>
+      <div className={s.pair}>
+        <div className={s.stop} id="context">
+          <span className={s.pin}>4a</span>
+          <h2>Terms in context</h2>
+          <p>Read a situation and choose the term it illustrates.</p>
+        </div>
+        <div className={s.stop}>
+          <span className={s.pin}>4b</span>
+          <h2>Marginal differences</h2>
+          <p>Pick the example that fits and see why the others fall short.</p>
+        </div>
+      </div>
+      <figcaption className={s.aim}>
+        <Star />
+        <div><h2>When do I move on?</h2>
+          <p>Meet the <strong>Choose the term</strong> aim once to open 4a and 4b where available. A retry counts. Meet it on <strong>two different days</strong> to master the pack.</p>
+        </div>
+      </figcaption>
+    </figure>
+    <section className={s.after} id="records" aria-label="Practice tips">
+      <details id="support"><summary>When is a term ready?</summary>
+        <p>Answer correctly without help in two completed sessions, even on the same day. Your latest independent answer must be correct. See which terms need another check under Term readiness in My progress.</p>
+      </details>
+      <details><summary>Do I have to finish accuracy first?</summary>
+        <p>After baseline you can switch between learning sets and timed choices. Some packs use an earlier pathway or recognise past practice. Follow the open checkpoints on your map.</p>
+      </details>
+      <details><summary>How do I read my chart?</summary>
+        <p>Tap Chart beside a sprint. The lines connect your first independent scores each day. Dark green dots show correct responses, pale green dots show retries and crosses show errors. Tap a date again to see each sprint.</p>
+      </details>
+      <div className={s.links}>
+        <Link href="/#fluency">Choose a pack <span aria-hidden="true">→</span></Link>
+        <Link href="/science">The science behind practice ↗</Link>
+      </div>
     </section>
-    <PackJourney />
-    <nav className={shared.toc} aria-label="On this page"><a href="#baseline">Starting point</a><a href="#accuracy">Learning sets</a><a href="#fluency">Daily timings</a><a href="#readiness">Readiness &amp; typed</a><a href="#context">Practice questions</a><a href="#records">Your progress</a></nav>
-    <section id="baseline" className={shared.section}><span className={shared.sectionNumber}>01 / YOUR STARTING POINT</span><h2>Choose a pack. Check what you know.</h2>
-      <div className={shared.prose}><p>Sign in, choose a content area and open an options pack. Its baseline presents every term once, using a full answer bank. It is untimed, and there are no prompts or answer-by-answer feedback.</p>
-      <p>Afterwards, the pack summary keeps your original baseline score alongside the number of terms currently ready. Your baseline is a starting record; it does not replace your latest progress.</p></div>
+  </>
+}
+
+function Star(){
+  return <svg viewBox="0 0 72 72" fill="none" stroke="#23241e" strokeWidth="2.7" strokeLinejoin="round" strokeLinecap="round" aria-hidden="true">
+          <path d="M32 9L43 26L64 26L50 42L56 62L36 53L18 66L20 44L3 32L25 28Z" fill="#ffce37"/>
+          <path d="M10 19L4 13M18 13L14 4M52 15L59 7M58 18L68 14"/>
+        </svg>
+}
+
+const moduleMap = {
+  questions:[
+    ['Do I need to finish a Fluency pack first?','No. You can open a Bitesize module directly. The placement quiz helps you decide where to begin.'],
+    ['What if I miss a question on the check?','Read the feedback at the end, revisit the relevant level and try another check. You can still practise and play while you work towards the sprint.'],
+    ['Where is my progress saved?','Schedules saves completed activities in this browser when storage is available. Return on the same device and browser. If you leave a level partway through, its practice restarts.'],
+  ],
+  action:'Open Schedules',
+  url:'https://behaviorlingo-schedules-rm.tangyarena128.chatgpt.site',
+}
+const battleMap = {
+  questions:[
+    ['Why are some topics higher up?','The matchups page shows the trickiest topics first using the percentage of recent answers missed without hints. Topics without results appear last. The preview uses sample results, separate from your account.'],
+    ['What do the faded and grey opponents mean?','A faded opponent with a lock needs subscriber access. A grey opponent marked Beaten is one you’ve already defeated. You can challenge them again.'],
+    ['Does a win count towards Fluency mastery?','No. Battle scores are separate. To master a Fluency pack, meet its Choose the term aim on two different days.'],
+  ],
+  action:'Explore matchups',
+  url:'https://behaviorlingo-fluency-preview-rm.tangyarena128.chatgpt.site/#battles',
+}
+
+function ActivityGuide({battle=false}:{battle?:boolean}){
+  const map=battle?battleMap:moduleMap
+  return <>
+    {battle?<BattleGuide/>:<ModuleGuide/>}
+    <section className={s.after} aria-label={battle?'Battle tips':'Bitesize tips'}>
+      {map.questions.map(([q,a])=><details key={q}><summary>{q}</summary><p>{a}</p></details>)}
+      <div className={s.links}>
+        <a href={map.url} target="_blank" rel="noopener noreferrer">{map.action} <span aria-hidden="true">↗</span></a>
+        <Link href="/science">The science behind practice ↗</Link>
+      </div>
     </section>
-    <section id="accuracy" className={shared.section}><span className={shared.sectionNumber}>02 / LEARN WHAT NEEDS WORK</span><h2>Use short accuracy learning sets.</h2>
-      <div className={shared.prose}><p>Each set contains up to ten terms, mainly those needing practice, with familiar terms mixed in for review. Choose the term matching each definition. You get feedback after answering, and the options stay available throughout the set.</p>
-      <p>Definitions may use their original wording or a subtle rephrasing. Both count as practice of the same term.</p>
-      <div id="support" className={styles.support}><h3>Help is there when you need it.</h3><p>Choose fewer options, or study an example alongside the definition. Use that support to learn, then show you can answer without it in later checks. Helped answers are recorded as practice; they do not certify the term.</p></div></div>
-    </section>
-    <section id="fluency" className={shared.section}><span className={shared.sectionNumber}>02 / MEASURE PROGRESS ALONGSIDE LEARNING</span><h2>Take a daily options timing.</h2>
-      <div className={shared.prose}><p>Options timings are available as soon as baseline is complete. You can use them while continuing your accuracy learning sets. Each timing covers the whole pack; correctly answered options disappear as you go.</p>
-      <p>The first eligible timing completed without help each day is your daily probe. Further runs are practice and can also earn access to generalisation activities. Aim for <strong>100% accuracy and at least 14 correct responses per minute</strong> on that daily probe, or average at least 14 correct/min across three consecutive independent timings on the same day, each at 100% accuracy.</p>
-      <p>Unassisted timing answers also contribute to individual term readiness. Finish the whole run for its evidence to count. If terms still need work, return to an accuracy learning set and use another timing to track progress.</p></div>
-    </section>
-    <section id="readiness" className={shared.section}><span className={shared.sectionNumber}>03 / SEE WHAT IS READY</span><h2>Two sessions, term by term.</h2>
-      <div className={shared.prose}><p>A term is ready after correct answers without help in <strong>two distinct completed sessions</strong>, provided its latest independent answer is correct. Baseline, independent accuracy checks and unassisted options timings can contribute. Sessions can happen on the same day.</p>
-      <ul className={styles.readiness}><li><i className={`${styles.light} ${styles.red}`} aria-hidden="true" /><strong>Red:</strong> needs practice</li><li><i className={`${styles.light} ${styles.amber}`} aria-hidden="true" /><strong>Amber:</strong> another check needed</li><li><i className={`${styles.light} ${styles.green}`} aria-hidden="true" /><strong>Green:</strong> ready</li></ul>
-      <p>A later independent error means the term needs another check. A perfect score on a short learning set does not make the whole pack ready: every term needs its own evidence.</p>
-      <h3>When every term is ready, typed practice opens.</h3><p>Switch the category view to Typed and choose the matching pack. Type each term from its definition, aiming for <strong>100% and at least 6 correct/min</strong>. You can use the first-letter prompt; that run will be marked as supported practice.</p>
-      <p>Case, spaces and hyphens are flexible. A single spelling slip in a longer term can count when it matches only that term. Feedback shows the canonical spelling. Once typed practice is unlocked, it stays available; you can continue reviewing terms that need work.</p></div>
-    </section>
-    <section id="context" className={shared.section}><span className={shared.sectionNumber}>04 / USE THE CONCEPTS IN CONTEXT</span><h2>Unlock practice questions.</h2>
-      <div className={shared.prose}><p>Practice questions open when <strong>every term is ready</strong> and <strong>your first daily options timing reaches 100% and at least 14 correct/min, or three consecutive independent timings on the same day each reach 100% and average at least 14 correct/min</strong>. These two achievements can happen in either order.</p>
-      <p>Read a situation and select the term it illustrates. These are timed runs with disappearing options, kept in their own progress record. They give you another way to practise the concepts beyond definition matching.</p></div>
-    </section>
-    <section id="records" className={shared.section}><h2>Read your progress at a glance.</h2>
-      <p className={shared.prose}>Open Progress, select a content area, then a pack. Its options and typed records appear together.</p>
-      <dl className={shared.records}><div><dt>Accuracy</dt><dd>Every completed scored set and timing, with help marked.</dd></div><div><dt>Term readiness</dt><dd>Which terms need practice, another check or are ready.</dd></div><div><dt>Options fluency</dt><dd>Observed corrects and errors against the aim, with estimated curves after five eligible practice days.</dd></div><div><dt>Typed fluency</dt><dd>Observed corrects and errors on a daily PT-style chart.</dd></div><div><dt>Cumulative progress</dt><dd>Completed practice and packs achieving readiness and fluency, accumulating over time.</dd></div><div><dt>Practice questions</dt><dd>A separate record of your accuracy and pace with situations.</dd></div></dl>
-    </section>
-    <section className={shared.section}><h2>A few useful details.</h2>
-      <details className={shared.details}><summary>Can I choose what to work on?</summary><p>Yes. Choose a content area and pack that suits your current study. Within a pack, you can move between accuracy learning and options timings after baseline.</p></details>
-      <details className={shared.details}><summary>What if I leave partway through?</summary><p>Return to the same pack to resume an unfinished baseline or learning set. A timing must be completed and saved to contribute to progress; start a new timing if you left before finishing.</p></details>
-      <details className={shared.details}><summary>Does using help spoil my progress?</summary><p>Help is part of practice. It is recorded so you can distinguish supported work from independent checks. Use another completed session without help to show readiness.</p></details>
-      <details className={shared.details}><summary>How should I use the charts?</summary><p>Compare your daily correct and error rates with your earlier runs and the aim. Return to learning sets for terms needing work. Both charts show a fixed 90-day window; older records remain saved. The Science page explains the charts and model assumptions.</p></details>
-    </section>
-    <div className={shared.cta}><p>Choose a pack and find your starting point.</p><Link className="bl-button bl-button-primary" href="/#modules">Browse modules</Link><Link href="/science">Read The Science →</Link></div>
-  </InformationLayout>
+  </>
+}
+
+const activities = [
+  ['learn',440,'Learn the rule','A worked example','See the answer and the reason together. Here the wait changes each time. Food or points follow the first response after each wait. That makes it a variable interval.','A worked example highlights Variable interval in green and explains why.'],
+  ['transfer',510,'Try it without clues','Read a record','As the hints fade, you make more of the decisions. Look at the steps on this chart. They get closer together as the response rate increases. Can you spot the pattern?','A cumulative record curves upwards above four descriptions of response patterns.'],
+  ['arcade',620,'Play a mini-game','Brick breaker','Earn balls during practice. Then steer the paddle to break a row of bricks and challenge a myth about schedules. Arcade rounds are optional.','Three rows of myth bricks sit above a ball and paddle in Brick breaker.'],
+] as const
+
+function ModuleGuide(){
+  return <section aria-label="Inside a Bitesize module">
+    <div className={s.intro}><p>Take one tricky topic at a time. Here’s a look inside Schedules of Reinforcement. Choose a level or take a short placement quiz to find a starting point.</p></div>
+    <div className={s.gallery}>
+      {activities.map(([file,height,title,label,description,alt])=>
+        <figure key={file}>
+          <div className={s.cutout}>
+            <Image width={510} height={height} src={'/bl-guide/'+file+'.webp'} alt={alt} unoptimized/>
+          </div>
+          <figcaption>
+            <span className={s.note}>{label}</span>
+            <h2>{title}</h2><p>{description}</p>
+          </figcaption>
+        </figure>)}
+    </div>
+    <div className={s.finish}>
+      <Star/>
+      <div><h2>Check for mastery</h2>
+        <p>Apply the ideas to new cases, then try the independent check. In Schedules, you answer 15 questions across five levels without hints. Feedback comes at the end. Get all 15 right to unlock the 60-second sprint.</p>
+      </div>
+    </div>
+  </section>
+}
+
+const notes = [
+  ['Your score','Each correct answer helps. Finishing sooner adds a bonus, but accuracy carries more weight. The higher score out of 100 wins.'],
+  ['Your opponent','Nia has four correct answers to your five. The yellow panel shows who’s ahead.'],
+  ['The clock','You have 60 seconds for ten questions. The bar shows the time left. Unanswered questions earn no credit.'],
+  ['The question','Match a definition or example to a term. Here the count stays constant, so the answer is fixed ratio.'],
+  ['The answer bank','You start with 12 choices, including two decoys. Each correct match flashes green and disappears. A missed choice stays in play.'],
+  ['Feedback','After a miss, the correct term appears here. At the end, you can review errors and questions you didn’t reach.'],
+]
+function BattleGuide(){
+  return <section aria-label="Inside a Battle">
+    <div className={s.picker}>
+      <Image src="/bl-guide/opponents.webp" width={1100} height={634} alt="Schedules of Reinforcement opponent picker. Nia is selected, with Felix, Jo and Dev at higher levels." unoptimized/>
+      <div>
+        <span className={s.note}>Schedules of Reinforcement</span>
+        <h2>Choose your opponent</h2>
+        <p>Each rival brings a different challenge. The bars above each portrait show the level. Start with Nia for simple schedules or take on Dev for compound schedules and finer distinctions.</p>
+        <p>Check the topic beside Start battle. Your simulated opponent has a minute to answer ten questions, just like you.</p>
+      </div>
+    </div>
+    <div className={s.mid}>
+      <h2>Five down, five to go</h2>
+      <p>You’re ahead of Nia by 5.5 points with 34 seconds left. The game is paused here so you can try the sixth answer.</p>
+    </div>
+    <figure className={s.battle}>
+      <ClearChoice>
+        <Image width={510} height={730} src="/bl-guide/match.webp" alt="Question six of ten. You have 11.3 points and Nia has 5.8. Five answers have cleared. The prompt asks which schedule requires a constant response count." unoptimized/>
+        <svg viewBox="0 0 510 730" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round">
+          {['M-30 48 Q-10 23 65 45 l-12 -9 M65 45 l-16 3','M540 53 Q512 15 419 31 l12 -8 M419 31 l16 4','M-30 188 Q-20 149 36 144 l-12 -5 M36 144 l-11 8','M540 250 Q490 218 393 223 l14 -7 M393 223 l13 6','M-30 479 Q20 536 116 525 l-12 -5 M116 525 l-10 10','M540 620 Q470 655 133 630 l13 -5 M133 630 l12 8'].map((d,i)=><path key={i} d={d}/>)}
+        </svg>
+        {[6.6,7.3,25.8,34.3,65.6,85].map((top,i)=><span key={i} aria-hidden="true" style={{top:top+'%'}}>{i+1}</span>)}
+      </ClearChoice>
+      <figcaption className={s.notes}>
+        {notes.map(([title,text],i)=><div key={title}>
+          <h2><span aria-hidden="true">{i+1}</span>{title}</h2><p>{text}</p>
+        </div>)}
+      </figcaption>
+    </figure>
+    <div className={s.parallel}>
+      <h2>Fewer choices with every correct match</h2>
+      <p>In this battle, five correct answers have taken the bank from 12 terms to seven. The next correct match leaves six. The same thing happens in a Choose the term sprint. As you clear the board, there’s less to scan. The clock keeps running at the same pace.</p>
+      <a href="/science#ref-23">Read about shrinking answer banks ↗</a>
+    </div>
+  </section>
 }

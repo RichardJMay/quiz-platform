@@ -1,22 +1,38 @@
 import Link from 'next/link'
+import { Outfit } from 'next/font/google'
+import s from './Footer.module.css'
 
-export default function Footer() {
-  return (
-    <footer className="bl-footer">
-      <div className="bl-container bl-footer-inner">
-        <div>
-          <div className="bl-footer-wordmark">behavior<span>lingo</span></div>
-          <p>Fluency training for behaviour analysis.</p>
-        </div>
-        <nav className="bl-footer-links" aria-label="Footer navigation">
-          <Link href="/">Home</Link>
-          <Link href="/how-it-works">How it works</Link>
-          <Link href="/science">The Science</Link>
-          <Link href="/privacy">Privacy</Link>
-          <Link href="/terms">Terms</Link>
-        </nav>
-        <span className="bl-copyright">© 2026 BehaviorLingo</span>
-      </div>
-    </footer>
-  )
+const outfit = Outfit({subsets:['latin']})
+const links = [
+  ['/how-it-works','How it works'],
+  ['/science','The science'],
+  ['/privacy','Privacy'],
+  ['/terms','Terms'],
+] as const
+
+function Wordmark() {
+  return <span className={s.wordmark} role="img" aria-label="BehaviorLingo">behavior<svg viewBox="0 0 100 100" aria-hidden="true"><path fill="currentColor" d="M36 0H64V36H100V64H64V100H36V64H0V36H36Z"/></svg>lingo</span>
+}
+
+function Arrow() {
+  return <svg className={s.arrow} viewBox="0 0 16 16" fill="none" aria-hidden="true">
+    <path d="M3 13 13 3M4 3h9v9" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"/>
+  </svg>
+}
+
+export default function Footer({active, homeAnchor=false}:{active?:string;homeAnchor?:boolean}) {
+  const brand = <><span>© 2026</span> <Wordmark /></>
+  return <footer className={s.footer+' '+outfit.className}>
+    {homeAnchor
+      ? <a href="#top" className={s.brand} aria-label="BehaviorLingo home">{brand}</a>
+      : <Link href="/" className={s.brand} aria-label="BehaviorLingo home">{brand}</Link>}
+    <nav aria-label="Footer navigation">
+      {links.map(([href,label])=>
+        <Link key={href} href={href} aria-current={active===href?'page':undefined}>{label}</Link>)}
+      <a href="mailto:support@behaviorlingo.com">Contact us<Arrow /></a>
+    </nav>
+    <Link className={s.why} href="/why" aria-current={active==='/why'?'page':undefined}>
+      <span>Why <Wordmark />?</span><Arrow />
+    </Link>
+  </footer>
 }

@@ -1,5 +1,8 @@
 'use client'
 
+import ActivityHistory from './ActivityHistory'
+import LoadingMark from '@/components/LoadingMark'
+import TimedSprint from './TimedSprint'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { PracticeFrame, Definition } from './PracticeFrame'
 import Link from 'next/link'
@@ -92,7 +95,7 @@ export default function QuizTakerBanked({ contextPractice = false, optionsTiming
   const [saving, setSaving] = useState(false)
   const [result, setResult] = useState<TimingResult | null>(null)
   const finishingRef = useRef(false)
-  const [loading, setLoading] = useState(false)
+  const [loading, setLoading] = useState(Boolean(quizId))
   const [startTime, setStartTime] = useState<Date | null>(null)
   const endTimeRef = useRef<number | null>(null)
 
@@ -522,19 +525,17 @@ export default function QuizTakerBanked({ contextPractice = false, optionsTiming
     setIdleWarning(false)
   }
 
-  if (loading) {
-    return (
-      <div className="bl-page bl-loading min-h-screen">
-        <div className="bl-loader" aria-hidden="true"><span /><span /><span /><span /></div>
-        <p className="bl-kicker">Loading term bank</p>
-      </div>
-    )
+  if (loading) return <LoadingMark label="Preparing practice…"/>
+
+  if (!contextPractice && selectedQuiz && selectedQuiz.id === quizId && user && readyStage === 'fluency' && !questions.length) {
+    return <TimedSprint key={user.id+':'+selectedQuiz.id} quiz={selectedQuiz} user={user} back={back}
+      mode="choose" packId={selectedQuiz.id} adaptive={optionsTiming}/>
   }
 
   if (contextPractice && contextLocked) {
     return <div className="bl-page bl-quiz-signin"><main className="bl-container">
       <p className="bl-kicker">Practice questions</p><h1>Build fluency first.</h1>
-      <p>Complete the accuracy pathway, then reach 100% accuracy and 14 correct/min on your first daily options timing, or average at least 14 correct/min across three consecutive timings on one day, each independent and 100% accurate.</p>
+      <p>Complete one Choose the term sprint at 14 or more correct per minute with no errors or help. A retry counts too.</p>
       <button className="bl-button" onClick={() => router.push(`/quiz?id=${quizId}`)}>Return to options practice →</button>
     </main></div>
   }
@@ -673,7 +674,7 @@ export default function QuizTakerBanked({ contextPractice = false, optionsTiming
                 <div className={isAbove ? 'is-on-aim' : ''} style={{ width: `${completionRateWidth}%` }} />
                 <i style={{ left: `${(threshold / maxBarRate) * 100}%` }} />
               </div>
-              <p>{isAbove ? 'You reached the timing target without help. Pack mastery also requires every term to meet the independent readiness rule.' : 'Use an accuracy learning set for terms still needing work, and take a daily timing to track progress.'}</p>
+              <p>{isAbove ? 'You reached the timing target without help. Meet the aim on two different days to master the pack.' : 'Use an accuracy learning set for terms still needing work, and take a daily timing to track progress.'}</p>
             </div>}
 
             <div className="bl-session-actions">
@@ -692,6 +693,7 @@ export default function QuizTakerBanked({ contextPractice = false, optionsTiming
               {!contextPractice && optionsTiming && <button className="bl-button" onClick={() => router.push(`/quiz?id=${selectedQuiz?.id}&stage=accuracy`)}>Accuracy practice →</button>}
               {!contextPractice && contextUnlocked && <button className="bl-button" onClick={() => router.push(`/quiz?id=${selectedQuiz?.id}&stage=context`)}>Practice questions →</button>}
             </div>
+            {contextPractice && selectedQuiz && <ActivityHistory quizId={selectedQuiz.id}/>}
           </section>
         </main>
       </div>
@@ -717,6 +719,7 @@ export default function QuizTakerBanked({ contextPractice = false, optionsTiming
               <h1>{selectedQuiz.title}</h1>
               <p>{guide?.theme || selectedQuiz.description}</p>
               {guide && <p className="bl-tasklist-codes">Task-list areas: {guide.codes}</p>}
+              {contextPractice && <ActivityHistory quizId={selectedQuiz.id}/>}
               {user && <div className="bl-ready-label">Ready, <strong>{displayName}</strong></div>}
               {!contextPractice && optionsTiming && <p>Take a daily timing to see your progress. Accuracy practice and unassisted timing answers both contribute to term readiness. A term needs correct answers in two completed sessions, with its latest independent answer correct.</p>}
               {!contextPractice && optionsTiming && <button className="bl-hint-toggle" onClick={() => router.push(`/quiz?id=${selectedQuiz.id}&stage=accuracy`)}>Choose accuracy practice instead</button>}

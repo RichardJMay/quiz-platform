@@ -1,5 +1,6 @@
 'use client'
 
+import LoadingMark from '@/components/LoadingMark'
 import { useSearchParams } from 'next/navigation'
 import { Suspense, useEffect, useState } from 'react'
 import QuizTakerBanked from '@/components/QuizTakerBanked'
@@ -31,7 +32,8 @@ function QuizLoader() {
   const [responseMode, setResponseMode] = useState<ResponseMode>(null)
   const [pack, setPack] = useState({title:'',back:'/#modules',teach:false})
   const [adaptiveActive, setAdaptiveActive] = useState(false)
-  const [loadedQuizId, setLoadedQuizId] = useState<string | null>(null)
+  const requestKey = JSON.stringify([user?.id,quizId,contextPractice,conceptPractice,accuracyPractice,requestedTiming])
+  const [loadedRequest, setLoadedRequest] = useState('')
   const [loading, setLoading] = useState(true)
 
   useEffect(() => {
@@ -43,7 +45,7 @@ function QuizLoader() {
       setOptionsTiming(false)
       if (!quizId) {
         setLoading(false)
-        setLoadedQuizId(null)
+        setLoadedRequest(requestKey)
         return
       }
       try {
@@ -90,7 +92,7 @@ function QuizLoader() {
         }
       } finally {
         if (!cancelled) {
-          setLoadedQuizId(quizId)
+          setLoadedRequest(requestKey)
           setLoading(false)
         }
       }
@@ -98,18 +100,9 @@ function QuizLoader() {
 
     void fetchMode()
     return () => { cancelled = true }
-  }, [quizId, user?.id, contextPractice, conceptPractice, accuracyPractice, requestedTiming])
+  }, [requestKey, quizId, user?.id, contextPractice, conceptPractice, accuracyPractice, requestedTiming])
 
-  if (loading || loadedQuizId !== quizId) {
-    return (
-      <div className="bl-page bl-loading min-h-screen">
-        <div className="bl-loader" aria-hidden="true">
-          <span /><span /><span /><span />
-        </div>
-        <p className="bl-kicker">Preparing fluency session</p>
-      </div>
-    )
-  }
+  if (loading || loadedRequest !== requestKey) return <LoadingMark label="Preparing practice…"/>
 
   if (!responseMode) {
     return <div className="bl-page bl-quiz-signin"><main className="bl-container">
@@ -138,14 +131,7 @@ export default function QuizPage() {
   const [authModalOpen, setAuthModalOpen] = useState(false)
   const [authMode, setAuthMode] = useState<'login' | 'register' | 'reset'>('login')
 
-  if (authLoading) {
-    return (
-      <div className="bl-page bl-loading" role="status" aria-live="polite">
-        <div className="bl-loader" aria-hidden="true"><span /><span /><span /><span /></div>
-        <p className="bl-kicker">Checking your account</p>
-      </div>
-    )
-  }
+  if (authLoading) return <LoadingMark label="Checking your account…"/>
 
   if (!user) {
     return (
@@ -171,16 +157,7 @@ export default function QuizPage() {
   }
 
   return (
-    <Suspense
-      fallback={
-        <div className="bl-page bl-loading min-h-screen">
-          <div className="bl-loader" aria-hidden="true">
-            <span /><span /><span /><span />
-          </div>
-          <p className="bl-kicker">Preparing fluency session</p>
-        </div>
-      }
-    >
+    <Suspense fallback={<LoadingMark label="Preparing practice…"/>}>
       <QuizLoader />
     </Suspense>
   )

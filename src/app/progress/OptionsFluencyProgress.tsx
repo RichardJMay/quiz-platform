@@ -143,8 +143,8 @@ export default function OptionsFluencyProgress({ records, learnerId, quizId, tit
   const label = displayModel ? 'Your progress' : `${Math.min(days, MODEL_DISPLAY_DAYS)} of ${MODEL_DISPLAY_DAYS} daily checks`
   const independentLatest = raw.filter(t => t.independent).at(-1)
   const atAim = independentLatest && independentLatest.errorsPerMinute === 0 && independentLatest.correctsPerMinute >= OPTIONS_FLUENCY_AIM
-  const feedback = !accuracyReady ? 'Recommended: a short accuracy learning set to strengthen terms still needing independent checks.'
-    : atAim ? 'Your latest independent timing reached the rate and accuracy target. Keep practising to strengthen consistency.'
+  const feedback = atAim ? 'Your latest independent timing reached the rate and accuracy target. Keep practising to strengthen consistency.'
+    : !accuracyReady ? 'Try a short accuracy learning set to strengthen terms still needing independent checks.'
     : independentLatest && independentLatest.errorsPerMinute > 0 ? 'Keep the focus on correct answers. An accuracy learning set can help before your next timing.'
     : change && change.correctsPerMinute.perWeek[2] < 1 ? 'Your estimated correct-response rate has decreased across the record. Try an accuracy learning set and review difficult terms.'
     : change && change.correctsPerMinute.perWeek[0] > 1 ? 'Your correct-response rate is increasing across the record. Continue accurate practice toward the aim.'
@@ -178,7 +178,7 @@ export default function OptionsFluencyProgress({ records, learnerId, quizId, tit
         </div>
       </> : <p className={styles.notice}>Your options fluency graph will appear after your first completed timing.</p>}
     </section>
-    {latest && <p className="bl-chart-note">Latest timing: {rateLabel(latest.correctsPerMinute)} correct/min · {rateLabel(latest.errorsPerMinute)} errors/min · {dateLabel(latest.date)}. Target: {OPTIONS_FLUENCY_AIM} correct/min with every answer correct. Pack mastery also requires independent accuracy readiness for every term.</p>}
+    {latest && <p className="bl-chart-note">Latest timing: {rateLabel(latest.correctsPerMinute)} correct/min · {rateLabel(latest.errorsPerMinute)} errors/min · {dateLabel(latest.date)}. Target: {OPTIONS_FLUENCY_AIM} correct/min with every answer correct. Any independent sprint without help can count towards mastery, including a retry.</p>}
     <details className={styles.technical}>
       <summary>Technical view · options model</summary>
       {change && <p>Estimated correct-response change: ×{change.correctsPerMinute.perWeek[1].toFixed(2)}/week, 95% range ×{change.correctsPerMinute.perWeek[0].toFixed(2)}–×{change.correctsPerMinute.perWeek[2].toFixed(2)}. Error-response change: ×{change.errorsPerMinute.perWeek[1].toFixed(2)}/week, 95% range ×{change.errorsPerMinute.perWeek[0].toFixed(2)}–×{change.errorsPerMinute.perWeek[2].toFixed(2)}. From {dateLabel(change.fromDate)} to {dateLabel(change.toDate)}.</p>}
