@@ -8,9 +8,9 @@ import './practice-frame.css'
 
 const outfit = Outfit({subsets:['latin']})
 
-export function PracticeFrame({title, stage, back, children, answered, total, ready, exit = 'Pack map', busy = false}: {
-  title:string; stage:'Baseline' | 'Build accuracy' | 'Choose the term' | 'Type the term'; back:string; children:ReactNode
-  answered?:number; total?:number; ready?:string; exit?:string; busy?:boolean
+export function PracticeFrame({title, stage, back, children, answered, total, ready, scenario, exit = 'Pack map', busy = false}: {
+  title:string; stage:'Baseline' | 'Build accuracy' | 'Choose the term' | 'Type the term' | 'Terms in context'; back:string; children:ReactNode
+  scenario?:number; answered?:number; total?:number; ready?:string; exit?:string; busy?:boolean
 }) {
   const active = answered !== undefined && total !== undefined && total > 0
   return <div className={'practice-v2 '+outfit.className}>
@@ -29,7 +29,7 @@ export function PracticeFrame({title, stage, back, children, answered, total, re
       <div className="pv-rail">
         <span className="pv-phase">{stage}</span>
         {ready && <span className="pv-ready">{ready}</span>}
-        {active && <span className="pv-count">Definition {Math.min(answered+1,total)} of {total}</span>}
+        {active && <span className="pv-count">{scenario === undefined ? 'Definition '+Math.min(answered+1,total) : 'Scenario '+scenario} of {total}</span>}
       </div>
       {active && <div className="pv-track" role="progressbar" aria-label="Answers recorded"
         aria-valuemin={0} aria-valuemax={total} aria-valuenow={answered}>

@@ -10,8 +10,12 @@ type Point = {
   label: string; mark: string; hint: string; href?: string; passed?: boolean; chart?: string
 }
 
-function Trail() {
-  const route = 'M205 25 C173 78 298 65 250 121 C202 177 126 143 125 222 M250 121 C278 171 372 138 375 222 M125 380 C125 411 121 413 125 469 M125 380 C130 428 370 385 375 469'
+function Trail({afterBaseline}:{afterBaseline:boolean}) {
+  const choose = afterBaseline
+    ? 'M205 25 C213 105 98 77 125 222'
+    : 'M250 121 C202 177 126 143 125 222'
+  const route = 'M205 25 C225 74 292 59 250 121 C265 171 372 138 375 222 '+choose+
+    ' M125 380 C125 411 121 413 125 469 M125 380 C130 428 370 385 375 469'
   return <svg className="pp-trail" viewBox="0 0 500 570" preserveAspectRatio="none" fill="none" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
     <path d={route} stroke="#eae5d6" strokeWidth="13"/>
     <path d={route} stroke="#a59f8d" strokeWidth="2" strokeDasharray="4 6"/>
@@ -58,6 +62,7 @@ export default function PackPath({pack,area,name,record:r,register}: {
   const quiz = '/quiz?id='+id
   const progress = '/progress?id='+id
   const timing = !!r && (r.baseline || r.unlocked)
+  const afterBaseline = !r || !!r.adaptive || !!r.baseline
   const baseline = r?.adaptive && !timing
   const complete = !!r && r.total > 0 && r.ready === r.total
   const pilot = pack.id === CONCEPT_PILOT_QUIZ_ID
@@ -70,15 +75,15 @@ export default function PackPath({pack,area,name,record:r,register}: {
       hint:!r || baseline ? 'After baseline' : r.total ? r.ready+' of '+r.total+' ready' : 'Untimed practice'},
     {label:'Choose the term',mark:'3',href:timing ? quiz+'&stage=timing' : undefined,
       chart:timing ? progress+'&chart=choose' : undefined,passed:!!r && r.days >= 2,
-      hint:timing && r ? aim(r.days,OPTIONS_FLUENCY_AIM) : r && !r.adaptive ? 'After accuracy' : 'After baseline'},
+      hint:timing && r ? aim(r.days,OPTIONS_FLUENCY_AIM) : afterBaseline ? 'After baseline' : 'After accuracy'},
     {label:'Type the term',mark:'+',href:r?.typed ? '/quiz?id='+encodeURIComponent(r.typed) : undefined,
       chart:r?.typed ? progress+'&chart=typed' : undefined,passed:!!r && r.typedDays >= 2,
       hint:'Optional · '+(r?.typed ? aim(r.typedDays,6) : r && !r.hasTyped ? 'Unavailable' : 'After accuracy')},
     {label:'Terms in context',mark:'4a',href:r?.context ? quiz+'&stage=context' : undefined,
-      passed:r?.contextDone,hint:r?.contextDone ? 'Perfect set completed' : r?.context ? 'Match situations to terms' : r && !r.days ? 'Meet the sprint aim once' : 'Not yet available'},
+      passed:r?.contextDone,hint:r?.contextDone ? 'Perfect set completed' : r?.context ? 'Match situations to terms' : !r?.days ? 'Meet the sprint aim once' : 'Not yet available'},
     {label:'Marginal differences',mark:'4b',href:pilot && r?.context ? quiz+'&stage=concept' : undefined,
       passed:r?.conceptDone,hint:!pilot ? 'Coming soon' : r?.conceptPending ? 'Resume set' :
-        r?.conceptDone ? 'Perfect set completed' : r?.context ? 'Examples and nonexamples' : r && !r.days ? 'Meet the sprint aim once' : 'Not yet available'},
+        r?.conceptDone ? 'Perfect set completed' : r?.context ? 'Examples and nonexamples' : !r?.days ? 'Meet the sprint aim once' : 'Not yet available'},
   ]
   const priority = r?.conceptPending ? [5,0,1,2,4] : r?.days && r.context ? [4,5,2,1,0] : [0,1,2,4,5]
   const next = priority.find(i => points[i].href && !points[i].passed)
@@ -98,7 +103,7 @@ export default function PackPath({pack,area,name,record:r,register}: {
       <div className="pp-actions">
         {!r ? <button className="fl-primary" onClick={register}>Create an account</button> :
           step?.href && <Link className="fl-primary" href={step.href}>{action}<ArrowRight size={17}/></Link>}
-        {r?.started && <Link href={progress}>Pack progress ↗</Link>}
+        {r?.started && <Link href={progress}>Pack progress ↗︎</Link>}
       </div>
       {r && <p className="pp-aim">{r.days >= 2 ? <><strong>Pack mastered.</strong> You met the sprint aim on {r.days} different days.</> :
         r.days === 1 ? <><strong>Aim met on one day.</strong> Repeat on another day to master the pack.</> :
@@ -108,14 +113,14 @@ export default function PackPath({pack,area,name,record:r,register}: {
       <details>
         <summary>How the path works</summary>
         <p>Gold marks the suggested step. Choose any open checkpoint. A tick marks a completed goal.</p>
-        <p>Build accuracy at your own pace or choose terms against the clock when the sprint opens. Each term needs two correct answers without help in separate completed sessions to become ready.</p>
+        <p><strong>{afterBaseline ? 'After baseline, you can build accuracy or go straight to Choose the term.' : 'In this pack, build accuracy first to unlock Choose the term.'}</strong> Each term needs two correct answers without help in separate completed sessions to become ready.</p>
         <p>The sprint aim is {OPTIONS_FLUENCY_AIM} correct terms per minute with 100% accuracy and no help. Meet it on two different days to master the pack.</p>
         <p>Typing is optional. The two application activities branch from Choose the term. One successful sprint opens them where available. A retry counts even if you missed the aim earlier that day.</p>
         {guide && <p>Task list · {guide.codes}</p>}
       </details>
     </aside>
     <section className="pp-map" aria-label="Pack checkpoints">
-      <Trail/>
+      <Trail afterBaseline={afterBaseline}/>
       <ol>{points.map((point,index) => <Checkpoint key={point.label} point={point} index={index} current={next === index}/>)}</ol>
     </section>
   </div>

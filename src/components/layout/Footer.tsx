@@ -22,14 +22,18 @@ function Arrow() {
 
 export default function Footer({active, homeAnchor=false}:{active?:string;homeAnchor?:boolean}) {
   const brand = <><span>© 2026</span> <Wordmark /></>
+  const items = links.map(([href,label])=>
+    <Link key={href} href={href} aria-current={active===href?'page':undefined}>{label}</Link>)
   return <footer className={s.footer+' '+outfit.className}>
     {homeAnchor
       ? <a href="#top" className={s.brand} aria-label="BehaviorLingo home">{brand}</a>
       : <Link href="/" className={s.brand} aria-label="BehaviorLingo home">{brand}</Link>}
     <nav aria-label="Footer navigation">
-      {links.map(([href,label])=>
-        <Link key={href} href={href} aria-current={active===href?'page':undefined}>{label}</Link>)}
-      <a href="mailto:support@behaviorlingo.com">Contact us<Arrow /></a>
+      <div className={s.group}>{items.slice(0,2)}</div>
+      <div className={s.group}>
+        {items.slice(2)}
+        <a href="mailto:support@behaviorlingo.com">Contact us<Arrow /></a>
+      </div>
     </nav>
     <Link className={s.why} href="/why" aria-current={active==='/why'?'page':undefined}>
       <span>Why <Wordmark />?</span><Arrow />

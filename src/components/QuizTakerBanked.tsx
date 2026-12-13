@@ -1,5 +1,6 @@
 'use client'
 
+import { OPTIONS_FLUENCY_AIM } from '@/lib/daily-progress'
 import ActivityHistory from './ActivityHistory'
 import LoadingMark from '@/components/LoadingMark'
 import TimedSprint from './TimedSprint'
@@ -219,6 +220,7 @@ export default function QuizTakerBanked({ contextPractice = false, optionsTiming
       if (contextPractice) {
         const { data: items, error: itemsError } = await supabase.rpc('context_practice_items', { p_quiz_id: quiz.id })
         if (itemsError) throw itemsError
+        if (!items?.questions?.length || !items?.terms?.length) throw new Error('No scenarios available')
         activeTerms = items.terms as Term[]
         activeQuestions = items.questions as BankedQuestion[]
         contextAttemptId.current = window.crypto.randomUUID()
@@ -359,7 +361,7 @@ export default function QuizTakerBanked({ contextPractice = false, optionsTiming
     if (isCorrect) {
       setScore(prev => prev + 1)
       // remove the correctly used term from future options (keeps original order otherwise)
-      setRemainingTerms(prev => prev.filter(t => t.id !== selectedTermId))
+      if (!contextPractice) setRemainingTerms(prev => prev.filter(t => t.id !== selectedTermId))
     }
 
     try {
@@ -390,6 +392,9 @@ export default function QuizTakerBanked({ contextPractice = false, optionsTiming
   const nextQuestion = () => {
     startIdleTimers()
     if (currentQuestionIndex < questions.length - 1) {
+      if (contextPractice && currentQuestion && selectedTermId === currentQuestion.correct_term_id) {
+        setRemainingTerms(prev => prev.filter(t => t.id !== selectedTermId))
+      }
       setCurrentQuestionIndex(currentQuestionIndex + 1)
       setSelectedTermId('')
       setShowFeedback(false)
@@ -532,16 +537,52 @@ export default function QuizTakerBanked({ contextPractice = false, optionsTiming
       mode="choose" packId={selectedQuiz.id} adaptive={optionsTiming}/>
   }
 
-  if (contextPractice && contextLocked) {
-    return <div className="bl-page bl-quiz-signin"><main className="bl-container">
-      <p className="bl-kicker">Practice questions</p><h1>Build fluency first.</h1>
-      <p>Complete one Choose the term sprint at 14 or more correct per minute with no errors or help. A retry counts too.</p>
-      <button className="bl-button" onClick={() => router.push(`/quiz?id=${quizId}`)}>Return to options practice →</button>
-    </main></div>
+  if (contextPractice) {
+    const frame = {title:selectedQuiz?.title || 'Fluency', stage:'Terms in context' as const, back}
+    if (contextLocked || !selectedQuiz) return <PracticeFrame {...frame}>
+      <section className="pv-result">
+        <h1>{contextLocked ? 'Meet the sprint aim once' : 'Couldn’t open this set'}</h1>
+        <p>{contextLocked ? 'Choose '+OPTIONS_FLUENCY_AIM+' or more correct terms per minute without errors or help. A retry counts too.' :
+          'Return to the pack map and try again.'}</p>
+        <div className="pv-actions"><Link className="pv-main" href={back}>Pack map →</Link></div>
+      </section>
+    </PracticeFrame>
+    if (quizCompleted && result) return <PracticeFrame {...frame}>
+      <section className="pv-result">
+        <h1>{result.complete ? score+' of '+questions.length+' correct' : 'Set ended'}</h1>
+        {result.complete && <p>{result.percentage}% accuracy · {result.rate.toFixed(1)} correct/min · {Math.round(result.minutes*60)} seconds</p>}
+        <p role="status">{!result.complete ? 'This set ended after inactivity. No set score was saved.' :
+          !result.saved ? 'Saving wasn’t confirmed. Check Recent practice before starting another set.' :
+          score===questions.length ? 'Perfect set saved. You’ve matched every scenario to the right term.' :
+          'Set saved. Aim to match every scenario correctly next time.'}</p>
+        {itemSaveFailed && <p role="alert">Some individual responses couldn’t be saved.</p>}
+        <div className="pv-actions">
+          <Link className="pv-main" href={back}>Pack map →</Link>
+          <Link href={'/progress?id='+encodeURIComponent(selectedQuiz.id)}>Pack progress</Link>
+        </div>
+        <ActivityHistory quizId={selectedQuiz.id}/>
+      </section>
+    </PracticeFrame>
+    if (!currentQuestion) {
+      const guide = getPackGuide(selectedQuiz.title)
+      return <PracticeFrame {...frame}>
+        <section className="pv-result">
+          <h1>Which term fits?</h1>
+          <p>Read each scenario and choose the term it illustrates. Each correct answer leaves the bank.</p>
+          <p>Aim for a perfect set. Your accuracy and speed here are recorded separately from fluency sprints.</p>
+          {pathwayError && <p role="alert">Couldn’t start this set. Please try again.</p>}
+          <div className="pv-actions">
+            <button className="pv-main" onClick={()=>startQuiz(selectedQuiz)}>Start practice →</button>
+          </div>
+          {guide && <p className="pv-note">{guide.theme} · {guide.codes}</p>}
+          <ActivityHistory quizId={selectedQuiz.id}/>
+        </section>
+      </PracticeFrame>
+    }
   }
 
-  // Packs without adaptive teaching use the existing whole-set accuracy rules.
-  if (!contextPractice && selectedQuiz && !optionsTiming) {
+  // Use the same practice layout for scenarios and whole-set accuracy.
+  if (selectedQuiz && (contextPractice || !optionsTiming)) {
     const title = selectedQuiz.title
     if (attemptContext?.stage === 'accuracy' && quizCompleted && result) {
       return <PracticeFrame title={title} stage="Build accuracy" back={back}>
@@ -571,11 +612,12 @@ export default function QuizTakerBanked({ contextPractice = false, optionsTiming
         </section>
       </PracticeFrame>
     }
-    if (currentQuestion && attemptContext?.stage === 'accuracy') {
+    if (currentQuestion && (contextPractice || attemptContext?.stage === 'accuracy')) {
       const correctTerm = terms.find(t => t.id === currentQuestion.correct_term_id)
       return <div onMouseMove={startIdleTimers} onKeyDown={startIdleTimers}>
-        <PracticeFrame title={title} stage="Build accuracy" back={back} exit="Exit set" busy={responseSaving || saving}
-          answered={currentQuestionIndex + (showFeedback ? 1 : 0)} total={questions.length} ready={score+' correct'}>
+        <PracticeFrame title={title} stage={contextPractice ? 'Terms in context' : 'Build accuracy'} back={back} exit="Exit set"
+          scenario={contextPractice ? currentQuestionIndex+1 : undefined} busy={responseSaving || saving}
+          answered={currentQuestionIndex + (showFeedback ? 1 : 0)} total={questions.length} ready={contextPractice ? score+' correct · '+remainingTerms.length+' in bank · '+currentRate.toFixed(1)+' correct/min' : score+' correct'}>
           {idleWarning && <p role="alert">This session will end soon. <button onClick={() => { startIdleTimers(); setIdleWarning(false) }}>Continue session</button></p>}
           <Definition key={currentQuestionIndex} text={currentQuestion.question_text} busy={responseSaving || saving}
             options={options.map(t => ({id:t.id,text:t.term_text}))} selected={selectedTermId} select={setSelectedTermId}
@@ -583,7 +625,7 @@ export default function QuizTakerBanked({ contextPractice = false, optionsTiming
               correctTerm:correctTerm?.term_text || 'Correct term',explanation:currentQuestion.explanation} : null}>
             <div className="pv-actions">
               {showFeedback ? <button autoFocus className="pv-main" onClick={nextQuestion} disabled={saving}>
-                {saving ? 'Saving…' : currentQuestionIndex < questions.length - 1 ? 'Next definition →' : 'See results →'}
+                {saving ? 'Saving…' : currentQuestionIndex === questions.length - 1 ? 'See results →' : contextPractice ? 'Next scenario →' : 'Next definition →'}
               </button> : <button className="pv-main" onClick={submitAnswer} disabled={!selectedTermId || responseSaving}>
                 {responseSaving ? 'Saving…' : 'Check answer →'}
               </button>}

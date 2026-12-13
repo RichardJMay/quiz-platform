@@ -118,7 +118,7 @@ function QuizLoader() {
     if (responseMode === 'options' && quizId === CONCEPT_PILOT_QUIZ_ID) return <ConceptPractice key={quizId} quizId={quizId} />
     return <p>Examples and nonexamples are not available for this pack yet.</p>
   }
-  if (contextPractice) return <QuizTakerBanked key={`${quizId}:context`} contextPractice />
+  if (contextPractice) return <QuizTakerBanked key={`${quizId}:context`} contextPractice back={pack.back} />
   if (responseMode === 'options' && quizId && adaptiveActive) {
     if (pack.teach) return <AdaptiveTeaching key={quizId} quizId={quizId} title={pack.title} back={pack.back}/>
     return <AdaptiveBaseline key={quizId} quizId={quizId} title={pack.title} back={pack.back}/>

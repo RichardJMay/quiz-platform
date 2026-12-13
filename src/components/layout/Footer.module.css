@@ -36,6 +36,7 @@
   text-decoration-color:#cca21d;
   text-decoration-thickness:2px;
 }
+.group {display:contents}
 .footer nav a {margin:0 10px}
 .footer .brand {font-size:13px}
 .brand .wordmark {margin-left:5px}
@@ -68,7 +69,17 @@
   .footer nav {order:3;width:100%;margin:0}
 }
 @media(max-width:560px) {
-  .footer {flex-direction:column;justify-content:center}
-  .footer nav {order:0;max-width:300px}
-  .footer nav a {margin:0 9px}
+  .footer {flex-direction:column;justify-content:center;reading-flow:flex-visual}
+  .footer .why {order:-1;font-size:16px}
+  .footer nav {order:0;flex-direction:column}
+  .footer .group {display:flex;justify-content:center;flex-wrap:wrap;max-width:100%}
+  .footer nav a {margin:0 clamp(5px,2.4vw,13px)}
+  .footer .brand {
+    order:1;
+    width:100%;
+    justify-content:center;
+    margin-top:8px;
+    padding-top:8px;
+    border-top:1px solid #deded5;
+  }
 }
