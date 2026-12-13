@@ -31,17 +31,35 @@ const competition = [
   ['reflection','Check what you can do tomorrow','Practice across days','Winning a match tells you how that round went. Come back to a pack on another day and check whether you can still pick out the right term without help.'],
 ]
 
+const examples=['#example-fluency','#example-bitesize','#example-battles']
+
 export default function Chapters({fluency}:{fluency:string[][]}){
   const [tab,setTab]=useState(0)
   const menu=useRef<HTMLDivElement>(null)
+  useEffect(()=>{
+    function followGuide(){
+      const i=examples.indexOf(window.location.hash)
+      if(i<0)return
+      setTab(i)
+      menu.current?.scrollIntoView({block:'start'})
+    }
+    followGuide()
+    window.addEventListener('hashchange',followGuide)
+    return ()=>window.removeEventListener('hashchange',followGuide)
+  },[])
   function go(i:number){
+    if(examples.includes(window.location.hash)) window.history.replaceState(window.history.state,'',examples[i])
     setTab(i)
     const button=menu.current?.querySelectorAll('button')[i]
     button?.focus({preventScroll:true})
     menu.current?.scrollIntoView({block:'start'})
   }
   return <>
-    <p className={s.invite}>Choose any activity to see how it works. No sign-in needed. Nothing is saved.</p>
+    <div className={s.invite}>
+      <h2>See the science in action</h2>
+      <p>Try the example <span className={s.wideCue}>on the left</span><span className={s.phoneCue}>below</span>. At each step, look for the matching yellow number <span className={s.wideCue}>on the right</span><span className={s.phoneCue}>beneath the activity</span> to see which teaching principle is at work and how it helps you learn.</p>
+      <small>No sign-in needed. Nothing is saved.</small>
+    </div>
     <div className={s.menu} role="group" aria-label="Choose an activity" ref={menu}>
       {sections.map(([name,question,image],i)=><button key={name} aria-pressed={tab===i} onClick={()=>go(i)}>
         <Image src={'/bl-home/'+image+'.webp'} width={144} height={96} alt="" unoptimized />

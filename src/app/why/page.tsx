@@ -24,7 +24,7 @@ export default function WhyPage() {
         <p>Skinner’s teaching machines, Keller’s Personalized System of Instruction, Precision Teaching, programmed instruction, Engelmann and Carnine’s Direct Instruction, Markle and Tiemann’s systematic concept analysis, and Layng’s generative instruction have all laid out how to engineer mastery. Not to mention many of the important advances in instructional design and learning science from outside our own field.  Yet, in my experience, almost none of these hard-won and evidence-informed tactics appear in commercial behavior-analytic revision tools.</p>
         <p>In my professional role as a researcher, I have spent quite a bit of time studying evidence, instructional design and technology, and ways to translate behavioral principles into practical teaching tools. Rather than leaving that evidence sitting in journals, let's put it to good use</p>
         <details className={s.studies}>
-          <summary>Selected research</summary>
+          <summary>Selected papers from my own research</summary>
           <ul>
             <li>Evaluating educational technology and evidence<br/>
               <a href="https://doi.org/10.1111/bjet.13192">Our review of the SMART program</a> · <a href="https://doi.org/10.1371/journal.pone.0350142">Evidence reviews in behavior analysis</a></li>
@@ -33,7 +33,7 @@ export default function WhyPage() {
             <li>Designing instruction<br/>
               <a href="https://doi.org/10.1177/17470218231210446">A randomised trial of errorless teaching strategies</a> · <a href="https://doi.org/10.1016/j.ridd.2019.103521">Our review of errorless learning procedures</a></li>
             <li>Supporting instructors<br/>
-              <a href="https://pure.southwales.ac.uk/en/publications/effects-of-a-stimulus-prompt-display-on-therapists-accuracy-rate-/">Helping therapists deliver instruction</a></li>
+              <a href="https://pure.southwales.ac.uk/en/publications/effects-of-a-stimulus-prompt-display-on-therapists-accuracy-rate-/">Helping teachers to deliver effective instruction</a></li>
           </ul>
         </details>
         <p className={s.idea}>I built Behaviorlingo around a simple idea. Our study tools should reflect the best of our own science.</p>

@@ -7,7 +7,7 @@ export function focusStep(heading:HTMLHeadingElement|null){
     if(!heading.isConnected)return
     heading.focus({preventScroll:true})
     const pair=heading.closest<HTMLElement>('.'+s.spread)
-    const start=window.matchMedia('(max-width:760px)').matches ? pair : heading
+    const start=pair || heading
     if(start && start.getBoundingClientRect().top<0)start.scrollIntoView({block:'start'})
   })
 }
@@ -18,10 +18,13 @@ export default function PracticePair({principles,current,story,children}:{
   const index=principles.findIndex(row=>row[0]===current)
   const [,title,method,copy]=principles[index]
   return <div className={s.spread}>
-    <div className={s.sample}>{children}</div>
+    <div className={s.sample}>
+      <div className={s.pairLabel}>Try it yourself <span className={s.badge}>Principle {index+1}</span></div>
+      {children}
+    </div>
     <div className={s.explain}>
       <section className={s.live} id={current} aria-live="polite" aria-atomic="true">
-        <span className={s.now}>In this step</span>
+        <div className={s.pairLabel}>Why it works <span className={s.badge}>Principle {index+1}</span></div>
         <h2>{title}</h2>
         <p>{story || copy}</p>
         <strong>{method}</strong>

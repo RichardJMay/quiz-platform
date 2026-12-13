@@ -57,7 +57,13 @@
 .example .next{display:block;width:100%;margin-top:16px;background:var(--ink);color:var(--paper);border:0;border-radius:32px;padding:12px 14px;font-weight:550}
 .example .help{display:block;text-decoration:underline;text-underline-offset:4px;background:none;border:none;padding:8px 0;margin:4px auto 0}
 @media(min-width:761px) and (min-height:880px){.sample{position:sticky;top:24px}}
-.page .invite{margin-top:20px;color:var(--sub);font-size:16px}
+.page .invite{margin-top:32px;color:var(--sub);font-size:17px;max-width:65ch}
+.phoneCue{display:none}
+.invite h2{font-size:clamp(25px,3vw,34px);letter-spacing:-.04em;color:var(--ink);line-height:1.15;margin:0 0 8px}
+.invite small{display:block;margin-top:6px;font-size:14px}
+.pairLabel{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:18px;font-weight:600;letter-spacing:-.025em;line-height:1.3}
+.sample .pairLabel{margin-bottom:18px}
+.badge{font-size:13px;font-weight:600;letter-spacing:0;padding:3px 9px;border-radius:12px 9px 13px 8px;background:var(--gold);color:var(--ink);white-space:nowrap}
 .menu{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:24px;scroll-margin-top:16px}
 .menu button{display:flex;align-items:center;gap:10px;background:none;border:0;border-bottom:2px solid var(--line);font:inherit;text-align:left;padding:10px 0 14px;color:var(--ink);cursor:pointer}
 .menu button[aria-pressed=true]{border-color:var(--gold);box-shadow:0 2px var(--gold)}
@@ -107,8 +113,8 @@
 .topic a:hover{text-decoration-thickness:2px}
 .page [hidden]{display:none}
 .explain{min-width:0}
-.live{padding:6px 0 8px 24px;border-left:4px solid var(--gold)}
-.now,.more h3{font-size:12px;font-weight:650;color:var(--sub);text-transform:uppercase;letter-spacing:.1em}
+.live{padding:0 0 8px 24px;border-left:4px solid var(--gold)}
+.more h3{font-size:12px;font-weight:650;color:var(--sub);text-transform:uppercase;letter-spacing:.1em}
 .live h2{margin:7px 0 10px;line-height:1.14;font-size:clamp(25px,2.6vw,34px);font-weight:550;letter-spacing:-.035em}
 .live p,.more p{color:var(--sub);line-height:1.5}
 .live strong,.more strong{display:block;color:#235442;font-size:15px;margin-top:12px;font-weight:550}
@@ -120,12 +126,19 @@
 .more .number{background:#eae8de;width:29px;height:29px;font-size:14px}
 .more [aria-current] .number{background:var(--gold)}
 .more [aria-current] summary{font-weight:650}
+.more details:not([aria-current]):not([open]) summary{color:var(--sub)}
+.more [aria-current] summary{background:linear-gradient(transparent 75%,#ffedaa 75% 90%,transparent 90%)}
+.more details:not([aria-current]) summary:hover{color:var(--ink)}
 .more p,.more strong{padding-left:41px}
 .more strong{margin-bottom:14px}
 @media(max-width:760px){
   .page .spread{display:flex;flex-direction:column}
   .explain{display:contents}
-  .live{order:-1;padding:0 0 0 14px;margin-bottom:26px}
+  .live{padding:0 0 0 14px;margin-bottom:26px}
+  .sample .example{margin-bottom:20px}
+  .page .spread{gap:0}
+  .wideCue{display:none}
+  .phoneCue{display:inline}
   .live h2{font-size:22px;margin:3px 0 6px}
   .live p{font-size:16px;line-height:1.35}
   .live strong{margin-top:6px}

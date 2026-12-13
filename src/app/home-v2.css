@@ -55,6 +55,10 @@
 .bl-v2 main{flex:auto;display:flex;flex-direction:column;justify-content:center}
 .bl-v2 .hero{text-align:center;padding:clamp(62px,9vh,110px) 0 clamp(54px,8vh,93px)}
 .bl-v2 h1{margin:0;line-height:1;font-size:inherit}
+.bl-v2 main h1.bl-section-title{margin:0;font-size:clamp(44px,5.1vw,78px);font-weight:700;line-height:1.05;letter-spacing:-.056em}
+@media(max-width:760px){
+  .bl-v2 main h1.bl-section-title{font-size:clamp(34px,9vw,44px)}
+}
 .bl-v2 .mark{letter-spacing:-.057em;font-weight:700}
 .bl-v2 .plus{color:#efb800;margin:.055em .005em 0 .018em}
 .bl-v2 .tag{margin:22px auto 0;color:var(--sub);font-size:clamp(18px,1.6vw,23px);letter-spacing:-.022em;text-wrap:balance}

@@ -16,10 +16,9 @@ import { ArrowRight } from 'lucide-react'
 const outfit = Outfit({ subsets: ['latin'], variable: '--outfit' })
 const choices = [
   ['Fluency sprints', 'Practise key terms and track your speed and accuracy over time.', 'Explore fluency', 'record'],
-  ['Battles', 'Meet the opponents for each topic and see which packs you find trickiest.', 'Explore matchups', 'keys'],
+  ['Battles', 'Choose your opponent and race the clock in a ten-question challenge.', 'Explore matchups', 'keys'],
   ['Bitesize modules', 'Explore tricky concepts with guided examples, mini-games and mastery checks.', 'Browse modules', 'reader'],
 ] as const
-type Panel = 'account' | 'battles'
 
 function AnimatedLogo() {
   const [motion, setMotion] = useState<{order:number[], angles:number[], replay:number} | null>(null)
@@ -57,18 +56,16 @@ interface ContinueQuiz {
   context?: boolean
 }
 
-export default function LearningHome({ areaId, children }: { areaId?: string; children?: React.ReactNode }) {
-  const bitesize = Boolean(children)
+export default function LearningHome({ areaId, children, battles=false }: { battles?:boolean; areaId?: string; children?: React.ReactNode }) {
+  const section = Boolean(children)
   const dialog = useRef<HTMLDialogElement>(null)
-  const [panel, setPanel] = useState<Panel>('account')
   const [areas, setAreas] = useState(false)
 
-  function openPanel(next: Panel) {
-    setPanel(next)
+  function openAccount() {
     dialog.current?.showModal()
   }
   useEffect(() => {
-    if (bitesize) return
+    if (section) return
     function sync() {
       setAreas(['#modules', '#fluency'].includes(window.location.hash))
       window.scrollTo(0, 0)
@@ -76,14 +73,14 @@ export default function LearningHome({ areaId, children }: { areaId?: string; ch
     sync()
     window.addEventListener('hashchange', sync)
     return () => window.removeEventListener('hashchange', sync)
-  }, [bitesize])
+  }, [section])
   function explore(index:number) {
     if (index === 0) {
-      if (areaId || bitesize) router.push('/#modules')
+      if (areaId || section) router.push('/#modules')
       else window.location.hash = 'modules'
     }
-    else if (index === 1) openPanel('battles')
-    else if (!bitesize) router.push('/bitesize')
+    else if (index === 1 && !battles) router.push('/battles')
+    else if (index === 2 && (!section || battles)) router.push('/bitesize')
     else window.scrollTo(0, 0)
   }
   const [authModalOpen, setAuthModalOpen] = useState(false)
@@ -183,13 +180,13 @@ export default function LearningHome({ areaId, children }: { areaId?: string; ch
       <div className="wrap">
         <header>
           <nav aria-label="Learning areas">
-            <a href={areaId || bitesize ? "/" : "#top"} className="home" aria-label="BehaviorLingo home">
+            <a href={areaId || section ? "/" : "#top"} className="home" aria-label="BehaviorLingo home">
               <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M7 0h6v7h7v6h-7v7H7v-7H0V7h7z" fill="currentColor"/></svg>
             </a>
             {['Fluency','Battles','Bitesize'].map((label,index) =>
-              <button key={label} aria-current={(index === 0 && (areas || areaId)) || (index === 2 && bitesize) ? 'page' : undefined} onClick={() => explore(index)}>{label}</button>)}
+              <button key={label} aria-current={(index === 0 && (areas || areaId)) || (section && index === (battles ? 1 : 2)) ? 'page' : undefined} onClick={() => explore(index)}>{label}</button>)}
           </nav>
-          <button className="login" disabled={authLoading} onClick={() => user ? openPanel('account') : handleAuthModalOpen('login')}>
+          <button className="login" disabled={authLoading} onClick={() => user ? openAccount() : handleAuthModalOpen('login')}>
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><circle cx="12" cy="7.5" r="4"/><path d="M4 21v-2a8 6 0 0 1 16 0v2"/></svg>
             {authLoading ? '…' : user ? 'Account' : 'Log in'}
           </button>
@@ -211,24 +208,17 @@ export default function LearningHome({ areaId, children }: { areaId?: string; ch
               </button>)}
           </section>
         </main>)}
-        <Footer homeAnchor={!areaId && !bitesize} />
-        <dialog ref={dialog} aria-labelledby="panel-title" data-view={panel}
+        <Footer homeAnchor={!areaId && !section} />
+        <dialog ref={dialog} aria-labelledby="panel-title" data-view="account"
           onClick={event => {
             const d = event.currentTarget
             const box = d.getBoundingClientRect()
             if (event.target === d && (event.clientX < box.left || event.clientX > box.right || event.clientY < box.top || event.clientY > box.bottom)) d.close()
           }}>
           <button className="cross" aria-label="Close" onClick={() => dialog.current?.close()}>×</button>
-          {panel === 'account' && <>
             <h2 id="panel-title">Your account</h2>
             <p className="account-name">{user?.user_metadata?.full_name || user?.email}</p>
             <button className="launch" onClick={() => { dialog.current?.close(); void handleSignOut() }}>Sign out</button>
-          </>}
-          {panel === 'battles' && <>
-            <h2 id="panel-title">Battles</h2>
-            <p>Preview the opponents for each topic. The preview uses sample progress and runs separately from your account.</p>
-            <a className="launch" href="https://behaviorlingo-fluency-preview-rm.tangyarena128.chatgpt.site/#battles" target="_blank" rel="noopener noreferrer">Preview matchups ↗</a>
-          </>}
         </dialog>
       </div>
     </div>

@@ -5,7 +5,6 @@ import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { supabase } from '@/lib/supabase'
 import { useAuth } from '../../contexts/AuthContext'
-import ExcelUpload from '@/components/ExcelUpload'
 
 export default function AdminPage() {
   const [connected, setConnected] = useState(false)
@@ -177,7 +176,7 @@ export default function AdminPage() {
             Dr May's Admin Panel
           </h1>
           <p className="text-gray-600">
-            Welcome, Dr May! Manage your quiz platform here.
+            Check the database connection and use the links below to review the site.
           </p>
         </div>
         
@@ -187,9 +186,6 @@ export default function AdminPage() {
               <div className="text-green-600 text-lg mb-2">
                 ✅ Database connected successfully
               </div>
-              <p className="text-gray-600 mb-4">
-                Upload your Excel file with quiz questions and set pricing.
-              </p>
               <div className="flex gap-4 justify-center flex-wrap">
                 <Link
                   href="/"
@@ -212,8 +208,6 @@ export default function AdminPage() {
               </div>
             </div>
           </div>
-
-          <ExcelUpload />
         </div>
       </div>
     </div>

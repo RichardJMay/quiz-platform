@@ -1,0 +1,1525 @@
+{
+  "version": "1",
+  "choices": {
+    "c1": "establishing",
+    "c2": "abolishing",
+    "c3": "evocative",
+    "c4": "abative",
+    "c5": "Motivating operation",
+    "c6": "Stimulus control",
+    "c7": "Reinforcement",
+    "c8": "Extinction",
+    "c9": "Punishment",
+    "c10": "Unconditioned MO",
+    "c11": "Transitive CMO",
+    "c12": "Reflexive CMO",
+    "c13": "Surrogate CMO",
+    "c14": "SD"
+  },
+  "items": [
+    {
+      "id": "mo-c2c4ed372f85",
+      "revision": 1,
+      "preferred": true,
+      "prompt": "Ravi’s boss has criticised him all week. Escape from her office is now a more effective reinforcer for him.",
+      "sit": "",
+      "options": [
+        "c1",
+        "c2",
+        "c3",
+        "c4"
+      ],
+      "answer": "c1",
+      "why": "Establishing: the statement is about the consequence, which now works better as a reinforcer or punisher."
+    },
+    {
+      "id": "mo-a07aacb7ccd6",
+      "revision": 1,
+      "preferred": true,
+      "prompt": "After a week without phone signal at camp, a working signal would now strengthen whatever Ali does to get it more than usual.",
+      "sit": "",
+      "options": [
+        "c1",
+        "c2",
+        "c3",
+        "c4"
+      ],
+      "answer": "c1",
+      "why": "Establishing: the statement is about the consequence, which now works better as a reinforcer or punisher."
+    },
+    {
+      "id": "mo-27d2e0bb4a68",
+      "revision": 1,
+      "preferred": true,
+      "prompt": "After a whole morning of praise from her coach, more praise does little for Jade right now.",
+      "sit": "",
+      "options": [
+        "c1",
+        "c2",
+        "c3",
+        "c4"
+      ],
+      "answer": "c2",
+      "why": "Abolishing: the statement is about the consequence, which now works less well as a reinforcer or punisher."
+    },
+    {
+      "id": "mo-cd42788a3f3b",
+      "revision": 1,
+      "preferred": true,
+      "prompt": "Now that the room has cooled down, a fan would reinforce Tom’s behavior less than it would have an hour ago.",
+      "sit": "",
+      "options": [
+        "c1",
+        "c2",
+        "c3",
+        "c4"
+      ],
+      "answer": "c2",
+      "why": "Abolishing: the statement is about the consequence, which now works less well as a reinforcer or punisher."
+    },
+    {
+      "id": "mo-3b1f4be40690",
+      "revision": 1,
+      "preferred": true,
+      "prompt": "On mornings when he has skipped breakfast, Ben asks “Is it lunchtime yet?” far more often than usual.",
+      "sit": "",
+      "options": [
+        "c1",
+        "c2",
+        "c3",
+        "c4"
+      ],
+      "answer": "c3",
+      "why": "Evocative: the statement is about what the person does right now, and that behavior has increased: it occurs more often or starts sooner."
+    },
+    {
+      "id": "mo-9442203b31ab",
+      "revision": 1,
+      "preferred": true,
+      "prompt": "On a freezing morning, Zara starts walking to the radiator sooner than usual.",
+      "sit": "",
+      "options": [
+        "c1",
+        "c2",
+        "c3",
+        "c4"
+      ],
+      "answer": "c3",
+      "why": "Evocative: the statement is about what the person does right now, and that behavior has increased: it occurs more often or starts sooner."
+    },
+    {
+      "id": "mo-d45887b03d04",
+      "revision": 1,
+      "preferred": true,
+      "prompt": "After two hours of video games, Max barely goes near the console.",
+      "sit": "",
+      "options": [
+        "c1",
+        "c2",
+        "c3",
+        "c4"
+      ],
+      "answer": "c4",
+      "why": "Abative: the statement is about what the person does right now, and that behavior has decreased: it occurs less often or starts later."
+    },
+    {
+      "id": "mo-91c5edb57f98",
+      "revision": 1,
+      "preferred": true,
+      "prompt": "Rubbing his knee has eased Amir’s pain before. Once his painkiller takes effect, he stops rubbing it.",
+      "sit": "",
+      "options": [
+        "c1",
+        "c2",
+        "c3",
+        "c4"
+      ],
+      "answer": "c4",
+      "why": "Abative: the statement is about what the person does right now, and that behavior has decreased: it occurs less often or starts later."
+    },
+    {
+      "id": "mo-00815ea04c66",
+      "revision": 1,
+      "preferred": true,
+      "prompt": "Snacks are on offer all day, but Ana asks for fewer this afternoon, after a huge lunch, than this morning.",
+      "sit": "",
+      "options": [
+        "c5",
+        "c6",
+        "c7",
+        "c8",
+        "c9"
+      ],
+      "answer": "c5",
+      "why": "An MO changes how effective a consequence is right now."
+    },
+    {
+      "id": "mo-0149e9e68c71",
+      "revision": 1,
+      "preferred": true,
+      "prompt": "Water is always available, but on the hottest day of the year Jo’s trips to the cooler double.",
+      "sit": "",
+      "options": [
+        "c5",
+        "c6",
+        "c7",
+        "c8",
+        "c9"
+      ],
+      "answer": "c5",
+      "why": "An MO changes how effective a consequence is right now."
+    },
+    {
+      "id": "mo-7e13c886119c",
+      "revision": 1,
+      "preferred": true,
+      "prompt": "Customers queue at the café only when the “Open” sign is lit.",
+      "sit": "",
+      "options": [
+        "c5",
+        "c6",
+        "c7",
+        "c8",
+        "c9"
+      ],
+      "answer": "c6",
+      "why": "Under stimulus control, responding differs in the presence of a stimulus correlated with whether reinforcement is available; the consequence’s value is unchanged."
+    },
+    {
+      "id": "mo-96355f6ca199",
+      "revision": 1,
+      "preferred": true,
+      "prompt": "Players stop asking the coach for tips while she’s on the phone, since she never answers then.",
+      "sit": "",
+      "options": [
+        "c5",
+        "c6",
+        "c7",
+        "c8",
+        "c9"
+      ],
+      "answer": "c6",
+      "why": "Under stimulus control, responding differs in the presence of a stimulus correlated with whether reinforcement is available; the consequence’s value is unchanged."
+    },
+    {
+      "id": "mo-c451051a1ff7",
+      "revision": 1,
+      "preferred": true,
+      "prompt": "Since the teacher began praising questions, Kim asks more questions each week.",
+      "sit": "",
+      "options": [
+        "c5",
+        "c6",
+        "c7",
+        "c8",
+        "c9"
+      ],
+      "answer": "c7",
+      "why": "Reinforcement increases future behavior through its consequences."
+    },
+    {
+      "id": "mo-677a101e577d",
+      "revision": 1,
+      "preferred": true,
+      "prompt": "Since the machine began giving two snacks per coin, Raj uses it more on later days.",
+      "sit": "",
+      "options": [
+        "c5",
+        "c6",
+        "c7",
+        "c8",
+        "c9"
+      ],
+      "answer": "c7",
+      "why": "Reinforcement increases future behavior through its consequences."
+    },
+    {
+      "id": "mo-226747da344f",
+      "revision": 1,
+      "preferred": true,
+      "prompt": "Since the app stopped giving rewards for logging in, Pat logs in less and less.",
+      "sit": "",
+      "options": [
+        "c5",
+        "c6",
+        "c7",
+        "c8",
+        "c9"
+      ],
+      "answer": "c8",
+      "why": "Extinction means the response no longer produces its reinforcer."
+    },
+    {
+      "id": "mo-2f08d157d4eb",
+      "revision": 1,
+      "preferred": true,
+      "prompt": "The lift button no longer works, and Ola presses it less over the week.",
+      "sit": "",
+      "options": [
+        "c5",
+        "c6",
+        "c7",
+        "c8",
+        "c9"
+      ],
+      "answer": "c8",
+      "why": "Extinction means the response no longer produces its reinforcer."
+    },
+    {
+      "id": "mo-fd9b7a56c4e8",
+      "revision": 1,
+      "preferred": true,
+      "prompt": "Since a fine was introduced for late returns, library books come back late less often.",
+      "sit": "",
+      "options": [
+        "c5",
+        "c6",
+        "c7",
+        "c8",
+        "c9"
+      ],
+      "answer": "c9",
+      "why": "Punishment decreases future behavior through an added or removed consequence."
+    },
+    {
+      "id": "mo-74b643f788b7",
+      "revision": 1,
+      "preferred": true,
+      "prompt": "After a few sharp reprimands for shouting, Ben shouts less in later lessons.",
+      "sit": "",
+      "options": [
+        "c5",
+        "c6",
+        "c7",
+        "c8",
+        "c9"
+      ],
+      "answer": "c9",
+      "why": "Punishment decreases future behavior through an added or removed consequence."
+    },
+    {
+      "id": "mo-6fa496a77a80",
+      "revision": 1,
+      "preferred": true,
+      "prompt": "After hours without sleep, rest is a far more effective reinforcer for Tom. What is the sleep loss?",
+      "sit": "",
+      "options": [
+        "c10",
+        "c11",
+        "c12",
+        "c13",
+        "c14"
+      ],
+      "answer": "c10",
+      "why": "Sleep loss raises rest’s value with no learning history: a UMO."
+    },
+    {
+      "id": "mo-c8c3df5b3c77",
+      "revision": 1,
+      "preferred": true,
+      "prompt": "Pressure from a tight shoe makes taking it off reinforcing. What is the pressure?",
+      "sit": "",
+      "options": [
+        "c10",
+        "c11",
+        "c12",
+        "c13",
+        "c14"
+      ],
+      "answer": "c10",
+      "why": "Painful pressure makes its own removal reinforcing without learning: a UMO."
+    },
+    {
+      "id": "mo-43565aa068b8",
+      "revision": 1,
+      "preferred": true,
+      "prompt": "An unsigned form makes a pen an effective reinforcer, so Kai asks for one. What is the unsigned form?",
+      "sit": "",
+      "options": [
+        "c10",
+        "c11",
+        "c12",
+        "c13",
+        "c14"
+      ],
+      "answer": "c11",
+      "why": "The form makes something else, the pen, valuable, through learning: a CMO-T."
+    },
+    {
+      "id": "mo-32077e073a95",
+      "revision": 1,
+      "preferred": true,
+      "prompt": "Food deprivation makes the clicker sound an effective reinforcer for a rat whose click has reliably preceded food. What is food deprivation, with respect to the clicker?",
+      "sit": "",
+      "options": [
+        "c10",
+        "c11",
+        "c12",
+        "c13",
+        "c14"
+      ],
+      "answer": "c11",
+      "why": "The clicker matters only through its pairing with food, so for the clicker, food deprivation is a CMO-T."
+    },
+    {
+      "id": "mo-48bad43fb41d",
+      "revision": 1,
+      "preferred": true,
+      "prompt": "“Can we talk?” from a manager has often preceded criticism, and getting away before the talk begins now reinforces Dev’s excuses to leave. What is “Can we talk?”?",
+      "sit": "",
+      "options": [
+        "c10",
+        "c11",
+        "c12",
+        "c13",
+        "c14"
+      ],
+      "answer": "c12",
+      "why": "It has preceded worsening, so its own removal has become reinforcing: a CMO-R."
+    },
+    {
+      "id": "mo-b7dfcc8b9592",
+      "revision": 1,
+      "preferred": true,
+      "prompt": "A low-battery warning has preceded the laptop dying mid-work. Dismissing it leaves the battery unchanged, but the warning’s offset now reinforces dismissing it. What is the warning?",
+      "sit": "",
+      "options": [
+        "c10",
+        "c11",
+        "c12",
+        "c13",
+        "c14"
+      ],
+      "answer": "c12",
+      "why": "The warning has preceded worsening, so ending it reinforces: a CMO-R."
+    },
+    {
+      "id": "mo-8255270c5fec",
+      "revision": 1,
+      "preferred": true,
+      "prompt": "A party venue long paired with thirst on hot nights now makes drinks more effective as reinforcers, even on a cool night. What is the venue?",
+      "sit": "",
+      "options": [
+        "c10",
+        "c11",
+        "c12",
+        "c13",
+        "c14"
+      ],
+      "answer": "c13",
+      "why": "Paired with a UMO (thirst), the venue takes on a similar effect: a CMO-S."
+    },
+    {
+      "id": "mo-1fb7f7f479b9",
+      "revision": 1,
+      "preferred": true,
+      "prompt": "A café that has often been visited when cold now makes hot drinks more effective, even on a warm day. What is the café?",
+      "sit": "",
+      "options": [
+        "c10",
+        "c11",
+        "c12",
+        "c13",
+        "c14"
+      ],
+      "answer": "c13",
+      "why": "Through pairing with cold (a UMO), the café has a similar effect: a CMO-S."
+    },
+    {
+      "id": "mo-41db19fac356",
+      "revision": 1,
+      "preferred": true,
+      "prompt": "The fountain’s green light has always meant water flows, and Jo walks over when it’s on. What is the light?",
+      "sit": "",
+      "options": [
+        "c10",
+        "c11",
+        "c12",
+        "c13",
+        "c14"
+      ],
+      "answer": "c14",
+      "why": "The light signals availability; Jo is no thirstier: an SD."
+    },
+    {
+      "id": "mo-60cdbe7b67b9",
+      "revision": 1,
+      "preferred": true,
+      "prompt": "Customers queue only when the café’s Open light is lit. What is the light?",
+      "sit": "",
+      "options": [
+        "c10",
+        "c11",
+        "c12",
+        "c13",
+        "c14"
+      ],
+      "answer": "c14",
+      "why": "The light signals availability without changing the value of coffee: an SD."
+    },
+    {
+      "id": "mo-33bc2acbaef1",
+      "revision": 1,
+      "preferred": true,
+      "prompt": "The form is now signed, so a pen no longer matters, and Kai stops asking for one. What is the signed form, with respect to the pen?",
+      "sit": "",
+      "options": [
+        "c10",
+        "c11",
+        "c12",
+        "c13",
+        "c14"
+      ],
+      "answer": "c11",
+      "why": "Its effect concerns something else, the pen, and depends on learning history: an abolishing CMO-T."
+    },
+    {
+      "id": "mo-5c5108952c3a",
+      "revision": 1,
+      "preferred": false,
+      "prompt": "A drink of juice is now a more effective reinforcer for Eli.",
+      "sit": "Trips to the fridge have previously produced a drink of juice for Eli. Situation: after a salty meal.",
+      "options": [
+        "c1",
+        "c2",
+        "c3",
+        "c4"
+      ],
+      "answer": "c1",
+      "why": "The statement is about a drink of juice: it would now work better as a reinforcer. A change in value, upward, is establishing."
+    },
+    {
+      "id": "mo-da78e2c0e951",
+      "revision": 1,
+      "preferred": false,
+      "prompt": "Trips to the fridge now occur more often.",
+      "sit": "Trips to the fridge have previously produced a drink of juice for Eli. Situation: after a salty meal.",
+      "options": [
+        "c1",
+        "c2",
+        "c3",
+        "c4"
+      ],
+      "answer": "c3",
+      "why": "The statement is about what Eli does right now, and it has increased: it occurs more often or starts sooner. A change in current behavior, upward, is evocative."
+    },
+    {
+      "id": "mo-516555d377ad",
+      "revision": 1,
+      "preferred": false,
+      "prompt": "A drink of juice is now a less effective reinforcer for Eli.",
+      "sit": "Trips to the fridge have previously produced a drink of juice for Eli. Situation: after drinking a lot of juice.",
+      "options": [
+        "c1",
+        "c2",
+        "c3",
+        "c4"
+      ],
+      "answer": "c2",
+      "why": "The statement is about a drink of juice: it would now work less well as a reinforcer. A change in value, downward, is abolishing."
+    },
+    {
+      "id": "mo-54a0fc8e6d78",
+      "revision": 1,
+      "preferred": false,
+      "prompt": "Trips to the fridge now occur less often.",
+      "sit": "Trips to the fridge have previously produced a drink of juice for Eli. Situation: after drinking a lot of juice.",
+      "options": [
+        "c1",
+        "c2",
+        "c3",
+        "c4"
+      ],
+      "answer": "c4",
+      "why": "The statement is about what Eli does right now, and it has decreased: it occurs less often or starts later. A change in current behavior, downward, is abative."
+    },
+    {
+      "id": "mo-33c52f7c7611",
+      "revision": 1,
+      "preferred": false,
+      "prompt": "A new response that produces a preferred game would now be learned more quickly.",
+      "sit": "Attempts to start the game have previously produced a preferred game for Fran. Situation: after a week without the game.",
+      "options": [
+        "c1",
+        "c2",
+        "c3",
+        "c4"
+      ],
+      "answer": "c1",
+      "why": "The statement is about a preferred game: it would now work better as a reinforcer. A change in value, upward, is establishing."
+    },
+    {
+      "id": "mo-ff6c7de48394",
+      "revision": 1,
+      "preferred": false,
+      "prompt": "Attempts to start the game, learned long ago, now occur more often.",
+      "sit": "Attempts to start the game have previously produced a preferred game for Fran. Situation: after a week without the game.",
+      "options": [
+        "c1",
+        "c2",
+        "c3",
+        "c4"
+      ],
+      "answer": "c3",
+      "why": "The statement is about what Fran does right now, and it has increased: it occurs more often or starts sooner. A change in current behavior, upward, is evocative."
+    },
+    {
+      "id": "mo-ba0d9932630e",
+      "revision": 1,
+      "preferred": false,
+      "prompt": "A new response that produces a preferred game would now be learned more slowly.",
+      "sit": "Attempts to start the game have previously produced a preferred game for Fran. Situation: after an afternoon of play.",
+      "options": [
+        "c1",
+        "c2",
+        "c3",
+        "c4"
+      ],
+      "answer": "c2",
+      "why": "The statement is about a preferred game: it would now work less well as a reinforcer. A change in value, downward, is abolishing."
+    },
+    {
+      "id": "mo-160934b45112",
+      "revision": 1,
+      "preferred": false,
+      "prompt": "Attempts to start the game, learned long ago, now occur less often.",
+      "sit": "Attempts to start the game have previously produced a preferred game for Fran. Situation: after an afternoon of play.",
+      "options": [
+        "c1",
+        "c2",
+        "c3",
+        "c4"
+      ],
+      "answer": "c4",
+      "why": "The statement is about what Fran does right now, and it has decreased: it occurs less often or starts later. A change in current behavior, downward, is abative."
+    },
+    {
+      "id": "mo-2f13968d5b5e",
+      "revision": 1,
+      "preferred": false,
+      "prompt": "Relief from bright light would now be more effective than usual at strengthening a response that produces it.",
+      "sit": "Attempts to dim the light have previously produced relief from bright light for Tess. Situation: under glaring light.",
+      "options": [
+        "c1",
+        "c2",
+        "c3",
+        "c4"
+      ],
+      "answer": "c1",
+      "why": "The statement is about relief from bright light: it would now work better as a reinforcer. A change in value, upward, is establishing."
+    },
+    {
+      "id": "mo-3eafca3d21a6",
+      "revision": 1,
+      "preferred": false,
+      "prompt": "Attempts to dim the light now start sooner than usual.",
+      "sit": "Attempts to dim the light have previously produced relief from bright light for Tess. Situation: under glaring light.",
+      "options": [
+        "c1",
+        "c2",
+        "c3",
+        "c4"
+      ],
+      "answer": "c3",
+      "why": "The statement is about what Tess does right now, and it has increased: it occurs more often or starts sooner. A change in current behavior, upward, is evocative."
+    },
+    {
+      "id": "mo-10d17c279c78",
+      "revision": 1,
+      "preferred": false,
+      "prompt": "Relief from bright light would now be less effective than usual at strengthening a response that produces it.",
+      "sit": "Attempts to dim the light have previously produced relief from bright light for Tess. Situation: under soft light.",
+      "options": [
+        "c1",
+        "c2",
+        "c3",
+        "c4"
+      ],
+      "answer": "c2",
+      "why": "The statement is about relief from bright light: it would now work less well as a reinforcer. A change in value, downward, is abolishing."
+    },
+    {
+      "id": "mo-81da7a9459a0",
+      "revision": 1,
+      "preferred": false,
+      "prompt": "Attempts to dim the light now start later than usual.",
+      "sit": "Attempts to dim the light have previously produced relief from bright light for Tess. Situation: under soft light.",
+      "options": [
+        "c1",
+        "c2",
+        "c3",
+        "c4"
+      ],
+      "answer": "c4",
+      "why": "The statement is about what Tess does right now, and it has decreased: it occurs less often or starts later. A change in current behavior, downward, is abative."
+    },
+    {
+      "id": "mo-54574b1d3b3e",
+      "revision": 1,
+      "preferred": false,
+      "prompt": "A preferred book is now a more effective reinforcer for Noor.",
+      "sit": "Trips to the bookshelf have previously produced a preferred book for Noor. Situation: after a week without books.",
+      "options": [
+        "c1",
+        "c2",
+        "c3",
+        "c4"
+      ],
+      "answer": "c1",
+      "why": "The statement is about a preferred book: it would now work better as a reinforcer. A change in value, upward, is establishing."
+    },
+    {
+      "id": "mo-85d817cce1c8",
+      "revision": 1,
+      "preferred": false,
+      "prompt": "Trips to the bookshelf now occur more often.",
+      "sit": "Trips to the bookshelf have previously produced a preferred book for Noor. Situation: after a week without books.",
+      "options": [
+        "c1",
+        "c2",
+        "c3",
+        "c4"
+      ],
+      "answer": "c3",
+      "why": "The statement is about what Noor does right now, and it has increased: it occurs more often or starts sooner. A change in current behavior, upward, is evocative."
+    },
+    {
+      "id": "mo-819cdb55707d",
+      "revision": 1,
+      "preferred": false,
+      "prompt": "A preferred book is now a less effective reinforcer for Noor.",
+      "sit": "Trips to the bookshelf have previously produced a preferred book for Noor. Situation: after an afternoon of reading.",
+      "options": [
+        "c1",
+        "c2",
+        "c3",
+        "c4"
+      ],
+      "answer": "c2",
+      "why": "The statement is about a preferred book: it would now work less well as a reinforcer. A change in value, downward, is abolishing."
+    },
+    {
+      "id": "mo-9fcbdafc93eb",
+      "revision": 1,
+      "preferred": false,
+      "prompt": "Trips to the bookshelf now occur less often.",
+      "sit": "Trips to the bookshelf have previously produced a preferred book for Noor. Situation: after an afternoon of reading.",
+      "options": [
+        "c1",
+        "c2",
+        "c3",
+        "c4"
+      ],
+      "answer": "c4",
+      "why": "The statement is about what Noor does right now, and it has decreased: it occurs less often or starts later. A change in current behavior, downward, is abative."
+    },
+    {
+      "id": "mo-efd17129a103",
+      "revision": 1,
+      "preferred": false,
+      "prompt": "A new response that produces a preferred puzzle would now be learned more quickly.",
+      "sit": "Requests for the puzzle box have previously produced a preferred puzzle for Bo. Situation: after restricted access to puzzles.",
+      "options": [
+        "c1",
+        "c2",
+        "c3",
+        "c4"
+      ],
+      "answer": "c1",
+      "why": "The statement is about a preferred puzzle: it would now work better as a reinforcer. A change in value, upward, is establishing."
+    },
+    {
+      "id": "mo-4ef23e1e4105",
+      "revision": 1,
+      "preferred": false,
+      "prompt": "Requests for the puzzle box, learned long ago, now occur more often.",
+      "sit": "Requests for the puzzle box have previously produced a preferred puzzle for Bo. Situation: after restricted access to puzzles.",
+      "options": [
+        "c1",
+        "c2",
+        "c3",
+        "c4"
+      ],
+      "answer": "c3",
+      "why": "The statement is about what Bo does right now, and it has increased: it occurs more often or starts sooner. A change in current behavior, upward, is evocative."
+    },
+    {
+      "id": "mo-bd67a7a80c4d",
+      "revision": 1,
+      "preferred": false,
+      "prompt": "A new response that produces a preferred puzzle would now be learned more slowly.",
+      "sit": "Requests for the puzzle box have previously produced a preferred puzzle for Bo. Situation: after hours of puzzles.",
+      "options": [
+        "c1",
+        "c2",
+        "c3",
+        "c4"
+      ],
+      "answer": "c2",
+      "why": "The statement is about a preferred puzzle: it would now work less well as a reinforcer. A change in value, downward, is abolishing."
+    },
+    {
+      "id": "mo-b7b7e80a118a",
+      "revision": 1,
+      "preferred": false,
+      "prompt": "Requests for the puzzle box, learned long ago, now occur less often.",
+      "sit": "Requests for the puzzle box have previously produced a preferred puzzle for Bo. Situation: after hours of puzzles.",
+      "options": [
+        "c1",
+        "c2",
+        "c3",
+        "c4"
+      ],
+      "answer": "c4",
+      "why": "The statement is about what Bo does right now, and it has decreased: it occurs less often or starts later. A change in current behavior, downward, is abative."
+    },
+    {
+      "id": "mo-0f3ad206a9bd",
+      "revision": 1,
+      "preferred": false,
+      "prompt": "A preferred song would now be more effective than usual at strengthening a response that produces it.",
+      "sit": "Attempts to put on headphones have previously produced a preferred song for Ari. Situation: after a day without music.",
+      "options": [
+        "c1",
+        "c2",
+        "c3",
+        "c4"
+      ],
+      "answer": "c1",
+      "why": "The statement is about a preferred song: it would now work better as a reinforcer. A change in value, upward, is establishing."
+    },
+    {
+      "id": "mo-cd2cb5f744fe",
+      "revision": 1,
+      "preferred": false,
+      "prompt": "Attempts to put on headphones now start sooner than usual.",
+      "sit": "Attempts to put on headphones have previously produced a preferred song for Ari. Situation: after a day without music.",
+      "options": [
+        "c1",
+        "c2",
+        "c3",
+        "c4"
+      ],
+      "answer": "c3",
+      "why": "The statement is about what Ari does right now, and it has increased: it occurs more often or starts sooner. A change in current behavior, upward, is evocative."
+    },
+    {
+      "id": "mo-39dde8625516",
+      "revision": 1,
+      "preferred": false,
+      "prompt": "A preferred song would now be less effective than usual at strengthening a response that produces it.",
+      "sit": "Attempts to put on headphones have previously produced a preferred song for Ari. Situation: after hours of listening.",
+      "options": [
+        "c1",
+        "c2",
+        "c3",
+        "c4"
+      ],
+      "answer": "c2",
+      "why": "The statement is about a preferred song: it would now work less well as a reinforcer. A change in value, downward, is abolishing."
+    },
+    {
+      "id": "mo-0412362202bf",
+      "revision": 1,
+      "preferred": false,
+      "prompt": "Attempts to put on headphones now start later than usual.",
+      "sit": "Attempts to put on headphones have previously produced a preferred song for Ari. Situation: after hours of listening.",
+      "options": [
+        "c1",
+        "c2",
+        "c3",
+        "c4"
+      ],
+      "answer": "c4",
+      "why": "The statement is about what Ari does right now, and it has decreased: it occurs less often or starts later. A change in current behavior, downward, is abative."
+    },
+    {
+      "id": "mo-529752688c4e",
+      "revision": 1,
+      "preferred": false,
+      "prompt": "Drawing is now a more effective reinforcer for Uma.",
+      "sit": "Requests to draw have previously produced drawing for Uma. Situation: after a week without drawing.",
+      "options": [
+        "c1",
+        "c2",
+        "c3",
+        "c4"
+      ],
+      "answer": "c1",
+      "why": "The statement is about drawing: it would now work better as a reinforcer. A change in value, upward, is establishing."
+    },
+    {
+      "id": "mo-1ef098ae336d",
+      "revision": 1,
+      "preferred": false,
+      "prompt": "Requests to draw now occur more often.",
+      "sit": "Requests to draw have previously produced drawing for Uma. Situation: after a week without drawing.",
+      "options": [
+        "c1",
+        "c2",
+        "c3",
+        "c4"
+      ],
+      "answer": "c3",
+      "why": "The statement is about what Uma does right now, and it has increased: it occurs more often or starts sooner. A change in current behavior, upward, is evocative."
+    },
+    {
+      "id": "mo-ec2179be85cf",
+      "revision": 1,
+      "preferred": false,
+      "prompt": "Drawing is now a less effective reinforcer for Uma.",
+      "sit": "Requests to draw have previously produced drawing for Uma. Situation: after an afternoon of drawing.",
+      "options": [
+        "c1",
+        "c2",
+        "c3",
+        "c4"
+      ],
+      "answer": "c2",
+      "why": "The statement is about drawing: it would now work less well as a reinforcer. A change in value, downward, is abolishing."
+    },
+    {
+      "id": "mo-9aa1143f43fa",
+      "revision": 1,
+      "preferred": false,
+      "prompt": "Requests to draw now occur less often.",
+      "sit": "Requests to draw have previously produced drawing for Uma. Situation: after an afternoon of drawing.",
+      "options": [
+        "c1",
+        "c2",
+        "c3",
+        "c4"
+      ],
+      "answer": "c4",
+      "why": "The statement is about what Uma does right now, and it has decreased: it occurs less often or starts later. A change in current behavior, downward, is abative."
+    },
+    {
+      "id": "mo-9805e7edef0e",
+      "revision": 1,
+      "preferred": false,
+      "prompt": "A loud buzzer is now a more effective punisher for Val.",
+      "sit": "Val's opening the restricted cupboard has been punished by a loud buzzer. Situation: Val has a pounding headache.",
+      "options": [
+        "c1",
+        "c2",
+        "c3",
+        "c4"
+      ],
+      "answer": "c1",
+      "why": "The statement is about a loud buzzer: it now works better as a punisher. A change in value, upward, is establishing, even though the punished behavior will decrease."
+    },
+    {
+      "id": "mo-71a2d8039596",
+      "revision": 1,
+      "preferred": false,
+      "prompt": "Val's opening the restricted cupboard now occurs less often.",
+      "sit": "Val's opening the restricted cupboard has been punished by a loud buzzer. Situation: Val has a pounding headache.",
+      "options": [
+        "c1",
+        "c2",
+        "c3",
+        "c4"
+      ],
+      "answer": "c4",
+      "why": "The statement is about current behavior, which has decreased: abative. A stronger punisher abates the behavior it has punished."
+    },
+    {
+      "id": "mo-3f668e9bda02",
+      "revision": 1,
+      "preferred": false,
+      "prompt": "A loud buzzer is now a less effective punisher for Val.",
+      "sit": "Val's opening the restricted cupboard has been punished by a loud buzzer. Situation: Val feels well.",
+      "options": [
+        "c1",
+        "c2",
+        "c3",
+        "c4"
+      ],
+      "answer": "c2",
+      "why": "The statement is about a loud buzzer: it now works less well as a punisher. A change in value, downward, is abolishing."
+    },
+    {
+      "id": "mo-432952c4b471",
+      "revision": 1,
+      "preferred": false,
+      "prompt": "Val's opening the restricted cupboard now occurs more often.",
+      "sit": "Val's opening the restricted cupboard has been punished by a loud buzzer. Situation: Val feels well.",
+      "options": [
+        "c1",
+        "c2",
+        "c3",
+        "c4"
+      ],
+      "answer": "c3",
+      "why": "The statement is about current behavior, which has increased: evocative. A weaker punisher lets previously punished behavior increase."
+    },
+    {
+      "id": "mo-ccc3b15a7e91",
+      "revision": 1,
+      "preferred": false,
+      "prompt": "Loss of reading time is now a more effective punisher for Pat.",
+      "sit": "Pat's disrupting work has been punished by loss of reading time. Situation: Pat has had no reading time this week.",
+      "options": [
+        "c1",
+        "c2",
+        "c3",
+        "c4"
+      ],
+      "answer": "c1",
+      "why": "The statement is about loss of reading time: it now works better as a punisher. A change in value, upward, is establishing, even though the punished behavior will decrease."
+    },
+    {
+      "id": "mo-eaaf84c88b25",
+      "revision": 1,
+      "preferred": false,
+      "prompt": "Pat's disrupting work now occurs less often.",
+      "sit": "Pat's disrupting work has been punished by loss of reading time. Situation: Pat has had no reading time this week.",
+      "options": [
+        "c1",
+        "c2",
+        "c3",
+        "c4"
+      ],
+      "answer": "c4",
+      "why": "The statement is about current behavior, which has decreased: abative. A stronger punisher abates the behavior it has punished."
+    },
+    {
+      "id": "mo-124f74a504d8",
+      "revision": 1,
+      "preferred": false,
+      "prompt": "Loss of reading time is now a less effective punisher for Pat.",
+      "sit": "Pat's disrupting work has been punished by loss of reading time. Situation: Pat has read all afternoon.",
+      "options": [
+        "c1",
+        "c2",
+        "c3",
+        "c4"
+      ],
+      "answer": "c2",
+      "why": "The statement is about loss of reading time: it now works less well as a punisher. A change in value, downward, is abolishing."
+    },
+    {
+      "id": "mo-df5e710aefc0",
+      "revision": 1,
+      "preferred": false,
+      "prompt": "Pat's disrupting work now occurs more often.",
+      "sit": "Pat's disrupting work has been punished by loss of reading time. Situation: Pat has read all afternoon.",
+      "options": [
+        "c1",
+        "c2",
+        "c3",
+        "c4"
+      ],
+      "answer": "c3",
+      "why": "The statement is about current behavior, which has increased: evocative. A weaker punisher lets previously punished behavior increase."
+    },
+    {
+      "id": "mo-cf9300518b9d",
+      "revision": 1,
+      "preferred": false,
+      "prompt": "Loss of phone time is now a more effective punisher for Ren.",
+      "sit": "Ren's calling out has been punished by loss of phone time. Situation: Ren has had no phone time today.",
+      "options": [
+        "c1",
+        "c2",
+        "c3",
+        "c4"
+      ],
+      "answer": "c1",
+      "why": "The statement is about loss of phone time: it now works better as a punisher. A change in value, upward, is establishing, even though the punished behavior will decrease."
+    },
+    {
+      "id": "mo-2e3095ea35cd",
+      "revision": 1,
+      "preferred": false,
+      "prompt": "Ren's calling out now occurs less often.",
+      "sit": "Ren's calling out has been punished by loss of phone time. Situation: Ren has had no phone time today.",
+      "options": [
+        "c1",
+        "c2",
+        "c3",
+        "c4"
+      ],
+      "answer": "c4",
+      "why": "The statement is about current behavior, which has decreased: abative. A stronger punisher abates the behavior it has punished."
+    },
+    {
+      "id": "mo-6a77faa1d6ea",
+      "revision": 1,
+      "preferred": false,
+      "prompt": "Loss of phone time is now a less effective punisher for Ren.",
+      "sit": "Ren's calling out has been punished by loss of phone time. Situation: Ren has just spent an hour on the phone.",
+      "options": [
+        "c1",
+        "c2",
+        "c3",
+        "c4"
+      ],
+      "answer": "c2",
+      "why": "The statement is about loss of phone time: it now works less well as a punisher. A change in value, downward, is abolishing."
+    },
+    {
+      "id": "mo-aa5f3d4b8fc7",
+      "revision": 1,
+      "preferred": false,
+      "prompt": "Ren's calling out now occurs more often.",
+      "sit": "Ren's calling out has been punished by loss of phone time. Situation: Ren has just spent an hour on the phone.",
+      "options": [
+        "c1",
+        "c2",
+        "c3",
+        "c4"
+      ],
+      "answer": "c3",
+      "why": "The statement is about current behavior, which has increased: evocative. A weaker punisher lets previously punished behavior increase."
+    },
+    {
+      "id": "mo-2cdcaac0152e",
+      "revision": 1,
+      "preferred": false,
+      "prompt": "After a week without the game, Fran's attempts to start the game occur more often than usual. Nothing else about the situation has changed.",
+      "sit": "",
+      "options": [
+        "c5",
+        "c6",
+        "c7",
+        "c8",
+        "c9"
+      ],
+      "answer": "c5",
+      "why": "The only change is a condition that makes the consequence more effective right now. Availability and history are unchanged."
+    },
+    {
+      "id": "mo-65df98956943",
+      "revision": 1,
+      "preferred": false,
+      "prompt": "After an afternoon of play, Fran's attempts to start the game occur less often than usual. Nothing else about the situation has changed.",
+      "sit": "",
+      "options": [
+        "c5",
+        "c6",
+        "c7",
+        "c8",
+        "c9"
+      ],
+      "answer": "c5",
+      "why": "The only change is a condition that makes the consequence less effective right now. Availability and history are unchanged."
+    },
+    {
+      "id": "mo-17de075090a1",
+      "revision": 1,
+      "preferred": false,
+      "prompt": "When a sign appears that has always meant a preferred game is available, Fran's attempts to start the game occur more often than usual. Nothing else about the situation has changed.",
+      "sit": "",
+      "options": [
+        "c5",
+        "c6",
+        "c7",
+        "c8",
+        "c9"
+      ],
+      "answer": "c6",
+      "why": "The sign signals availability. The consequence is no more effective than usual."
+    },
+    {
+      "id": "mo-89662774016d",
+      "revision": 1,
+      "preferred": false,
+      "prompt": "When a sign appears that has always meant a preferred game is unavailable, Fran's attempts to start the game occur less often than usual. Nothing else about the situation has changed.",
+      "sit": "",
+      "options": [
+        "c5",
+        "c6",
+        "c7",
+        "c8",
+        "c9"
+      ],
+      "answer": "c6",
+      "why": "The sign signals unavailability. The consequence is no less effective than usual."
+    },
+    {
+      "id": "mo-b40905d48062",
+      "revision": 1,
+      "preferred": false,
+      "prompt": "After a week in which attempts to start the game began producing a preferred game for the first time, Fran's attempts to start the game occur more often than usual. Nothing else about the situation has changed.",
+      "sit": "",
+      "options": [
+        "c5",
+        "c6",
+        "c7",
+        "c8",
+        "c9"
+      ],
+      "answer": "c7",
+      "why": "A new response–consequence relation has increased future responding."
+    },
+    {
+      "id": "mo-5188ccf8cd5a",
+      "revision": 1,
+      "preferred": false,
+      "prompt": "After a week in which attempts to start the game stopped producing a preferred game, Fran's attempts to start the game occur less often than usual. Nothing else about the situation has changed.",
+      "sit": "",
+      "options": [
+        "c5",
+        "c6",
+        "c7",
+        "c8",
+        "c9"
+      ],
+      "answer": "c8",
+      "why": "A previously reinforced response no longer produces its reinforcer."
+    },
+    {
+      "id": "mo-3d2050f742d4",
+      "revision": 1,
+      "preferred": false,
+      "prompt": "After a week in which attempts to start the game also produced a reprimand, Fran's attempts to start the game occur less often than usual. Nothing else about the situation has changed.",
+      "sit": "",
+      "options": [
+        "c5",
+        "c6",
+        "c7",
+        "c8",
+        "c9"
+      ],
+      "answer": "c9",
+      "why": "A new response-produced consequence has decreased future responding."
+    },
+    {
+      "id": "mo-84f0e73b250a",
+      "revision": 1,
+      "preferred": false,
+      "prompt": "After restricted access to videos, Nia's taps on the video app occur more often than usual. Nothing else about the situation has changed.",
+      "sit": "",
+      "options": [
+        "c5",
+        "c6",
+        "c7",
+        "c8",
+        "c9"
+      ],
+      "answer": "c5",
+      "why": "The only change is a condition that makes the consequence more effective right now. Availability and history are unchanged."
+    },
+    {
+      "id": "mo-5403003d531e",
+      "revision": 1,
+      "preferred": false,
+      "prompt": "After hours of videos, Nia's taps on the video app occur less often than usual. Nothing else about the situation has changed.",
+      "sit": "",
+      "options": [
+        "c5",
+        "c6",
+        "c7",
+        "c8",
+        "c9"
+      ],
+      "answer": "c5",
+      "why": "The only change is a condition that makes the consequence less effective right now. Availability and history are unchanged."
+    },
+    {
+      "id": "mo-941627439a13",
+      "revision": 1,
+      "preferred": false,
+      "prompt": "When a sign appears that has always meant a preferred video is available, Nia's taps on the video app occur more often than usual. Nothing else about the situation has changed.",
+      "sit": "",
+      "options": [
+        "c5",
+        "c6",
+        "c7",
+        "c8",
+        "c9"
+      ],
+      "answer": "c6",
+      "why": "The sign signals availability. The consequence is no more effective than usual."
+    },
+    {
+      "id": "mo-fefcd529522f",
+      "revision": 1,
+      "preferred": false,
+      "prompt": "When a sign appears that has always meant a preferred video is unavailable, Nia's taps on the video app occur less often than usual. Nothing else about the situation has changed.",
+      "sit": "",
+      "options": [
+        "c5",
+        "c6",
+        "c7",
+        "c8",
+        "c9"
+      ],
+      "answer": "c6",
+      "why": "The sign signals unavailability. The consequence is no less effective than usual."
+    },
+    {
+      "id": "mo-d87cbb6f3d42",
+      "revision": 1,
+      "preferred": false,
+      "prompt": "After a week in which taps on the video app began producing a preferred video for the first time, Nia's taps on the video app occur more often than usual. Nothing else about the situation has changed.",
+      "sit": "",
+      "options": [
+        "c5",
+        "c6",
+        "c7",
+        "c8",
+        "c9"
+      ],
+      "answer": "c7",
+      "why": "A new response–consequence relation has increased future responding."
+    },
+    {
+      "id": "mo-5d39f417b6b0",
+      "revision": 1,
+      "preferred": false,
+      "prompt": "After a week in which taps on the video app stopped producing a preferred video, Nia's taps on the video app occur less often than usual. Nothing else about the situation has changed.",
+      "sit": "",
+      "options": [
+        "c5",
+        "c6",
+        "c7",
+        "c8",
+        "c9"
+      ],
+      "answer": "c8",
+      "why": "A previously reinforced response no longer produces its reinforcer."
+    },
+    {
+      "id": "mo-94c925730ae2",
+      "revision": 1,
+      "preferred": false,
+      "prompt": "After a week in which taps on the video app also produced a reprimand, Nia's taps on the video app occur less often than usual. Nothing else about the situation has changed.",
+      "sit": "",
+      "options": [
+        "c5",
+        "c6",
+        "c7",
+        "c8",
+        "c9"
+      ],
+      "answer": "c9",
+      "why": "A new response-produced consequence has decreased future responding."
+    },
+    {
+      "id": "mo-8eef861aaebb",
+      "revision": 1,
+      "preferred": false,
+      "prompt": "After a week without books, Noor's trips to the bookshelf occur more often than usual. Nothing else about the situation has changed.",
+      "sit": "",
+      "options": [
+        "c5",
+        "c6",
+        "c7",
+        "c8",
+        "c9"
+      ],
+      "answer": "c5",
+      "why": "The only change is a condition that makes the consequence more effective right now. Availability and history are unchanged."
+    },
+    {
+      "id": "mo-b3f351db6fdd",
+      "revision": 1,
+      "preferred": false,
+      "prompt": "After an afternoon of reading, Noor's trips to the bookshelf occur less often than usual. Nothing else about the situation has changed.",
+      "sit": "",
+      "options": [
+        "c5",
+        "c6",
+        "c7",
+        "c8",
+        "c9"
+      ],
+      "answer": "c5",
+      "why": "The only change is a condition that makes the consequence less effective right now. Availability and history are unchanged."
+    },
+    {
+      "id": "mo-390655071f6e",
+      "revision": 1,
+      "preferred": false,
+      "prompt": "When a sign appears that has always meant a preferred book is available, Noor's trips to the bookshelf occur more often than usual. Nothing else about the situation has changed.",
+      "sit": "",
+      "options": [
+        "c5",
+        "c6",
+        "c7",
+        "c8",
+        "c9"
+      ],
+      "answer": "c6",
+      "why": "The sign signals availability. The consequence is no more effective than usual."
+    },
+    {
+      "id": "mo-f0313fc0afea",
+      "revision": 1,
+      "preferred": false,
+      "prompt": "When a sign appears that has always meant a preferred book is unavailable, Noor's trips to the bookshelf occur less often than usual. Nothing else about the situation has changed.",
+      "sit": "",
+      "options": [
+        "c5",
+        "c6",
+        "c7",
+        "c8",
+        "c9"
+      ],
+      "answer": "c6",
+      "why": "The sign signals unavailability. The consequence is no less effective than usual."
+    },
+    {
+      "id": "mo-f53d37392175",
+      "revision": 1,
+      "preferred": false,
+      "prompt": "After a week in which trips to the bookshelf began producing a preferred book for the first time, Noor's trips to the bookshelf occur more often than usual. Nothing else about the situation has changed.",
+      "sit": "",
+      "options": [
+        "c5",
+        "c6",
+        "c7",
+        "c8",
+        "c9"
+      ],
+      "answer": "c7",
+      "why": "A new response–consequence relation has increased future responding."
+    },
+    {
+      "id": "mo-ed48067e311a",
+      "revision": 1,
+      "preferred": false,
+      "prompt": "After a week in which trips to the bookshelf stopped producing a preferred book, Noor's trips to the bookshelf occur less often than usual. Nothing else about the situation has changed.",
+      "sit": "",
+      "options": [
+        "c5",
+        "c6",
+        "c7",
+        "c8",
+        "c9"
+      ],
+      "answer": "c8",
+      "why": "A previously reinforced response no longer produces its reinforcer."
+    },
+    {
+      "id": "mo-4e1232c43a43",
+      "revision": 1,
+      "preferred": false,
+      "prompt": "After a week in which trips to the bookshelf also produced a reprimand, Noor's trips to the bookshelf occur less often than usual. Nothing else about the situation has changed.",
+      "sit": "",
+      "options": [
+        "c5",
+        "c6",
+        "c7",
+        "c8",
+        "c9"
+      ],
+      "answer": "c9",
+      "why": "A new response-produced consequence has decreased future responding."
+    },
+    {
+      "id": "mo-615bf73c6cde",
+      "revision": 1,
+      "preferred": false,
+      "prompt": "After restricted access to puzzles, Bo's requests for the puzzle box occur more often than usual. Nothing else about the situation has changed.",
+      "sit": "",
+      "options": [
+        "c5",
+        "c6",
+        "c7",
+        "c8",
+        "c9"
+      ],
+      "answer": "c5",
+      "why": "The only change is a condition that makes the consequence more effective right now. Availability and history are unchanged."
+    },
+    {
+      "id": "mo-9f4822138b19",
+      "revision": 1,
+      "preferred": false,
+      "prompt": "After hours of puzzles, Bo's requests for the puzzle box occur less often than usual. Nothing else about the situation has changed.",
+      "sit": "",
+      "options": [
+        "c5",
+        "c6",
+        "c7",
+        "c8",
+        "c9"
+      ],
+      "answer": "c5",
+      "why": "The only change is a condition that makes the consequence less effective right now. Availability and history are unchanged."
+    },
+    {
+      "id": "mo-b64f4a717640",
+      "revision": 1,
+      "preferred": false,
+      "prompt": "When a sign appears that has always meant a preferred puzzle is available, Bo's requests for the puzzle box occur more often than usual. Nothing else about the situation has changed.",
+      "sit": "",
+      "options": [
+        "c5",
+        "c6",
+        "c7",
+        "c8",
+        "c9"
+      ],
+      "answer": "c6",
+      "why": "The sign signals availability. The consequence is no more effective than usual."
+    },
+    {
+      "id": "mo-50c9484c7662",
+      "revision": 1,
+      "preferred": false,
+      "prompt": "When a sign appears that has always meant a preferred puzzle is unavailable, Bo's requests for the puzzle box occur less often than usual. Nothing else about the situation has changed.",
+      "sit": "",
+      "options": [
+        "c5",
+        "c6",
+        "c7",
+        "c8",
+        "c9"
+      ],
+      "answer": "c6",
+      "why": "The sign signals unavailability. The consequence is no less effective than usual."
+    },
+    {
+      "id": "mo-cbe4fc465104",
+      "revision": 1,
+      "preferred": false,
+      "prompt": "After a week in which requests for the puzzle box began producing a preferred puzzle for the first time, Bo's requests for the puzzle box occur more often than usual. Nothing else about the situation has changed.",
+      "sit": "",
+      "options": [
+        "c5",
+        "c6",
+        "c7",
+        "c8",
+        "c9"
+      ],
+      "answer": "c7",
+      "why": "A new response–consequence relation has increased future responding."
+    },
+    {
+      "id": "mo-b343a889660d",
+      "revision": 1,
+      "preferred": false,
+      "prompt": "After a week in which requests for the puzzle box stopped producing a preferred puzzle, Bo's requests for the puzzle box occur less often than usual. Nothing else about the situation has changed.",
+      "sit": "",
+      "options": [
+        "c5",
+        "c6",
+        "c7",
+        "c8",
+        "c9"
+      ],
+      "answer": "c8",
+      "why": "A previously reinforced response no longer produces its reinforcer."
+    },
+    {
+      "id": "mo-0beb80d98112",
+      "revision": 1,
+      "preferred": false,
+      "prompt": "After a week in which requests for the puzzle box also produced a reprimand, Bo's requests for the puzzle box occur less often than usual. Nothing else about the situation has changed.",
+      "sit": "",
+      "options": [
+        "c5",
+        "c6",
+        "c7",
+        "c8",
+        "c9"
+      ],
+      "answer": "c9",
+      "why": "A new response-produced consequence has decreased future responding."
+    }
+  ]
+}

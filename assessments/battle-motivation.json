@@ -1,0 +1,277 @@
+{
+  "tiers": [
+    {
+      "use": [
+        "establishing",
+        "abolishing",
+        "evocative",
+        "abative",
+        "Motivating operation",
+        "SD",
+        "SΔ",
+        "Reinforcement",
+        "Extinction",
+        "Punishment"
+      ],
+      "decoys": [
+        "Respondent conditioning",
+        "Response generalization",
+        "Stimulus generalization",
+        "Shaping"
+      ],
+      "q": {
+        "establishing": [
+          "Which MO effect momentarily makes a consequence more effective as a reinforcer or punisher?",
+          "Food deprivation makes food a more effective reinforcer. Which MO effect?"
+        ],
+        "abolishing": [
+          "Which MO effect momentarily makes a consequence less effective as a reinforcer or punisher?",
+          "After drinking, water is a less effective reinforcer. Which MO effect?"
+        ],
+        "evocative": [
+          "Which MO effect momentarily increases behavior that has been reinforced or punished by the consequence the MO affects?",
+          "After skipping lunch, Sam asks for food more often. Which MO effect describes the change in asking?"
+        ],
+        "abative": [
+          "Which MO effect momentarily decreases behavior that has been reinforced or punished by the consequence the MO affects?",
+          "After drinking water, Jo asks for water less often. Which MO effect describes the change in asking?"
+        ],
+        "Motivating operation": [
+          "What antecedent variable momentarily alters a consequence's effectiveness and current behavior related to it?",
+          "Food deprivation makes food more effective and increases food requests. What is food deprivation?"
+        ],
+        "SD": [
+          "What is a stimulus in whose presence a response has been reinforced, and in whose absence it has not?",
+          "Snack requests are reinforced only when an 'Open' sign is shown. What is the sign?"
+        ],
+        "SΔ": [
+          "What is a stimulus in whose presence a response has not been reinforced, but in whose absence it has?",
+          "Fountain visits produce water, except when an 'Out of order' sign is up. What is the sign?"
+        ],
+        "Reinforcement": [
+          "Which process increases future behavior through a response-produced consequence?",
+          "Asking now produces attention, and asking increases over later days. Which process?"
+        ],
+        "Extinction": [
+          "Which procedure discontinues reinforcement for a previously reinforced response?",
+          "Asking used to produce attention but no longer does, and asking decreases. Which procedure?"
+        ],
+        "Punishment": [
+          "Which process decreases future behavior through a response-produced consequence?",
+          "Interrupting now produces a reprimand, and interrupting decreases over later days. Which process?"
+        ]
+      }
+    },
+    {
+      "use": [
+        "establishing",
+        "abolishing",
+        "evocative",
+        "abative",
+        "Unconditioned MO",
+        "Conditioned MO",
+        "SD",
+        "SΔ",
+        "Extinction",
+        "Punishment"
+      ],
+      "decoys": [
+        "Respondent conditioning",
+        "Response generalization",
+        "Stimulus generalization",
+        "Shaping",
+        "Conditioned reinforcer"
+      ],
+      "q": {
+        "establishing": [
+          "Which MO effect momentarily increases a consequence's value as a reinforcer or punisher?",
+          "Loud noise makes quiet a more effective reinforcer. Which MO effect?"
+        ],
+        "abolishing": [
+          "Which MO effect momentarily decreases a consequence's value as a reinforcer or punisher?",
+          "After a long nap, rest is a less effective reinforcer. Which MO effect?"
+        ],
+        "evocative": [
+          "Which MO effect momentarily increases current responding previously reinforced or punished by a consequence?",
+          "During loud noise, Ravi asks for quiet sooner than usual. Which MO effect describes the change in asking?"
+        ],
+        "abative": [
+          "Which MO effect momentarily decreases current responding previously reinforced or punished by a consequence?",
+          "After an hour of one-to-one attention, Mia asks for attention less often. Which MO effect describes the change in asking?"
+        ],
+        "Unconditioned MO": [
+          "What MO alters a consequence's value without any learning history?",
+          "Cold makes warmth a more effective reinforcer, with no learning needed. What is the cold?"
+        ],
+        "Conditioned MO": [
+          "What MO alters a consequence's value only because of a learning history?",
+          "A locked door makes a key a more effective reinforcer, only because of a history with keys and doors. What type of MO is the locked door?"
+        ],
+        "SD": [
+          "What stimulus signals that a response is more likely to be reinforced than in its absence?",
+          "Button presses produce tokens only while a green light is on. What is the light?"
+        ],
+        "SΔ": [
+          "What stimulus is correlated with nonreinforcement of a response that is reinforced in another condition?",
+          "Button presses produce tokens when the light is green, but never when it is red. What is the red light?"
+        ],
+        "Extinction": [
+          "Which procedure ends the response–reinforcer relation for a previously reinforced response?",
+          "Requests used to produce snacks but no longer do, though snacks are still effective. Which procedure?"
+        ],
+        "Punishment": [
+          "Which process weakens future responding through the consequences it produces?",
+          "Rule-breaking now costs game time, and rule-breaking decreases over later days. Which process?"
+        ]
+      }
+    },
+    {
+      "use": [
+        "establishing",
+        "abolishing",
+        "evocative",
+        "abative",
+        "Unconditioned MO",
+        "Transitive CMO",
+        "Reflexive CMO",
+        "SD",
+        "Extinction",
+        "Punishment"
+      ],
+      "decoys": [
+        "Respondent conditioning",
+        "Conditioned reinforcer",
+        "Stimulus generalization",
+        "Response generalization"
+      ],
+      "q": {
+        "establishing": [
+          "Which MO effect momentarily makes a punisher more effective?",
+          "After a week without games, losing game time is a more effective punisher for Ben. Which MO effect?"
+        ],
+        "abolishing": [
+          "Which MO effect momentarily makes a punisher less effective?",
+          "After a whole afternoon of games, losing game time is a less effective punisher for Ben. Which MO effect?"
+        ],
+        "evocative": [
+          "When an MO weakens a punisher, what is its effect on the punished behavior?",
+          "An MO weakens response cost, and previously punished disruption increases. Which MO effect describes the change in disruption?"
+        ],
+        "abative": [
+          "When an MO strengthens a punisher, what is its effect on the punished behavior?",
+          "An MO strengthens response cost, and previously punished disruption decreases. Which MO effect describes the change in disruption?"
+        ],
+        "Unconditioned MO": [
+          "Which MO's value-altering effect needs no learning history, although the behavior it evokes is usually learned?",
+          "Pain makes its own relief more effective, and Raj reaches for the cold pack. What is the pain, with respect to relief?"
+        ],
+        "Transitive CMO": [
+          "Which conditioned MO alters the reinforcing effectiveness of some other stimulus?",
+          "Facing a slotted screw makes a screwdriver a more effective reinforcer, and the workman asks for one. What is the screw?"
+        ],
+        "Reflexive CMO": [
+          "Which conditioned MO makes its own removal effective, because it has preceded worsening?",
+          "A tone has preceded shock, and ending the tone now reinforces pressing. What is the tone?"
+        ],
+        "SD": [
+          "What evokes behavior by signalling availability, without changing the reinforcer's value?",
+          "Water is no more effective, but fountain visits produce water only while a 'Working' light is on. What is the light?"
+        ],
+        "Extinction": [
+          "Which procedure withholds reinforcement for a previously reinforced response?",
+          "Previously reinforced fountain visits repeatedly fail to produce water and decrease. Which procedure?"
+        ],
+        "Punishment": [
+          "Which process lowers future responding through a contingent consequence, not by altering that consequence's value?",
+          "Disruption produces reprimands, and disruption is lower on later days. Which process?"
+        ]
+      }
+    },
+    {
+      "use": [
+        "establishing",
+        "abolishing",
+        "evocative",
+        "abative",
+        "Unconditioned MO",
+        "Transitive CMO",
+        "Reflexive CMO",
+        "Surrogate CMO",
+        "SD",
+        "Function-altering effect"
+      ],
+      "decoys": [
+        "Conditioned reinforcer",
+        "Conditioned punisher",
+        "Response generalization",
+        "Stimulus generalization"
+      ],
+      "q": {
+        "establishing": [
+          "For a punisher, which value-altering effect accompanies an abative effect?",
+          "With food deprivation, food strengthens a new response faster than before. Which MO effect?"
+        ],
+        "abolishing": [
+          "For a punisher, which value-altering effect accompanies an evocative effect?",
+          "After a large meal, snacks strengthen a new response more slowly than before. Which MO effect?"
+        ],
+        "evocative": [
+          "Which behavior-altering effect accompanies a stronger reinforcer or a weaker punisher?",
+          "After two drinks, frowns are a weaker punisher for Dev, and his frowned-on jokes increase. Which MO effect describes the change in joking?"
+        ],
+        "abative": [
+          "Which behavior-altering effect accompanies a weaker reinforcer or a stronger punisher?",
+          "Ben's swearing costs tablet time. After a day without the tablet, that loss is a stronger punisher, and he swears less. Which MO effect describes the change in swearing?"
+        ],
+        "Unconditioned MO": [
+          "Which MO is classified by its unlearned value-altering effect, not by the behavior it evokes?",
+          "During a migraine, bright light becomes a stronger punisher, and curtain-opening falls. What is the migraine, with respect to light?"
+        ],
+        "Transitive CMO": [
+          "Which CMO alters another stimulus's effectiveness, rather than signalling that it is available?",
+          "Torches are always in the drawer, but a power cut makes them valuable. What is the power cut?"
+        ],
+        "Reflexive CMO": [
+          "Which CMO makes its own offset a reinforcer because it has preceded worsening, or a punisher because it has preceded improvement?",
+          "Instructions have always preceded hard work, and ending the instructions now reinforces escape responses. What are the instructions?"
+        ],
+        "Surrogate CMO": [
+          "Which CMO acquires the value-altering effect of another MO through pairing with it?",
+          "A café has often been visited when freezing. Now, even on warm days, being there makes hot drinks more effective. What is the café?"
+        ],
+        "SD": [
+          "What antecedent evokes a response because reinforcement has been differentially available in its presence?",
+          "Jo is equally thirsty all day. Fountain visits produce water only when the light is on, and she visits only then. What is the light?"
+        ],
+        "Function-altering effect": [
+          "Which effect of reinforcement or punishment changes future behavior, rather than behavior right now?",
+          "Praise for asking raises Mia's asking on later days, under similar MOs. Which effect?"
+        ]
+      }
+    }
+  ],
+  "why": {
+    "establishing": "an MO-produced increase in the effectiveness of a stimulus as a reinforcer or punisher.",
+    "abolishing": "an MO-produced decrease in the effectiveness of a stimulus as a reinforcer or punisher.",
+    "evocative": "an MO-produced increase in current behavior related to the consequence. It goes with a stronger reinforcer or a weaker punisher, and can show as more frequent responding or a shorter latency to start.",
+    "abative": "an MO-produced decrease in current behavior related to the consequence. It goes with a weaker reinforcer or a stronger punisher.",
+    "Motivating operation": "an antecedent variable that momentarily alters the effectiveness of a reinforcer or punisher, and current behavior related to that consequence.",
+    "SD": "a stimulus that signals differential availability of reinforcement: a response has been reinforced in its presence and not in its absence. It does not alter how effective the reinforcer is.",
+    "SΔ": "a stimulus in whose presence a response has not been reinforced, although it has been in another stimulus condition.",
+    "Reinforcement": "the process in which a response-produced consequence increases the future probability of that response.",
+    "Extinction": "discontinuing reinforcement for a previously reinforced response. Responding usually declines over time, but an immediate decrease is not required.",
+    "Punishment": "the process in which a response-produced consequence decreases the future probability of that response.",
+    "Unconditioned MO": "an MO whose value-altering effect needs no learning history, although the behavior it evokes or abates may be learned.",
+    "Conditioned MO": "an MO whose value-altering effect depends on a learning history.",
+    "Transitive CMO": "a conditioned MO that alters the effectiveness of another stimulus through a learned relation. That is distinct from signalling availability, although one stimulus can do both.",
+    "Reflexive CMO": "a conditioned MO that, through a history of preceding worsening or improvement, changes the effectiveness of its own termination as a reinforcer or punisher.",
+    "Surrogate CMO": "a stimulus that acquires the motivating effects of another MO through pairing with it.",
+    "Function-altering effect": "a lasting change in behavior or stimulus function produced by learning. Later performance still depends on current MOs.",
+    "Respondent conditioning": "pairing stimuli so that one comes to elicit a reflexive response. It is not an operant process.",
+    "Response generalization": "untrained responses similar to a trained one occurring. It does not explain a change in consequence effectiveness.",
+    "Stimulus generalization": "a response occurring in the presence of untrained stimuli similar to the trained one. It does not alter consequence effectiveness.",
+    "Shaping": "reinforcing successive approximations to a target response. It builds new behavior; it does not alter consequence effectiveness.",
+    "Conditioned reinforcer": "a stimulus that reinforces because of pairing with other reinforcers. The term describes its function when it follows a response.",
+    "Conditioned punisher": "a stimulus that punishes because of pairing with other punishers. The term describes its function when it follows a response."
+  }
+}

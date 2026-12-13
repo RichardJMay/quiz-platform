@@ -118,7 +118,7 @@ export default function FluencyLibrary({areaId,userId,authLoading,register,recen
     <div className="fl-spread">
       <aside>
         <span className="fl-label">{areaId ? 'Fluency' : 'Term library'}</span>
-        <h1>{areaId ? area?.name || 'Area unavailable' : 'Fluency'}</h1>
+        <h1 className={areaId ? undefined : 'bl-section-title'}>{areaId ? area?.name || 'Area unavailable' : 'Fluency'}</h1>
         {!areaId && <Image className="fl-plate" src="/bl-home/record.webp" width={720} height={480} unoptimized alt="" />}
         {resume ? <Link className="fl-resume" href={quiz(resume.id)+(resume.context ? '&stage=context' : '')}>
           Continue practice →<span>{resume.title}</span></Link> : recentLoading && <small>Finding recent practice…</small>}

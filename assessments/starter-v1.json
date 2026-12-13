@@ -1,0 +1,8 @@
+{
+  "version":"1",
+  "choices":{"a":"Fixed ratio","b":"Fixed interval","c":"The third response","d":"The first response after three minutes"},
+  "items":[
+    {"id":"s1","revision":1,"skill":"count","prompt":"Every fourth correct answer earns a point. Which schedule is operating?","sit":"","instruction":"Choose the schedule.","options":["a","b"],"answer":"a","why":"Reinforcement depends on a fixed number of correct answers."},
+    {"id":"s2","revision":1,"skill":"time","prompt":"On an FI 3-minute schedule, which response earns the first point?","sit":"","instruction":"Choose a response.","options":["c","d"],"answer":"d","why":"The interval must elapse before a response can earn the point."}
+  ]
+}

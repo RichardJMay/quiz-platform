@@ -13,11 +13,10 @@
     "@supabase/ssr": "^0.6.1",
     "@supabase/supabase-js": "^2.54.0",
     "lucide-react": "^0.539.0",
-    "next": "^15.5.12",
+    "next": "^15.5.29",
     "react": "^19.1.2",
     "react-dom": "^19.1.2",
-    "stripe": "^18.4.0",
-    "xlsx": "^0.18.5"
+    "stripe": "^18.4.0"
   },
   "devDependencies": {
     "@eslint/eslintrc": "^3",
