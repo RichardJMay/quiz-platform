@@ -53,6 +53,7 @@
 .bank button:enabled:hover{border-color:var(--ink);background:#ffecab}
 .bank button:disabled,.next:disabled{opacity:.65;cursor:default}
 .example input{margin-top:16px}
+.example a.next{text-align:center;text-decoration:none;font-size:16px}
 .example .next{display:block;width:100%;margin-top:16px;background:var(--ink);color:var(--paper);border:0;border-radius:32px;padding:12px 14px;font-weight:550}
 .example .help{display:block;text-decoration:underline;text-underline-offset:4px;background:none;border:none;padding:8px 0;margin:4px auto 0}
 @media(min-width:761px) and (min-height:880px){.sample{position:sticky;top:24px}}

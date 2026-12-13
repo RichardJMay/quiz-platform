@@ -1,0 +1,42 @@
+:global(.bl-v2) main.library {justify-content:flex-start;padding:16px 0 42px}
+.library .back {display:inline-flex;align-items:center;align-self:flex-start;min-height:44px;font-size:14px;color:var(--sub)}
+.back:hover {text-decoration:underline;text-underline-offset:4px}
+.intro {display:flex;align-items:center;justify-content:space-between;gap:20px;margin:clamp(18px,5vh,64px) 0 clamp(28px,5vh,62px)}
+.library .intro h1 {font-size:clamp(44px,5.1vw,78px);font-weight:700;line-height:1.05;letter-spacing:-.056em}
+.library .intro h1 span {background:linear-gradient(transparent 75%,#ffe17d 75% 91%,transparent 91%)}
+.intro p {margin:0;max-width:36ch;font-size:clamp(17px,1.5vw,21px);line-height:1.42;color:var(--sub)}
+.shelf {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(24px,4vw,64px)}
+.library .pack {display:flex;flex-direction:column;min-width:0;padding:10px 0 20px;color:var(--ink)}
+.art {display:block;width:100%;max-width:340px;height:auto;aspect-ratio:3/2;object-fit:contain;margin:0 auto 22px}
+.pack h2 {font-size:clamp(25px,2.3vw,36px);font-weight:600;letter-spacing:-.04em;line-height:1.1;margin:0 0 24px;text-wrap:balance}
+a.pack:hover h2,.pack:focus-visible h2 {text-decoration:underline;text-decoration-thickness:3px;text-decoration-color:var(--gold);text-underline-offset:6px}
+.progress {display:flex;align-items:center;margin-top:auto;font-size:14px;color:var(--sub);white-space:nowrap}
+.track,.progress progress {display:block;position:relative;min-width:0;flex:1;width:0;height:6px;border:none;background:#e8e5db;border-radius:8px;margin-left:14px;appearance:none;accent-color:var(--gold)}
+.track::before {content:'';position:absolute;top:-2px;left:0;width:10px;height:10px;border-radius:50%;border:2px solid #bdb9ab;background:var(--paper);box-sizing:border-box}
+.track[data-opened=true]::before {border-color:var(--ink);background:var(--gold)}
+.progress progress::-webkit-progress-bar {background:#e8e5db;border-radius:8px}
+.progress progress::-webkit-progress-value {background:var(--gold);border-radius:8px}
+.progress progress::-moz-progress-bar {background:var(--gold);border-radius:8px}
+.note {font-size:14px;color:var(--sub);margin:26px 0 0}
+@media(hover:hover) and (prefers-reduced-motion:no-preference){
+  .art {transition:transform .2s ease-out}
+  a.pack:hover .art {transform:translateY(-4px)}
+}
+@media(max-width:960px){
+  .intro {display:block}
+  .intro p {max-width:56ch;margin-top:14px}
+}
+@media(max-width:760px){
+  :global(.bl-v2) main.library {padding:6px 0 28px}
+  .intro {margin:12px 0 26px}
+  .library .intro h1 {font-size:clamp(34px,9vw,50px)}
+  .intro p {font-size:16px}
+  .shelf {display:block}
+  .library .pack {display:grid;grid-template-columns:39% minmax(0,1fr);column-gap:5%;align-items:center;border-top:1px solid var(--line);padding:22px 0}
+  .art {grid-row:1 / 3;margin:0}
+  .pack h2 {font-size:clamp(20px,5.6vw,28px);margin:0 0 12px;align-self:end}
+  .progress {font-size:13px;margin:0;align-self:start;white-space:normal}
+  .track,.progress progress {margin-left:9px;min-width:32px}
+  .note {margin-top:12px}
+}
+@media(max-width:350px){.library .pack{grid-template-columns:36% minmax(0,1fr);column-gap:4%}.pack h2{font-size:19px}}

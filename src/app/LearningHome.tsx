@@ -17,10 +17,9 @@ const outfit = Outfit({ subsets: ['latin'], variable: '--outfit' })
 const choices = [
   ['Fluency sprints', 'Practise key terms and track your speed and accuracy over time.', 'Explore fluency', 'record'],
   ['Battles', 'Meet the opponents for each topic and see which packs you find trickiest.', 'Explore matchups', 'keys'],
-  ['Bitesize modules', 'Work through tricky concepts with examples, practice and a battle.', 'Browse modules', 'reader'],
+  ['Bitesize modules', 'Explore tricky concepts with guided examples, mini-games and mastery checks.', 'Browse modules', 'reader'],
 ] as const
-type Panel = 'account' | 'battles' | 'bitesize'
-import ProgressLink from './ProgressLink'
+type Panel = 'account' | 'battles'
 
 function AnimatedLogo() {
   const [motion, setMotion] = useState<{order:number[], angles:number[], replay:number} | null>(null)
@@ -58,7 +57,8 @@ interface ContinueQuiz {
   context?: boolean
 }
 
-export default function LearningHome({ areaId }: { areaId?: string }) {
+export default function LearningHome({ areaId, children }: { areaId?: string; children?: React.ReactNode }) {
+  const bitesize = Boolean(children)
   const dialog = useRef<HTMLDialogElement>(null)
   const [panel, setPanel] = useState<Panel>('account')
   const [areas, setAreas] = useState(false)
@@ -68,6 +68,7 @@ export default function LearningHome({ areaId }: { areaId?: string }) {
     dialog.current?.showModal()
   }
   useEffect(() => {
+    if (bitesize) return
     function sync() {
       setAreas(['#modules', '#fluency'].includes(window.location.hash))
       window.scrollTo(0, 0)
@@ -75,13 +76,15 @@ export default function LearningHome({ areaId }: { areaId?: string }) {
     sync()
     window.addEventListener('hashchange', sync)
     return () => window.removeEventListener('hashchange', sync)
-  }, [])
+  }, [bitesize])
   function explore(index:number) {
     if (index === 0) {
-      if (areaId) router.push('/#modules')
+      if (areaId || bitesize) router.push('/#modules')
       else window.location.hash = 'modules'
     }
-    else openPanel(index === 1 ? 'battles' : 'bitesize')
+    else if (index === 1) openPanel('battles')
+    else if (!bitesize) router.push('/bitesize')
+    else window.scrollTo(0, 0)
   }
   const [authModalOpen, setAuthModalOpen] = useState(false)
   const [authMode, setAuthMode] = useState<'login' | 'register' | 'reset'>('login')
@@ -180,18 +183,18 @@ export default function LearningHome({ areaId }: { areaId?: string }) {
       <div className="wrap">
         <header>
           <nav aria-label="Learning areas">
-            <a href={areaId ? "/" : "#top"} className="home" aria-label="BehaviorLingo home">
+            <a href={areaId || bitesize ? "/" : "#top"} className="home" aria-label="BehaviorLingo home">
               <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M7 0h6v7h7v6h-7v7H7v-7H0V7h7z" fill="currentColor"/></svg>
             </a>
             {['Fluency','Battles','Bitesize'].map((label,index) =>
-              <button key={label} aria-current={index === 0 && (areas || areaId) ? 'page' : undefined} onClick={() => explore(index)}>{label}</button>)}
+              <button key={label} aria-current={(index === 0 && (areas || areaId)) || (index === 2 && bitesize) ? 'page' : undefined} onClick={() => explore(index)}>{label}</button>)}
           </nav>
           <button className="login" disabled={authLoading} onClick={() => user ? openPanel('account') : handleAuthModalOpen('login')}>
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><circle cx="12" cy="7.5" r="4"/><path d="M4 21v-2a8 6 0 0 1 16 0v2"/></svg>
             {authLoading ? '…' : user ? 'Account' : 'Log in'}
           </button>
         </header>
-        {areaId || areas ? <FluencyLibrary key={areaId || 'library'} areaId={areaId}
+        {children ?? (areaId || areas ? <FluencyLibrary key={areaId || 'library'} areaId={areaId}
           userId={user?.id} authLoading={authLoading} register={() => handleAuthModalOpen('register')}
           recent={continueQuiz?.owner === user?.id ? continueQuiz : null} recentLoading={continueLoading} /> : <main>
           <div className="hero">
@@ -207,8 +210,8 @@ export default function LearningHome({ areaId }: { areaId?: string }) {
                 <span className="open">{action}<ArrowRight aria-hidden="true" strokeWidth={1.7}/></span>
               </button>)}
           </section>
-        </main>}
-        <Footer homeAnchor={!areaId} />
+        </main>)}
+        <Footer homeAnchor={!areaId && !bitesize} />
         <dialog ref={dialog} aria-labelledby="panel-title" data-view={panel}
           onClick={event => {
             const d = event.currentTarget
@@ -219,20 +222,12 @@ export default function LearningHome({ areaId }: { areaId?: string }) {
           {panel === 'account' && <>
             <h2 id="panel-title">Your account</h2>
             <p className="account-name">{user?.user_metadata?.full_name || user?.email}</p>
-            <ProgressLink />
             <button className="launch" onClick={() => { dialog.current?.close(); void handleSignOut() }}>Sign out</button>
           </>}
           {panel === 'battles' && <>
             <h2 id="panel-title">Battles</h2>
             <p>Preview the opponents for each topic. The preview uses sample progress and runs separately from your account.</p>
             <a className="launch" href="https://behaviorlingo-fluency-preview-rm.tangyarena128.chatgpt.site/#battles" target="_blank" rel="noopener noreferrer">Preview matchups ↗</a>
-          </>}
-          {panel === 'bitesize' && <>
-            <h2 id="panel-title">Bitesize modules</h2>
-            <p>These three previews open separately. Your progress here won’t change.</p>
-            <a className="secondary" href="https://claude.ai/artifact/6YiHyLiXG54s3J3JBL9fdZ" target="_blank" rel="noopener noreferrer">Motivating Operations  ↗</a>
-            <a className="secondary" href="https://behaviorlingo-stimulus-control-rm.tangyarena128.chatgpt.site" target="_blank" rel="noopener noreferrer">Stimulus Control  ↗</a>
-            <a className="secondary" href="https://behaviorlingo-schedules-rm.tangyarena128.chatgpt.site" target="_blank" rel="noopener noreferrer">Schedules of Reinforcement  ↗</a>
           </>}
         </dialog>
       </div>

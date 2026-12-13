@@ -41,7 +41,7 @@ export default function Chapters({fluency}:{fluency:string[][]}){
     menu.current?.scrollIntoView({block:'start'})
   }
   return <>
-    <p className={s.invite}>Follow one idea through all three activities, or start anywhere. No sign-in needed. Nothing is saved.</p>
+    <p className={s.invite}>Choose any activity to see how it works. No sign-in needed. Nothing is saved.</p>
     <div className={s.menu} role="group" aria-label="Choose an activity" ref={menu}>
       {sections.map(([name,question,image],i)=><button key={name} aria-pressed={tab===i} onClick={()=>go(i)}>
         <Image src={'/bl-home/'+image+'.webp'} width={144} height={96} alt="" unoptimized />
@@ -49,7 +49,7 @@ export default function Chapters({fluency}:{fluency:string[][]}){
       </button>)}
     </div>
     <div hidden={tab!==0}><Walkthrough principles={fluency} next={()=>go(1)}/></div>
-    {tab===1 && <Chamber next={()=>go(2)}/>}
+    {tab===1 && <Chamber/>}
     {tab===2 && <Match next={()=>go(0)}/>}
   </>
 }
@@ -112,7 +112,7 @@ const checks=[
     why:'That’s fixed interval. The other two rules use different counts, but each count stays constant within its own rule.',
   },
 ]
-function Chamber({next}:{next:()=>void}){
+function Chamber(){
   const [step,setStep]=useState(0)
   const [pecks,press]=useState(0)
   const [left,tick]=useState(5)
@@ -145,7 +145,7 @@ function Chamber({next}:{next:()=>void}){
     feed(time ? performance.now()-start.current>=5000 : pecks+1===5)
   }
   const count=checks.length+3
-  if(step===count-1)return <Combination count={count} next={next} restart={()=>move(0)}/>
+  if(step===count-1)return <Combination count={count} restart={()=>move(0)}/>
   const item=checks[Math.max(0,step-2)]
   const target=variant && item.other ? item.other[item.otherTarget ?? 0] : item.target
   const choices=variant && item.other ? item.other : item.choices
@@ -263,7 +263,7 @@ function RecordLine({times,food,caption,selected,onPick}:{
   </div>
 }
 
-function Combination({count,next,restart}:{count:number;next:()=>void;restart:()=>void}){
+function Combination({count,restart}:{count:number;restart:()=>void}){
   const [phase,setPhase]=useState(0)
   const [pick,setPick]=useState<number|null>(null)
   const [retry,setRetry]=useState(false)
@@ -338,7 +338,9 @@ function Combination({count,next,restart}:{count:number;next:()=>void;restart:()
       <div role="status">{pick!==null && <div className={s.feedback}>
         <strong>{right?(retry?'That’s it.':'Correct.'):'Try again.'}</strong> {right?success:feedback}
       </div>}</div>
-      {right && <button className={s.next} onClick={phase===5?next:advance}>{['Read the clock','Combine the rules','Try another conjunctive example','Replay the same pecks','Try the alternative rule','Try Battles'][phase]} →</button>}
+      {right && (phase===5
+        ? <a className={s.next} href="/bitesize">Browse Bitesize modules →</a>
+        : <button className={s.next} onClick={advance}>{['Read the clock','Combine the rules','Try another conjunctive example','Replay the same pecks','Try the alternative rule'][phase]} →</button>)}
       <button className={s.help} onClick={restart}>Start again</button>
     </aside>
   </PracticePair>

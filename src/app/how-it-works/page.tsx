@@ -132,14 +132,14 @@ const moduleMap = {
     ['What if I miss a question on the check?','Read the feedback at the end, revisit the relevant level and try another check. You can still practise and play while you work towards the sprint.'],
     ['Where is my progress saved?','Schedules saves completed activities in this browser when storage is available. Return on the same device and browser. If you leave a level partway through, its practice restarts.'],
   ],
-  action:'Open Schedules',
-  url:'https://behaviorlingo-schedules-rm.tangyarena128.chatgpt.site',
+  action:'Browse Bitesize modules',
+  url:'/bitesize',
 }
 const battleMap = {
   questions:[
     ['Why are some topics higher up?','The matchups page shows the trickiest topics first using the percentage of recent answers missed without hints. Topics without results appear last. The preview uses sample results, separate from your account.'],
     ['What do the faded and grey opponents mean?','A faded opponent with a lock needs subscriber access. A grey opponent marked Beaten is one you’ve already defeated. You can challenge them again.'],
-    ['Does a win count towards Fluency mastery?','No. Battle scores are separate. To master a Fluency pack, meet its Choose the term aim on two different days.'],
+    ['Does a win count towards mastery?','No. Battle results are separate from Bitesize mastery checks and Fluency aims. You can choose an opponent without completing a module.'],
   ],
   action:'Explore matchups',
   url:'https://behaviorlingo-fluency-preview-rm.tangyarena128.chatgpt.site/#battles',
@@ -152,7 +152,8 @@ function ActivityGuide({battle=false}:{battle?:boolean}){
     <section className={s.after} aria-label={battle?'Battle tips':'Bitesize tips'}>
       {map.questions.map(([q,a])=><details key={q}><summary>{q}</summary><p>{a}</p></details>)}
       <div className={s.links}>
-        <a href={map.url} target="_blank" rel="noopener noreferrer">{map.action} <span aria-hidden="true">↗</span></a>
+        {battle ? <a href={map.url} target="_blank" rel="noopener noreferrer">{map.action} <span aria-hidden="true">↗</span></a>
+          : <Link href={map.url}>{map.action} →</Link>}
         <Link href="/science">The science behind practice ↗</Link>
       </div>
     </section>
