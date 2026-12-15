@@ -2,6 +2,7 @@
 
 import { OPTIONS_FLUENCY_AIM } from '@/lib/daily-progress'
 import ActivityHistory from './ActivityHistory'
+import { legacyQuizScreensEnabled } from '@/lib/fluency-availability'
 import LoadingMark from '@/components/LoadingMark'
 import TimedSprint from './TimedSprint'
 import { useEffect, useMemo, useRef, useState } from 'react'
@@ -653,6 +654,16 @@ export default function QuizTakerBanked({ contextPractice = false, optionsTiming
         </PracticeFrame>
       </div>
     }
+  }
+
+  if (!legacyQuizScreensEnabled) {
+    return <PracticeFrame title={selectedQuiz?.title || 'Fluency'} stage="Fluency" back={back}>
+      <section className="pv-result">
+        <h1>Practice unavailable</h1>
+        <p>Return to your pack to check which activities are ready.</p>
+        <div className="pv-actions"><Link className="pv-main" href={back}>Return to pack →</Link></div>
+      </section>
+    </PracticeFrame>
   }
 
   if (quizCompleted && result) {

@@ -1,3 +1,4 @@
+import { marginalDifferencesEnabled } from '@/lib/fluency-availability'
 import Link from 'next/link'
 import { ArrowRight, Check, LockKeyhole, ChartNoAxesCombined } from 'lucide-react'
 import { CONCEPT_PILOT_QUIZ_ID } from '@/lib/concept-practice'
@@ -65,7 +66,7 @@ export default function PackPath({pack,area,name,record:r,register}: {
   const afterBaseline = !r || !!r.adaptive || !!r.baseline
   const baseline = r?.adaptive && !timing
   const complete = !!r && r.total > 0 && r.ready === r.total
-  const pilot = pack.id === CONCEPT_PILOT_QUIZ_ID
+  const pilot = marginalDifferencesEnabled && pack.id === CONCEPT_PILOT_QUIZ_ID
   const points: Point[] = [
     {label:'Baseline',mark:'1',passed:r?.baseline,href:baseline ? quiz : undefined,
       hint:!r ? 'Sign in to start' : r.baseline ? 'Completed' : r.unlocked ? 'Prior practice recognised' :
@@ -82,10 +83,10 @@ export default function PackPath({pack,area,name,record:r,register}: {
     {label:'Terms in context',mark:'4a',href:r?.context ? quiz+'&stage=context' : undefined,
       passed:r?.contextDone,hint:r?.contextDone ? 'Perfect set completed' : r?.context ? 'Match situations to terms' : !r?.days ? 'Meet the sprint aim once' : 'Not yet available'},
     {label:'Marginal differences',mark:'4b',href:pilot && r?.context ? quiz+'&stage=concept' : undefined,
-      passed:r?.conceptDone,hint:!pilot ? 'Coming soon' : r?.conceptPending ? 'Resume set' :
+      passed:pilot && r?.conceptDone,hint:!pilot ? 'Coming soon' : r?.conceptPending ? 'Resume set' :
         r?.conceptDone ? 'Perfect set completed' : r?.context ? 'Examples and nonexamples' : !r?.days ? 'Meet the sprint aim once' : 'Not yet available'},
   ]
-  const priority = r?.conceptPending ? [5,0,1,2,4] : r?.days && r.context ? [4,5,2,1,0] : [0,1,2,4,5]
+  const priority = pilot && r?.conceptPending ? [5,0,1,2,4] : r?.days && r.context ? [4,5,2,1,0] : [0,1,2,4,5]
   const next = priority.find(i => points[i].href && !points[i].passed)
     ?? [2,1,0,4,5].find(i => points[i].href)
   const step = next === undefined ? undefined : points[next]
@@ -115,7 +116,7 @@ export default function PackPath({pack,area,name,record:r,register}: {
         <p>Gold marks the suggested step. Choose any open checkpoint. A tick marks a completed goal.</p>
         <p><strong>{afterBaseline ? 'After baseline, you can build accuracy or go straight to Choose the term.' : 'In this pack, build accuracy first to unlock Choose the term.'}</strong> Each term needs two correct answers without help in separate completed sessions to become ready.</p>
         <p>The sprint aim is {OPTIONS_FLUENCY_AIM} correct terms per minute with 100% accuracy and no help. Meet it on two different days to master the pack.</p>
-        <p>Typing is optional. The two application activities branch from Choose the term. One successful sprint opens them where available. A retry counts even if you missed the aim earlier that day.</p>
+        <p>Typing is optional. One successful Choose the term sprint opens Terms in context where available. {!marginalDifferencesEnabled && 'Marginal differences is coming soon.'} A retry counts even if you missed the aim earlier that day.</p>
         {guide && <p>Task list · {guide.codes}</p>}
       </details>
     </aside>

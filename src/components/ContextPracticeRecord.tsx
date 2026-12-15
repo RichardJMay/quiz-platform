@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useState } from 'react'
+import { marginalDifferencesEnabled } from '@/lib/fluency-availability'
 import Link from 'next/link'
 import { useAuth } from '@/contexts/AuthContext'
 import { supabase } from '@/lib/supabase'
@@ -67,6 +68,6 @@ function LegacyContextPracticeRecord({ quizId }: { quizId: string }) {
 export default function ContextPracticeRecord({ quizId }: { quizId: string }) {
   return <>
     <LegacyContextPracticeRecord quizId={quizId} />
-    {quizId === CONCEPT_PILOT_QUIZ_ID && <ConceptPracticeRecord quizId={quizId} />}
+    {marginalDifferencesEnabled && quizId === CONCEPT_PILOT_QUIZ_ID && <ConceptPracticeRecord quizId={quizId} />}
   </>
 }

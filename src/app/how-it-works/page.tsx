@@ -1,3 +1,4 @@
+import { marginalDifferencesEnabled } from '@/lib/fluency-availability'
 import ClearChoice from './ClearChoice'
 import Image from 'next/image'
 import GuideTabs from './GuideTabs'
@@ -91,6 +92,7 @@ function FluencyGuide(){
         <div className={s.stop}>
           <span className={s.pin}>4b</span>
           <h2>Marginal differences</h2>
+          {!marginalDifferencesEnabled && <p><strong>Coming soon</strong></p>}
           <p>Pick the example that fits and see why the others fall short.</p>
         </div>
       </div>

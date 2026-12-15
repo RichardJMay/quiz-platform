@@ -1,5 +1,7 @@
 'use client'
 
+import { blockedPractice, legacyQuizScreensEnabled } from '@/lib/fluency-availability'
+import { PracticeFrame } from '@/components/PracticeFrame'
 import LoadingMark from '@/components/LoadingMark'
 import { useSearchParams } from 'next/navigation'
 import { Suspense, useEffect, useState } from 'react'
@@ -105,12 +107,19 @@ function QuizLoader() {
   if (loading || loadedRequest !== requestKey) return <LoadingMark label="Preparing practice…"/>
 
   if (!responseMode) {
-    return <div className="bl-page bl-quiz-signin"><main className="bl-container">
-      <p className="bl-kicker">BehaviorLingo practice</p>
+    if (legacyQuizScreensEnabled) {
+      return <div className="bl-page bl-quiz-signin"><main className="bl-container">
+        <p className="bl-kicker">BehaviorLingo practice</p>
+        <h1>Practice set unavailable.</h1>
+        <p>Choose a listed fluency pack from the modules.</p>
+        <Link className="bl-back-link" href="/">Back to modules</Link>
+      </main></div>
+    }
+    return <PracticeFrame title="Fluency" stage="Fluency" back="/" exit="Home"><section className="pv-result">
       <h1>Practice set unavailable.</h1>
       <p>Choose a listed fluency pack from the modules.</p>
-      <Link className="bl-back-link" href="/">Back to modules</Link>
-    </main></div>
+      <div className="pv-actions"><Link className="pv-main" href="/">Back to home →</Link></div>
+    </section></PracticeFrame>
   }
 
   if (contextPractice && responseMode === 'typed') return <p>Practice questions use the options pack.</p>
@@ -127,6 +136,24 @@ function QuizLoader() {
 }
 
 export default function QuizPage() {
+  return <Suspense fallback={<LoadingMark label="Preparing practice…"/>}><PracticeRoute /></Suspense>
+}
+
+function PracticeRoute() {
+  const params = useSearchParams()
+  if (blockedPractice(params.getAll('stage'))) {
+    return <PracticeFrame title="Fluency" stage="Marginal differences" back="/" exit="Home">
+      <section className="pv-result">
+        <h1>Coming soon</h1>
+        <p>Marginal differences is being updated. Your saved progress is unchanged.</p>
+        <div className="pv-actions"><Link className="pv-main" href="/">Back to home →</Link></div>
+      </section>
+    </PracticeFrame>
+  }
+  return <AccountGate />
+}
+
+function AccountGate() {
   const { user, loading: authLoading } = useAuth()
   const [authModalOpen, setAuthModalOpen] = useState(false)
   const [authMode, setAuthMode] = useState<'login' | 'register' | 'reset'>('login')
@@ -134,31 +161,47 @@ export default function QuizPage() {
   if (authLoading) return <LoadingMark label="Checking your account…"/>
 
   if (!user) {
+    if (legacyQuizScreensEnabled) {
+      return (
+        <div className="bl-page bl-quiz-signin">
+          <main className="bl-container">
+            <p className="bl-kicker">BehaviorLingo practice</p>
+            <h1>Sign in to practise.</h1>
+            <p>Your account keeps your attempts and progress together.</p>
+            <div className="bl-hero-actions">
+              <button className="bl-button bl-button-primary" onClick={() => { setAuthMode('login'); setAuthModalOpen(true) }}>Log in</button>
+              <button className="bl-button" onClick={() => { setAuthMode('register'); setAuthModalOpen(true) }}>Create account</button>
+            </div>
+            <Link className="bl-back-link" href="/">Back to modules</Link>
+          </main>
+          <AuthModal
+            isOpen={authModalOpen}
+            onClose={() => setAuthModalOpen(false)}
+            mode={authMode}
+            onSwitchMode={setAuthMode}
+          />
+        </div>
+      )
+    }
     return (
-      <div className="bl-page bl-quiz-signin">
-        <main className="bl-container">
-          <p className="bl-kicker">BehaviorLingo practice</p>
+      <PracticeFrame title="Fluency" stage="Fluency" back="/" exit="Home">
+        <section className="pv-result">
           <h1>Sign in to practise.</h1>
           <p>Your account keeps your attempts and progress together.</p>
-          <div className="bl-hero-actions">
-            <button className="bl-button bl-button-primary" onClick={() => { setAuthMode('login'); setAuthModalOpen(true) }}>Log in</button>
-            <button className="bl-button" onClick={() => { setAuthMode('register'); setAuthModalOpen(true) }}>Create account</button>
+          <div className="pv-actions">
+            <button className="pv-main" onClick={() => { setAuthMode('login'); setAuthModalOpen(true) }}>Log in</button>
+            <button type="button" onClick={() => { setAuthMode('register'); setAuthModalOpen(true) }}>Create account</button>
           </div>
-          <Link className="bl-back-link" href="/">Back to modules</Link>
-        </main>
+        </section>
         <AuthModal
           isOpen={authModalOpen}
           onClose={() => setAuthModalOpen(false)}
           mode={authMode}
           onSwitchMode={setAuthMode}
         />
-      </div>
+      </PracticeFrame>
     )
   }
 
-  return (
-    <Suspense fallback={<LoadingMark label="Preparing practice…"/>}>
-      <QuizLoader />
-    </Suspense>
-  )
+  return <QuizLoader />
 }

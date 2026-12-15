@@ -1,5 +1,8 @@
 'use client'
 
+import Link from 'next/link'
+import { PracticeFrame } from './PracticeFrame'
+import { legacyQuizScreensEnabled } from '@/lib/fluency-availability'
 import LoadingMark from '@/components/LoadingMark'
 import TimedSprint from './TimedSprint'
 import { useEffect, useMemo, useRef, useState } from 'react'
@@ -451,6 +454,20 @@ export default function QuizTakerBankedTyped() {
         const access = await adaptiveReceptiveAccess(user.id,selectedQuiz.id)
         return access.unlocked && access.optionsQuizId === receptiveQuizId
       }}/>
+  }
+
+  if (!legacyQuizScreensEnabled) {
+    const returnTo = selectedQuiz?.category_id && receptiveQuizId
+      ? '/category?id='+encodeURIComponent(selectedQuiz.category_id)+'#pack-'+encodeURIComponent(receptiveQuizId) : '/'
+    return <PracticeFrame title={selectedQuiz?.title || 'Fluency'} stage="Type the term" back={returnTo} exit={returnTo === '/' ? 'Home' : 'Pack map'}>
+      <section className="pv-result">
+        <h1>{receptiveQuizId ? 'Build accuracy first' : 'Typed practice unavailable'}</h1>
+        <p>{receptiveQuizId ? 'Get every term ready to unlock the optional typed sprint.' : 'Return to the fluency library and try opening your pack again.'}</p>
+        <div className="pv-actions">{receptiveQuizId
+          ? <Link className="pv-main" href={'/quiz?id='+encodeURIComponent(receptiveQuizId)}>Open pack practice →</Link>
+          : <Link className="pv-main" href={returnTo}>Back to home →</Link>}</div>
+      </section>
+    </PracticeFrame>
   }
 
   if (quizCompleted && result) {
