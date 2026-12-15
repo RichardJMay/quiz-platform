@@ -1,8 +1,8 @@
-export type Edition={topic:string;name:keyof typeof featuredProfiles;difficulty:string;decoys:string[];
+export type Edition={topic:string;level?:string;name:keyof typeof featuredProfiles;difficulty:string;decoys:string[];
   items:[string,string,string,string][]}
 export const editions:Record<string,Edition>={
   'mo-layla':{
-    topic:'Motivating Operations',name:'Layla',difficulty:'Intermediate',
+    topic:'Motivating Operations',name:'Layla',level:'BCaBA',difficulty:'Intermediate',
     decoys:['Extinction','Punishment'],
     items:[
       ['Establishing effect','After a long run, water is a more effective reinforcer. Which effect on value?','After a long run, water works better as a reinforcer. Which effect on value?','After a long run, water has greater reinforcing value. Which effect on value?'],

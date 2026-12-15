@@ -147,9 +147,9 @@ export default function ScoreCard(props:Props){
       setMessage('')
       setManual(false)
       dialog.current?.showModal()
-    }}>Share my score <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 15V2m-5 5 5-5 5 5M4 12v8a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-8"/></svg></button>
-    <dialog ref={dialog} className={s.dialog} aria-label="Share my score">
-      <div className={s.top}><h2>Share my score</h2><button aria-label="Back to results" onClick={()=>dialog.current?.close()}>×</button></div>
+    }}>Share My Score <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 15V2m-5 5 5-5 5 5M4 12v8a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-8"/></svg></button>
+    <dialog ref={dialog} className={s.dialog} aria-label="Share My Score">
+      <div className={s.top}><h2>Share My Score</h2><button aria-label="Back to results" onClick={()=>dialog.current?.close()}>×</button></div>
       <canvas ref={canvas} hidden={!file} role="img" aria-label={'My score '+r.mine.toFixed(1)+' vs '+name+' '+r.other.toFixed(1)+', '+r.correct+' out of 10 in '+r.seconds.toFixed(1)+' seconds'}/>
       {!file&&<p role="status">{failed?'Your image is unavailable. You can still share your score by link.':'Drawing your scorecard…'}</p>}
       <p>Friends can play against your score until the opponent changes.</p>
