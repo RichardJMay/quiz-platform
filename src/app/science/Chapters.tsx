@@ -3,31 +3,31 @@
 import Image from 'next/image'
 import { useEffect, useRef, useState } from 'react'
 import PracticePair, { focusStep } from './PracticePair'
-import Walkthrough from './Walkthrough'
+import Walkthrough, { matchesSchedule } from './Walkthrough'
 import Nia from './Nia'
 import s from './page.module.css'
 
 const sections = [
   ['Fluency','Can you recall it?', 'record'],
   ['Bitesize','How does it work?', 'reader'],
-  ['Battles','Can you apply it under pressure?', 'keys'],
+  ['Battles','Can you tell similar rules apart?', 'keys'],
 ]
 const lesson = [
-  ['model','See the rule in action','Worked examples','First you get the answer and the reason. Operate the pigeon’s key yourself. Watch what earns food, including what happens if you wait without pecking.'],
-  ['contrast','Change just one feature','Faultless communication','Keep the pigeon, key, food and number five the same. Change what the five refers to. This close contrast makes it easier to see which feature defines the schedule.'],
+  ['model','See the rule in action','Modelling','First you get the answer and the reason. Operate the pigeon’s key yourself. Watch what earns food, then try a second rule with the same key.'],
+  ['contrast','Change just one feature','Minimal contrasts in faultless communication','Keep the pigeon, key, food and number five the same. Change what the five refers to. Watch what happens if you wait without pecking. Later examples check that the rule still makes sense when the setting changes.'],
   ['fade','Take away the clues','Prompt fading','Start with a question that directs your attention to the important detail. Then choose without that clue. Finally, type the name with no choices on screen.'],
   ['directions','Turn the question around','Bidirectional practice','Sometimes you read a definition or a situation and name the schedule. Then we give you the name. Can you pick out its definition and find an example among close alternatives?'],
-  ['repair','Get help when you need it','Corrective feedback','If you miss a question, we narrow the choice or show how to work it out. Then you try a fresh example. Getting it right with help is a step towards answering independently.'],
   ['variation','See what can change','Multiple examples and minimal contrasts','A new setting can hide a familiar rule. A familiar setting can hide a change in the rule. Look at what earns the reward in each case.'],
-  ['transfer','Try a new case on your own','Conceptual generalisation','These two questions give you new situations without hints. Find an example first, then spot the one case that doesn’t fit. Your first answer shows how you apply the idea before feedback.'],
+  ['transfer','Try a new case on your own','Conceptual generalisation','These two questions give you new situations without hints. Find an example first, then spot the one case that doesn’t fit. Your first answer gives an initial indication of how you apply the idea.'],
   ['read','Read a response record','Component practice','Practise finding the response that earns food under each rule separately. Count the pecks for a ratio. Check elapsed time for an interval.'],
-  ['combine','Put the two skills together','Contingency adduction','Skills practised separately can come together to solve a new problem. Here you use the count and the clock to predict a single food delivery.'],
-  ['exclude','Rule out a familiar answer','Responding by exclusion','A familiar term can help you work out a new one. A second question checks whether you can apply the new rule without seeing the two names.'],
+  ['combine','Put the two skills together','Combining component skills','Skills practised separately can come together to solve a new problem. This example draws on contingency adduction. A correct answer could also come from following the verbal rule.'],
+  ['exclude','Compare two schedules','A chance to respond by exclusion','Compare a record with the rules you know. A follow-up question asks you to predict a delivery instead of choosing a name.'],
+  ['repair','Get help when you need it','Corrective feedback','If you miss a question, we narrow the choice or show how to work it out. Then you try a fresh example. Getting it right with help is a step towards answering independently.'],
 ]
 const competition = [
-  ['mixed','Switch between similar ideas','Interleaved retrieval practice','Three questions share five choices. A correct match clears a term. A missed choice stays available. Two extra choices mean you still need to read the final question carefully.'],
-  ['feedback','Find the deciding detail','Discrimination training and corrective feedback','After each choice you’ll see which detail matters and why. Take as long as you like to read the explanation.'],
   ['challenge','Give yourself a reason to replay','Gamification and motivation','A short match gives you a score to beat. If you enjoy a race, turn on the clock. If the terms still feel similar, try it untimed. Either way, the explanations are the same.'],
+  ['mixed','Switch between similar ideas','Mixed discrimination practice','Three questions share five choices. A correct match clears a term. A missed choice stays available. Two extra choices mean you still need to read the final question carefully.'],
+  ['feedback','Find the deciding detail','Discrimination training and corrective feedback','After each choice you’ll see which detail matters and why. Take as long as you like to read the explanation.'],
   ['reflection','Check what you can do tomorrow','Practice across days','Winning a match tells you how that round went. Come back to a pack on another day and check whether you can still pick out the right term without help.'],
 ]
 
@@ -57,7 +57,7 @@ export default function Chapters({fluency}:{fluency:string[][]}){
   return <>
     <div className={s.invite}>
       <h2>See the science in action</h2>
-      <p>Try the example <span className={s.wideCue}>on the left</span><span className={s.phoneCue}>below</span>. At each step, look for the matching yellow number <span className={s.wideCue}>on the right</span><span className={s.phoneCue}>beneath the activity</span> to see which teaching principle is at work and how it helps you learn.</p>
+      <p>Try the activity <span className={s.wideCue}>on the left</span><span className={s.phoneCue}>below</span>. Find the same yellow number <span className={s.wideCue}>on the right</span><span className={s.phoneCue}>beneath the activity</span> to see why each step matters.</p>
       <small>No sign-in needed. Nothing is saved.</small>
     </div>
     <div className={s.menu} role="group" aria-label="Choose an activity" ref={menu}>
@@ -66,7 +66,7 @@ export default function Chapters({fluency}:{fluency:string[][]}){
         <span><strong>{name}</strong><small>{question}</small></span>
       </button>)}
     </div>
-    <div hidden={tab!==0}><Walkthrough principles={fluency} next={()=>go(1)}/></div>
+    {tab===0 && <Walkthrough principles={fluency} next={()=>go(1)}/>}
     {tab===1 && <Chamber/>}
     {tab===2 && <Match next={()=>go(0)}/>}
   </>
@@ -76,13 +76,18 @@ const fr='Fixed ratio', fi='Fixed interval'
 const checks=[
   {
     stage:'Guided choice', cue:'What does the number count? Look for responses or elapsed time.',
-    prompts:['The pigeon gets food after every eight pecks. Which schedule is in effect?','Food follows every third peck. Which schedule is in effect?'],
+    prompts:['The pigeon gets food every eight pecks. One set took 12 seconds and the next took 20. Which schedule is in effect?','Food follows every third peck. The last three pecks took eight seconds. Which schedule is in effect?'],
     choices:[fi,fr], target:fr, why:'The count stays the same each time, even if the pigeon slows down.',
   },
   {
     stage:'Without a clue', cue:'',
-    prompts:['Food follows the first peck once eight seconds have passed since the last delivery. Which schedule is in effect?','The first peck after a three-second interval earns food. The wait starts again at each delivery. Which schedule is in effect?'],
-    choices:[fi,fr],target:fi,why:'A fixed time must pass. The first peck after that earns food.',
+    prompts:['Food follows the first peck at least eight seconds after the last delivery. This time that was peck number five. Which schedule is in effect?','After each delivery, three seconds must pass before a peck can earn food. This time the pigeon pecked twice during the wait and once just after. Which schedule is in effect?'],
+    choices:[fi,fr],target:fi,why:'A set interval must pass. The first peck after that earns food.',
+  },
+  {
+    stage:'Definition → term',cue:'',typed:true,
+    prompts:['Reinforcement follows every fifth response. Name the schedule or give its abbreviation.','Each reinforcer requires five more responses, however long they take. Name the schedule.'],
+    choices:[fr,fi],target:fr,why:'The requirement is a fixed count of responses.',
   },
   {
     stage:'Term → definition',cue:'',hint:'Which definition requires a constant number of responses?',
@@ -92,41 +97,36 @@ const checks=[
     target:'Reinforcement follows a constant number of responses',why:'Ratio tells you to count responses. Fixed tells you that the required count stays the same.',
   },
   {
-    stage:'Term → example',cue:'',hint:'Which rule counts pecks alone?',
-    prompts:['Which rule is a fixed ratio?','Which rule is a fixed ratio?'],
-    choices:['Food for the first peck after 6 seconds','Food after every 6 pecks','Food every 6 seconds, even without a peck'],
-    other:['Food after every 9 pecks','Food every 9 seconds, even without a peck','Food for the first peck after 9 seconds'],
-    target:'Food after every 6 pecks',why:'Only the response count determines delivery. Neither waiting alone nor waiting and then pecking meets that definition.',
-  },
-  {
-    stage:'Definition → term',cue:'',typed:true,
-    prompts:['Reinforcement follows a constant number of responses. Name the schedule.','The same response count is required for each reinforcer. Name the schedule.'],
-    choices:[fr,fi],target:fr,why:'The requirement is a fixed count of responses.',
+    stage:'Term → example',cue:'',hint:'Which rule needs both a wait and a peck after the wait?',
+    prompts:['Which feeder uses a fixed interval?','Which rule is a fixed interval?'],
+    choices:['Food when 6 seconds have passed since the last delivery and the pigeon pecks next','Food every 6 pecks, whether they take 4 or 10 seconds','An automatic feeder delivers food every 6 seconds, regardless of pecking'],
+    other:['Food every 9 pecks, whether they take 5 or 12 seconds','A timer delivers food every 9 seconds, regardless of pecking','Food when 9 seconds have passed since the last delivery and the pigeon pecks next'],
+    target:'Food when 6 seconds have passed since the last delivery and the pigeon pecks next',otherTarget:2,why:'Each delivery starts a new wait. Food becomes available when the wait ends, but the pigeon still has to peck.',
   },
   {
     stage:'Scenario → term',cue:'',paired:true,
-    prompts:['A game awards a gem after every seven puzzles solved. Which schedule is this?','A different game awards a gem after every ten puzzles solved. Which schedule is this?'],
+    prompts:['A game awards a gem for every seven puzzles solved. The last set took four minutes. Which schedule is this?','A game awards a gem for every ten puzzles solved. The last set took six minutes. Which schedule is this?'],
     choices:[fi,fr,'Fixed time'],target:fr,why:'The activity and reward have changed. The requirement is still a constant number of responses.',
   },
   {
-    stage:'Close contrast',cue:'',
+    stage:'Close contrast',cue:'',hint:'When the wait ends, does the gem arrive automatically or must you solve a puzzle?',
     prompts:['A game now awards a gem for the first puzzle solved after seven minutes have passed since the last gem. Which schedule is this?','A game gives a gem for the first puzzle solved after ten minutes have passed since the last gem. Which schedule is this?'],
     choices:[fi,fr,'Fixed time'],target:fi,why:'Time must pass and a response must follow. On fixed time, the reward would arrive even without a response.',
   },
   {
-    stage:'Find the example',cue:'',hint:'Look for a purchase count that stays the same across rewards.',
-    prompts:['Which café uses a fixed ratio?','Which laundry uses a fixed ratio?'],
-    choices:['A free drink with the first purchase after six days','A free drink after a changing number of purchases averaging six','A free drink for every six purchases, however far apart'],
-    other:['A free wash for every four paid washes, however far apart','A free wash with the first paid wash after four weeks','A free wash after a changing number of paid washes averaging four'],
-    target:'A free drink for every six purchases, however far apart',otherTarget:0,
-    why:'Only one offer requires the same number of purchases every time. An average can hide a changing requirement.',
+    stage:'Find the example',cue:'',hint:'What has to stay the same for every credit?',
+    prompts:['Which photo club uses a fixed ratio?','Which recycling centre uses a fixed ratio?'],
+    choices:['One credit for the first photo approved at least six days after the last credit','One credit after a changing number of approved photos averaging six','One credit for every six approved photos, even if that takes several days'],
+    other:['One credit for every four bottles returned, even across several weeks','One credit for the first bottle returned at least four weeks after the last credit','One credit after a changing number of bottles averaging four'],
+    target:'One credit for every six approved photos, even if that takes several days',otherTarget:0,
+    why:'The same number earns each credit. An average can hide a changing count, and a waiting period makes the clock part of the rule.',
   },
   {
-    stage:'Find the non-example',cue:'',hint:'Two rules always count the same number of actions. Which one depends on time passing?',
+    stage:'Find the non-example',cue:'',hint:'Two rules each keep their own response count constant. Which one depends on time passing?',
     prompts:['Which bonus does NOT follow a fixed-ratio schedule?','Which token rule does NOT follow a fixed-ratio schedule?'],
-    choices:['A bonus for packing five parcels, however long the batch takes','A bonus for the first parcel packed five minutes or more after the last bonus','A bonus for completing each batch of ten packed parcels'],
-    other:['A token for each set of three laps, at any pace','A token on completing six laps, regardless of speed','A token for the first lap completed at least three minutes after the last token'],
-    target:'A bonus for the first parcel packed five minutes or more after the last bonus',otherTarget:2,
+    choices:['A bonus for every five parcels packed, even if it takes ten minutes','A bonus once five minutes have passed since the last bonus and the next parcel is packed','A bonus for completing each batch of ten packed parcels'],
+    other:['A token for each set of three laps, at any pace','A token for every six laps, regardless of speed','A token for the first lap completed at least three minutes after the last token'],
+    target:'A bonus once five minutes have passed since the last bonus and the next parcel is packed',otherTarget:2,
     why:'That’s fixed interval. The other two rules use different counts, but each count stays constant within its own rule.',
   },
 ]
@@ -139,6 +139,7 @@ function Chamber(){
   const [variant,change]=useState(0)
   const [typed,write]=useState('')
   const [answer,respond]=useState('')
+  const [foil,keep]=useState('')
   const [extra,repeat]=useState(false)
   const start=useRef(0)
   const title=useRef<HTMLHeadingElement>(null)
@@ -154,6 +155,7 @@ function Chamber(){
   },[time,delivered])
   function move(n:number,level=0,version=0,retest=false){
     setStep(n);press(0);feed(false);tick(5);write('');respond('')
+    if(!level)keep('')
     help(level);change(version);repeat(retest);start.current=performance.now()
     focusStep(title.current)
   }
@@ -162,20 +164,20 @@ function Chamber(){
     press(pecks+1)
     feed(time ? performance.now()-start.current>=5000 : pecks+1===5)
   }
-  const count=checks.length+3
-  if(step===count-1)return <Combination count={count} restart={()=>move(0)}/>
+  const count=checks.length+2
+  if(step===count)return <Combination restart={()=>move(0)}/>
   const item=checks[Math.max(0,step-2)]
   const target=variant && item.other ? item.other[item.otherTarget ?? 0] : item.target
   const choices=variant && item.other ? item.other : item.choices
-  // Keep the target and one close alternative when reinstating support.
-  const foil=choices.find(x=>x!==target && !x.includes('even without'))
   const options=support ? choices.filter(x=>x===target || x===foil) : choices
   const right=answer===target
-  const last=step===count-2
+  const last=step===count-1
   const cue=item.hint ?? 'Does the rule count responses, or must time pass before a response can earn the reward?'
   function advance(){
-    if(!right)move(step,Math.min(2,support+1),variant)
-    else if(support)move(step,0,1-variant,true)
+    if(!right){
+      keep(choices.includes(answer)?answer:choices.find(x=>x!==target) || '')
+      move(step,support+1,variant,extra)
+    } else if(support && !extra)move(step,0,1-variant,true)
     else move(step+1,0,item.paired?variant:0)
   }
   const [principle,story]=[
@@ -183,22 +185,24 @@ function Chamber(){
     ['contrast','Same pigeon, same food, same number five. Now five measures seconds. Try pecking early, then see what happens if you let the clock run out without pecking.'],
     ['fade','We’ve taken away the demonstration. Two choices and a question about the number help you find the important detail.'],
     ['fade','We’ve kept the two choices and removed the clue. Decide what the number measures this time.'],
-    ['directions','So far you’ve named the schedule. Now the name is in the question. Choose the definition that goes with it.'],
-    ['directions','The name stays in the question, but this time you choose a situation. Look closely at the three ways food could arrive.'],
-    ['fade','The choices have gone. Can you produce the schedule name from its definition?'],
-    ['variation','The pigeon has gone too. Look for the rule in a game where players solve puzzles to earn gems.'],
+    ['fade','The choices have gone. Can you produce the name from memory?'],
+    ['directions','Now the name is in the question. Select its definition.'],
+    ['directions','You’re given a different name. This time choose a situation that fits.'],
+    ['variation','The setting changes again. Look for the rule in a game where players solve puzzles to earn gems.'],
     ['variation','Same game, same reward. We’ve changed one requirement. Decide whether the previous name still fits.'],
     ['transfer','Here’s a situation you haven’t practised. Find an example without a clue or a model.'],
     ['transfer','Turn the task around once more. Two cases fit the definition. Find the one that falls outside it.'],
   ][step]
-  const repair=step>=2 && (!!support || (!!answer && !right))
-  const narration=repair ? (support===2?'Read the worked answer and its reason. A different example follows so you can try independently.':
-    right?'You answered with help. Next you’ll try a different example on your own.':
-    answer?'Check what you chose against the rule. On the next try, we’ll add support.':'Use the clue and compare two alternatives. If you need another try, we’ll show the answer and explain it.') :
-    extra?'This is a new version of the item you practised with help. Try it now without the extra clue.':story
+  const repair=step>=2 && (!!support || extra || (!!answer && !right))
+  const narration=support===2?'Read the answer and the reason. Notice which detail decides it.':
+    answer && !right && support?'Look for the feature that distinguishes the two rules in the worked example.':
+    answer && !right?'Compare your choice with the clue. You can try again before seeing the answer.':
+    support && !answer?'Use the clue to compare the two answers.':
+    support && right?'That answer was supported. Only an unaided attempt can show what you can do on your own.':
+    extra?'The extra help has gone. Try a different version of the same task.':story
   return <PracticePair principles={lesson} current={repair?'repair':principle} story={narration}>
     <aside className={s.example} aria-label="Bitesize lesson">
-    <h2 ref={title} tabIndex={-1}>{step+1} / {count} · {step<2 ? time?'Model the contrast':'Full support' : support===2?'Worked example':support?'With help':extra?'Try a fresh example':item.stage}</h2>
+    <h2 ref={title} tabIndex={-1}>{step+1} / {count} · {step<2 ? time?'Model the contrast':'Full support' : support===2?'Worked example':support?'With help':extra?'Try on your own':item.stage}</h2>
     <div className={s.track} aria-hidden="true"><span style={{width:100*(step+1)/count+'%'}}/></div>
     {step<2 ? <>
       <p>{time?'Fixed interval 5 seconds':'Fixed ratio 5'}</p>
@@ -226,22 +230,23 @@ function Chamber(){
       </>}
     </> : <>
       <p>{item.prompts[variant]}</p>
-      {!answer && <>
-        {support===2 ? <div className={s.note}><strong>{target}.</strong> {item.why}</div> :
-          (support || (!extra && item.cue)) ? <div className={s.note}>{support?cue:item.cue}</div> : null}
+      {support===2 ? <>
+        <div className={s.feedback}><strong>{target}.</strong> {item.why}</div>
+        <button className={s.next} onClick={()=>extra?move(step+1,0,item.paired?variant:0):move(step,0,1-variant,true)}>{extra?'Continue':'Try on your own'} →</button>
+      </> : !answer && <>
+        {(support || (!extra && item.cue)) ? <div className={s.note}>{support?cue:item.cue}</div> : null}
         {item.typed && !support ? <form onSubmit={e=>{
           e.preventDefault()
-          const key=typed.toLowerCase().replace(/[\s-]/g,'')
-          if(typed.trim())respond(['fr','fixedratio'].includes(key) ? fr : typed.trim())
+          if(typed.trim())respond(matchesSchedule(typed) ? fr : typed.trim())
         }}>
           <input aria-label="Schedule name or abbreviation" autoComplete="off" placeholder="Name or abbreviation" value={typed} onChange={e=>write(e.target.value)}/>
           <button className={s.next} disabled={!typed.trim()}>Check answer</button>
         </form> : <div className={s.bank}>{options.map(x=><button key={x} onClick={()=>respond(x)}>{x}</button>)}</div>}
       </>}
       <div role="status">{answer && <div className={s.feedback}>
-        {!right && <p>You chose “{answer}”.</p>}
-        <strong>{right?'Correct. ':'Correct answer — '}{target}.</strong> {item.why}
-        {support>0 && right && <p>Now try a different example without the extra help.</p>}
+        {right ? <><strong>Correct. {target}.</strong> {item.why}</> :
+          <><p>You chose “{answer}”.</p>{support?'Let’s work through the answer.':cue}</>}
+        {support>0 && right && !extra && <p>Try another version without the clue.</p>}
       </div>}</div>
       {answer && (last && right && !support ? <button className={s.next} onClick={advance}>Combination challenge →</button> :
         <button className={s.next} onClick={advance}>{right?'Continue':support?'Show me how':'Try with help'} →</button>)}
@@ -281,7 +286,7 @@ function RecordLine({times,food,caption,selected,onPick}:{
   </div>
 }
 
-function Combination({count,restart}:{count:number;restart:()=>void}){
+function Combination({restart}:{restart:()=>void}){
   const [phase,setPhase]=useState(0)
   const [pick,setPick]=useState<number|null>(null)
   const [retry,setRetry]=useState(false)
@@ -289,35 +294,35 @@ function Combination({count,restart}:{count:number;restart:()=>void}){
   useEffect(()=>{focusStep(heading.current)},[phase])
   const conjunctive=phase===2 || phase===3
   const naming=phase===4
-  const times=[ratioPecks,intervalPecks,fast,slow,slow,fast][phase]
+  const times=[ratioPecks,intervalPecks,fast,slow,slow,[1,2,3,8]][phase]
   const third=times[2]
   const afterWait=times.find(t=>t>=4)!
   const food=phase===0 ? third : phase===1 ? afterWait
     : conjunctive ? Math.max(third,afterWait) : Math.min(third,afterWait)
   const right=pick===(naming?1:food)
   const prompt=[
-    'FR 3. Which peck earns food?',
-    'FI 4 s. Which peck earns food?',
+    'Fixed ratio 3 (FR 3). Which peck earns food?',
+    'Fixed interval 4 seconds (FI 4 s). Which peck earns food?',
     'On a conjunctive FR 3 FI 4 s schedule, which peck earns reinforcement?',
     'Same conjunctive FR 3 FI 4 s schedule. Which peck earns reinforcement this time?',
-    'The same pecks now earn food at 5 seconds instead of 7. Which schedule fits?',
+    'Food arrived at the marked peck. Which schedule fits this record?',
     'On an alternative FR 3 FI 4 s schedule, which peck earns reinforcement?',
   ][phase]
   const story=[
     'First practise counting pecks on a timeline. Each dot is one peck. The numbers below the line show seconds since food.',
     'This time read the clock. Four seconds have to pass, but the pigeon still has to peck.',
-    'You’ve practised counting pecks and reading the clock separately. Now use both skills to predict one food delivery.',
-    'The rule stays the same. Only the timing of the pecks changes.',
-    'You know what conjunctive means. Can you rule it out here? This is a chance to work out a new term by exclusion.',
-    'A new pattern of pecks lets you check whether you can apply the alternative rule without choosing between two names.',
+    'You’ve practised two skills separately. Can you work out the answer before seeing an explanation?',
+    'The rule stays the same. This time the pecks are spaced differently. Does that change when food arrives?',
+    'These are the same pecks you just saw. Can you use the timing of food to work out the schedule?',
+    'You’ve chosen the name. Now predict when food arrives on a new record.',
   ][phase]
   const success=[
     'The pecks came at 1, 2 and 4 seconds. The third peck earned food.',
     'Four seconds passed. The next peck came at 7 seconds.',
-    'The third peck came at 3 seconds, before the four seconds were up. The peck at 6 seconds was the first to meet both requirements.',
+    'Conjunctive means both requirements must be met. The third peck came at 3 seconds, before the four seconds were up. The peck at 6 seconds was the first to meet both requirements.',
     'At 5 seconds the wait was over, but the pigeon had pecked only twice. The third peck, at 7 seconds, met both requirements.',
     'On an alternative schedule, whichever requirement is met first earns reinforcement. The peck at 5 seconds met FI 4 s even though it was only the second peck.',
-    'The third peck at 3 seconds met FR 3. That was enough to earn food. Under the conjunctive rule, the pigeon had to wait for the peck at 6 seconds.',
+    'The third peck at 3 seconds met FR 3 before the interval ended. Either requirement earns food on an alternative schedule. A conjunctive schedule would have required the peck at 8 seconds.',
   ][phase]
   const feedback=[
     pick!==null && pick<4?'Count the pecks, not the seconds. You need three.':'The third peck has already happened by then.',
@@ -325,7 +330,7 @@ function Combination({count,restart}:{count:number;restart:()=>void}){
     pick===3?'That’s the third peck. Have four seconds passed?':'Count the pecks so far. You need at least three, and four seconds must have passed.',
     pick===5?'Four seconds have passed. How many pecks have there been?':pick===8?'Both requirements were already met at an earlier peck. Which one?':'That’s only the first peck. Check the count and the clock.',
     'At 5 seconds the pigeon has pecked only twice. Could a conjunctive schedule deliver food before the third peck?',
-    pick===6?'That peck meets the time requirement. Did an earlier peck meet the count requirement?':'Neither requirement has been met yet. Look for the first one the pigeon meets.',
+    pick===8?'That peck meets the time requirement. Did an earlier peck meet the count requirement?':'Neither requirement has been met yet. Look for the first one the pigeon meets.',
   ][phase]
   function advance(){
     setPick(null)
@@ -340,11 +345,11 @@ function Combination({count,restart}:{count:number;restart:()=>void}){
   }
   return <PracticePair principles={lesson} current={phase>=4?'exclude':conjunctive?'combine':'read'} story={story}>
     <aside className={s.example} aria-label="Combination challenge">
-      <h2 ref={heading} tabIndex={-1}>{count} / {count} · {['Count the pecks','Read the clock','Conjunctive 1 of 2','Conjunctive 2 of 2','Replay the same pecks','Check the rule'][phase]}</h2>
-      <div className={s.track} aria-hidden="true"><span style={{width:'100%'}}/></div>
-      {conjunctive && <div className={s.note}>On a conjunctive schedule, <strong>BOTH requirements</strong> must be met before reinforcement is delivered.</div>}
+      <h2 ref={heading} tabIndex={-1}>Challenge {phase+1} of 6 · {['Count the pecks','Read the clock','Combine the rules','Try a second record','Name the schedule','Apply the rule'][phase]}</h2>
+      <div className={s.track} aria-hidden="true"><span style={{width:(phase+1)/6*100+'%'}}/></div>
+      {phase===2 && <div className={s.note}>Before you try this one, imagine a cinema that requires a ticket <strong>and</strong> ID. Having just one won’t get you in. That’s what <strong>conjunctive</strong> means.</div>}
       <p>{prompt}</p>
-      <div className={s.note}>{phase===0?'Food follows the third peck.':phase===1?'Food follows the first peck once four seconds have elapsed.':phase===2?'Count three pecks. Check that at least four seconds have passed.':phase===3?'Choose the first peck that meets both requirements.':naming?'The requirements are still FR 3 and FI 4 s. Only the rule has changed.':'Either requirement is enough.'}</div>
+      <div className={s.note}>{phase===0?'Food follows the third peck. Choose its time below.':phase===1?'Food follows the first peck once four seconds have elapsed.':naming?'The requirements are FR 3 and FI 4 s. The diamond marks the first food delivery.':'Choose the earliest peck that earns food.'}</div>
       <div className={s.chart}>
         <div className={s.key}><span>● Peck</span><span><b aria-hidden="true">◆</b> Reinforced peck</span></div>
         <RecordLine caption="Seconds since last food"
@@ -358,16 +363,23 @@ function Combination({count,restart}:{count:number;restart:()=>void}){
       </div>}</div>
       {right && (phase===5
         ? <a className={s.next} href="/bitesize">Browse Bitesize modules →</a>
-        : <button className={s.next} onClick={advance}>{['Read the clock','Combine the rules','Try another conjunctive example','Replay the same pecks','Try the alternative rule'][phase]} →</button>)}
+        : <button className={s.next} onClick={advance}>{['Read the clock','Combine the rules','Try another conjunctive example','Name the schedule','Try the alternative rule'][phase]} →</button>)}
       <button className={s.help} onClick={restart}>Start again</button>
     </aside>
   </PracticePair>
 }
 
-const rounds = [
-  ['A pigeon earns food on every fifth peck, however long that takes.',0,'The same number of pecks earns food each time.'],
-  ['A technician earns a token after 3 checks, then 7, then 5. The requirement keeps changing unpredictably.',1,'The average is five, but the required count changes.'],
-  ['A pigeon pecks once a second and earns food on the fifth peck. When it pecks faster, only the first peck after five seconds earns food.',2,'The fifth peck was a coincidence. Five seconds must pass before a peck can earn food.'],
+const matches = [
+  [
+    ['At one peck per second, the fifth peck earns food. After a six-second pause, even the first peck earns food. Each delivery starts a five-second wait. Food never arrives without a peck. Which rule fits?',2,'The wait stays at five seconds. Food requires a peck after the wait, even if it’s only the first peck.'],
+    ['A technician earns a token after 3 checks, then 7, then 5. The number of checks needed changes unpredictably.',1,'The average is five, but the required count changes.'],
+    ['A pigeon earns food every five pecks. One set takes two seconds and the next takes nine.',0,'Five pecks earn food each time, however long they take.'],
+  ],
+  [
+    ['After each token a new wait begins, sometimes 3 minutes, sometimes 7, sometimes 5. The first completed task after the wait earns a token.',3,'A task is required after the wait. The length of the wait varies.'],
+    ['A printer awards a credit for every four posters printed. The first four take a minute, the next four take five minutes.',0,'The time changes. The count stays at four posters.'],
+    ['At a feeder, a pigeon pecks twice in the first minute and six times in the second. Food arrives exactly every minute, including a minute when it never pecks.',4,'The clock delivers food on its own. No peck is required.'],
+  ],
 ] as const
 const names=['Fixed ratio','Variable ratio','Fixed interval','Variable interval','Fixed time']
 function shuffledBank(){
@@ -380,6 +392,8 @@ function shuffledBank(){
 }
 
 function Match({next}:{next:()=>void}){
+  const [game,setGame]=useState(0)
+  const rounds=matches[game]
   const [order,setOrder]=useState<number[]>([])
   const [cleared,clear]=useState<number[]>([])
   const [round,setRound]=useState(-1)
@@ -392,6 +406,7 @@ function Match({next}:{next:()=>void}){
   const [prompt,correct,why]=rounds[round] ?? rounds[0]
   const title=useRef<HTMLHeadingElement>(null)
   function begin(n:number){
+    if(n===-1)setGame(g=>(g+1)%matches.length)
     if(n===0){setScore(0);clear([]);setOrder(shuffledBank())}
     setPick(null);setLeft(20);setRound(n)
     deadline.current=performance.now()+20000
@@ -418,7 +433,7 @@ function Match({next}:{next:()=>void}){
     if(i===correct)setScore(score+1)
   }
   const principle=done?'reflection':round<0?'challenge':pick===null?'mixed':'feedback'
-  const story=round<0?'You choose the pressure. Beat Nia’s score with or without the clock.':done?'A win measures this match. Try a new example tomorrow to see what you remember.':pick!==null?'Read the reason before moving on. The clock stops while you check the answer.':round===0?'Five terms share one board. Decide which rule applies to this case.':'A different rule may apply now. Correct matches have disappeared, but decoys and missed choices remain.'
+  const story=round<0?'You choose the pressure. Beat Nia’s score with or without the clock.':done?'A win measures this match. Try a new example tomorrow to see what you remember.':pick!==null?'Read the reason before moving on. Take as long as you need.':round===0?'Five terms share one board. Decide which rule applies to this case.':cleared.length?'Each correct choice disappears. There are still two extra terms, so check the rule before choosing.':'All five terms are still available. A miss leaves the bank unchanged.'
   return <PracticePair principles={competition} current={principle} story={story}>
     <aside className={s.example} aria-label="Three-round battle">
     <h2 tabIndex={-1} ref={title}>Battles · {done?'Result':round<0?'Schedules':'Round '+(round+1)+' of 3'}</h2>
@@ -430,8 +445,8 @@ function Match({next}:{next:()=>void}){
       <button className={s.next} onClick={()=>begin(0)}>Start battle →</button>
     </> : done ? <>
       <p>{score===3?'You beat Nia!':score===2?'It’s a draw.':'Nia wins this time.'}</p>
-      <div className={s.note}>Ask yourself what has to happen before the next reward. Does the rule count responses or require time to pass?</div>
-      <button className={s.next} onClick={()=>begin(-1)}>Play again ↻</button>
+      <div className={s.note}>What matters here, a count or a wait? Does it stay the same? If time passes, is a response still needed?</div>
+      <button className={s.next} onClick={()=>begin(-1)}>Try another match ↻</button>
       <button className={s.help} onClick={next}>Back to Fluency</button>
     </> : <>
       {timed && pick===null && <div role="timer" className={s.note}>{left} seconds left</div>}

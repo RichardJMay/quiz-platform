@@ -1,0 +1,22 @@
+.window{position:fixed;inset:0;margin:auto;box-sizing:border-box;width:min(438px,93vw);max-width:93vw;max-height:92vh;max-height:92dvh;overflow:auto;overscroll-behavior:contain;padding:clamp(22px,6vw,34px);background:#fbfaf6;color:#191a17;border:0;border-radius:22px;text-align:left;line-height:1.4;box-shadow:0 16px 70px #17181533}
+.window::backdrop{background:#15151080;backdrop-filter:blur(4px)}
+.window button{cursor:pointer;touch-action:manipulation}
+.window :focus-visible{outline:3px solid #18538a;outline-offset:3px}
+.close{position:absolute;top:9px;right:10px;width:44px;height:44px;font-size:29px;background:none;border:none}
+.logo{font-size:clamp(28px,8vw,36px);line-height:1;font-weight:700;letter-spacing:-.057em;white-space:nowrap}
+.logo svg{display:inline-block;width:.31em;height:.31em;vertical-align:.5em;margin:0 .005em 0 .018em}
+.window h2{margin:26px 0 8px;line-height:1.06;letter-spacing:-.045em;font-size:clamp(32px,9vw,42px);font-weight:700}
+.window p{color:#50524e;font-size:17px;margin:0 0 20px}
+.window p[role=alert]{color:#963523;font-size:15px;margin-bottom:8px}
+.label{display:block;font-weight:600;margin:0 0 6px;font-size:16px}
+.email{box-sizing:border-box;width:100%;height:50px;padding:0 14px;font:inherit;font-size:17px;border:1px solid #979a92;border-radius:11px;background:white}
+.check{display:flex;align-items:flex-start;gap:10px;padding:15px 0;font-size:15px;cursor:pointer}
+.check input{accent-color:#191a17;width:19px;height:19px;flex:none;margin-top:2px}
+.join,.login{display:block;width:100%;padding:13px 6px;border:0;border-radius:40px;font-size:17px;font-weight:600;background:#ffce34;color:#191a17}
+.join:disabled{opacity:.65}
+.window small{display:block;margin:14px 0 0;font-size:14px;text-align:center;color:#575950}
+.window a,.login b{text-decoration:underline;text-underline-offset:3px}
+.login{margin:16px 0 -10px;border-top:1px solid #deded4;border-radius:0;background:none;font-size:16px;font-weight:400}
+.account{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;margin-top:22px;overflow-wrap:anywhere}
+.account .recover{display:block;min-height:44px;margin:2px 0 -10px auto;padding:0;border:0;background:none;font-size:15px;text-decoration:underline;text-underline-offset:3px;color:inherit}
+.account [role=status]{color:#23603f}

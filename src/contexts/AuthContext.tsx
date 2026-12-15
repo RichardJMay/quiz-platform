@@ -1,5 +1,6 @@
 'use client'
 
+import { betaMode } from '../lib/beta'
 import { createContext, useContext, useEffect, useState, useRef, ReactNode } from 'react'
 import { User, Session, AuthError } from '@supabase/supabase-js'
 import { supabase } from '@/lib/supabase'
@@ -92,6 +93,7 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
   }, [])
 
   const signUp = async (email: string, password: string, fullName?: string) => {
+    if (betaMode) return { user:null, error:new AuthError('Registration is by invitation during beta.') }
     const { data, error } = await supabase.auth.signUp({
       email,
       password,

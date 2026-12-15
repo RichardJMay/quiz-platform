@@ -1,3 +1,4 @@
+import { inviteLabel } from '../lib/beta'
 import { marginalDifferencesEnabled } from '@/lib/fluency-availability'
 import Link from 'next/link'
 import { ArrowRight, Check, LockKeyhole, ChartNoAxesCombined } from 'lucide-react'
@@ -102,7 +103,7 @@ export default function PackPath({pack,area,name,record:r,register}: {
         <small>{r.ready} of {r.total} terms ready</small>
       </div>}
       <div className="pp-actions">
-        {!r ? <button className="fl-primary" onClick={register}>Create an account</button> :
+        {!r ? <button className="fl-primary" onClick={register}>{inviteLabel}</button> :
           step?.href && <Link className="fl-primary" href={step.href}>{action}<ArrowRight size={17}/></Link>}
         {r?.started && <Link href={progress}>Pack progress ↗︎</Link>}
       </div>

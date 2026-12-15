@@ -12,6 +12,7 @@ export default function PrivacyPage() {
     </section>
     <section>
       <h2>What we collect and why</h2>
+      <p id="waitlist"><strong>Beta waitlist.</strong> If you join, we store your email address and the date you joined in Supabase. With your consent, we’ll use your address to contact you about beta access. Joining does not create an account or link your email to a Battle. We remove your entry when you leave the list or the beta closes. To withdraw consent and leave, email <a href="mailto:support@behaviorlingo.com?subject=Leave%20the%20beta%20waitlist">support@behaviorlingo.com</a>.</p>
       <p><strong>Your account.</strong> We use your email address and account ID to sign you in, recover access and link your practice to you. Supabase manages your password. Your name is optional. You must confirm you are at least 18 to register.</p>
       <p><strong>Your practice.</strong> We save your packs, session dates, individual answers including typed responses, prompts used, scores and timings. We use these records to resume activities, select terms for practice, show progress and open new activities. Please leave client details and other personal information out of your answers.</p>
       <p>Our basis for the account and practice information needed to provide these features is performance of our <Link href="/terms">agreement with you</Link>. Without it, we cannot provide an account with saved progress.</p>

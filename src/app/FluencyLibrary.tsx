@@ -1,5 +1,6 @@
 'use client'
 
+import { betaMode, inviteLabel } from '../lib/beta'
 import LoadingMark from '@/components/LoadingMark'
 import Image from 'next/image'
 import ProgressLink from './ProgressLink'
@@ -133,7 +134,7 @@ export default function FluencyLibrary({areaId,userId,authLoading,register,recen
         </div>}
         {error ? <p role="alert">Some progress or activities couldn’t be loaded. {retryButton}</p> :
          userId && !history && <LoadingMark inline label="Checking your progress…"/>}
-        {!userId && <p><button onClick={register}><u>Create an account</u></button> to save your progress.</p>}
+        {!userId && <p><button onClick={register}><u>{inviteLabel}</u></button>{betaMode ? '' : ' to save your progress.'}</p>}
       </aside>
       <section aria-label={areaId ? 'Practice packs' : 'Fluency areas'}>
         <h2>{areaId ? 'Choose a pack' : 'Choose an area'}</h2>

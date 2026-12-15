@@ -1,5 +1,6 @@
 'use client'
 
+import { inviteLabel } from '../../lib/beta'
 import { blockedPractice, legacyQuizScreensEnabled } from '@/lib/fluency-availability'
 import { PracticeFrame } from '@/components/PracticeFrame'
 import LoadingMark from '@/components/LoadingMark'
@@ -170,7 +171,7 @@ function AccountGate() {
             <p>Your account keeps your attempts and progress together.</p>
             <div className="bl-hero-actions">
               <button className="bl-button bl-button-primary" onClick={() => { setAuthMode('login'); setAuthModalOpen(true) }}>Log in</button>
-              <button className="bl-button" onClick={() => { setAuthMode('register'); setAuthModalOpen(true) }}>Create account</button>
+              <button className="bl-button" onClick={() => { setAuthMode('register'); setAuthModalOpen(true) }}>{inviteLabel}</button>
             </div>
             <Link className="bl-back-link" href="/">Back to modules</Link>
           </main>
@@ -190,7 +191,7 @@ function AccountGate() {
           <p>Your account keeps your attempts and progress together.</p>
           <div className="pv-actions">
             <button className="pv-main" onClick={() => { setAuthMode('login'); setAuthModalOpen(true) }}>Log in</button>
-            <button type="button" onClick={() => { setAuthMode('register'); setAuthModalOpen(true) }}>Create account</button>
+            <button type="button" onClick={() => { setAuthMode('register'); setAuthModalOpen(true) }}>{inviteLabel}</button>
           </div>
         </section>
         <AuthModal

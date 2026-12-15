@@ -1,5 +1,7 @@
 'use client'
 import {useState,useEffect,useRef} from 'react'
+import {betaMode} from '../../lib/beta'
+import Waitlist from '../../components/auth/Waitlist'
 import {readGhost} from './ghost'
 import GhostShare from './GhostShare'
 import Image from 'next/image'
@@ -14,9 +16,9 @@ type Progress={best:number|null;variant:number}
 const empty:Progress={best:null,variant:0}
 type Game={round:Round;bot:BotStep[];start:number;answers:string[];steps:BotStep[]}
 const profiles=[
-  {name:'Instagram',url:process.env.NEXT_PUBLIC_INSTAGRAM_URL,icon:<g fill="none" stroke="currentColor" strokeWidth="2.2"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4.3"/><circle cx="17.6" cy="6.5" r="1.2" stroke="none" fill="currentColor"/></g>},
-  {name:'Facebook',url:process.env.NEXT_PUBLIC_FACEBOOK_URL,icon:<path d="M23 12a11 11 0 1 0-12.7 10.87v-7.7H7.5V12h2.8V9.58c0-2.74 1.63-4.25 4.13-4.25.8 0 1.7.1 2.45.22v2.7H15.5c-1.36 0-1.79.85-1.79 1.72V12h3.04l-.49 3.17h-2.55v7.7A11 11 0 0 0 23 12Z"/>},
-  {name:'TikTok',url:process.env.NEXT_PUBLIC_TIKTOK_URL,icon:<path d="M13.1 2h3.6c.25 2.91 2.16 4.86 5.05 5.11v3.65a9.4 9.4 0 0 1-5.03-1.65v6.36a6.85 6.85 0 1 1-7.83-6.78v3.74a3.2 3.2 0 1 0 4.21 3.04Z"/>}
+  {name:'Instagram',icon:<g fill="none" stroke="currentColor" strokeWidth="2.2"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4.3"/><circle cx="17.6" cy="6.5" r="1.2" stroke="none" fill="currentColor"/></g>},
+  {name:'Facebook',icon:<path d="M23 12a11 11 0 1 0-12.7 10.87v-7.7H7.5V12h2.8V9.58c0-2.74 1.63-4.25 4.13-4.25.8 0 1.7.1 2.45.22v2.7H15.5c-1.36 0-1.79.85-1.79 1.72V12h3.04l-.49 3.17h-2.55v7.7A11 11 0 0 0 23 12Z"/>},
+  {name:'TikTok',icon:<path d="M13.1 2h3.6c.25 2.91 2.16 4.86 5.05 5.11v3.65a9.4 9.4 0 0 1-5.03-1.65v6.36a6.85 6.85 0 1 1-7.83-6.78v3.74a3.2 3.2 0 1 0 4.21 3.04Z"/>}
 ]
 export function Masthead(){
   return <header className={s.mast}>
@@ -27,10 +29,9 @@ export function Masthead(){
 export function Social(){
   return <div className={s.channels}>
     <p>Follow for new battle alerts</p>
-    <div>{profiles.map(({name,url,icon})=>{
+    <div>{profiles.map(({name,icon})=>{
       const art=<svg width="27" height="27" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">{icon}</svg>
-      return url?.startsWith('https://')?<a key={name} href={url} target="_blank" rel="noopener noreferrer" aria-label={'Follow on '+name}>{art}</a>:
-        <span key={name} role="img" aria-label={name} title={name}>{art}</span>
+      return <span key={name} role="img" aria-label={name} title={name}>{art}</span>
     })}</div>
   </div>
 }
@@ -38,6 +39,7 @@ function Arrow(){
   return <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M3 12h17m-7-7 7 7-7 7"/></svg>
 }
 export default function Weekly({bank,week}:{bank:Edition;week:string}){
+  const [joining,setJoining]=useState(false)
   const key='bl:weekly:'+week
   const [progress,setProgress]=useState<Progress>(empty)
   const [last,setLast]=useState<Result|null>(null)
@@ -224,8 +226,11 @@ export default function Weekly({bank,week}:{bank:Edition;week:string}){
         <label><input type="checkbox" checked={optOut} onChange={e=>{setOptOut(e.target.checked);try{localStorage.setItem('bl:noWeeklyStats',e.target.checked?'yes':'no')}catch{}}}/> Skip optional statistics on this device</label></details>
       </>}
       {!game&&<footer className={s.footer}>
+        {last&&<p className={s.enjoyed}>Enjoyed the battle?</p>}
         <a className={s.brand} href="/" onClick={()=>count('visit')}>Explore <strong>behavior<svg viewBox="0 0 100 100" aria-hidden="true"><path fill="currentColor" d="M36 0H64V36H100V64H64V100H36V64H0V36H36Z"/></svg>lingo</strong> <Arrow/></a>
+        {last&&betaMode&&<button type="button" className={s.joinBeta} onClick={()=>setJoining(true)}>Join the beta waitlist <Arrow/></button>}
         <Social/>
+        {joining&&betaMode&&<Waitlist onClose={()=>setJoining(false)}/>}
       </footer>}
     </div>}
   </div>

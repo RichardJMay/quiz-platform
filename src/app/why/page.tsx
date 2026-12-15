@@ -13,7 +13,13 @@ export default function WhyPage() {
     <article className={s.letter}>
       <header>
         <h1>Why I built <span className={s.mark} role="img" aria-label="BehaviorLingo">behavior<svg viewBox="0 0 100 100" aria-hidden="true"><path fill="currentColor" d="M36 0H64V36H100V64H64V100H36V64H0V36H36Z"/></svg>lingo</span></h1>
-        <Image className={s.portrait} src="/richard-may.webp" alt="Dr Richard May" width={1254} height={1254} priority sizes="(max-width: 760px) 235px, (max-width: 1200px) 32vw, 380px" />
+        <figure className={s.author}>
+          <Image className={s.portrait} src="/richard-may.webp" alt="" width={1254} height={1254} priority sizes="(max-width: 760px) 235px, (max-width: 1200px) 32vw, 380px" />
+          <figcaption>
+            <strong>Dr Richard May <span>BCBA-D UKBA(Cert)</span></strong>
+            Associate Professor of Behaviour Analysis
+          </figcaption>
+        </figure>
       </header>
       <div className={s.copy}>
         <p className={s.lead}>I have taught behavior analysis for over twenty years. In this time, I have seen many students prepare for university and certification exams using a familiar routine of mock exam banks, flashcard packs, and repetition. <strong>A lot of repetition.</strong></p>

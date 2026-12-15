@@ -4,6 +4,10 @@
 .mark{display:block;white-space:nowrap;letter-spacing:-.057em}
 .mark svg{display:inline-block;width:.3em;height:.3em;vertical-align:.5em;margin:0 .005em 0 .018em;color:#efb800}
 .portrait{display:block;width:min(94%,380px);height:auto;margin:32px auto 0}
+.author{margin:0;text-align:center}
+.author figcaption{margin-top:12px;font-size:clamp(15px,1.3vw,17px);line-height:1.4;color:var(--sub);text-wrap:balance}
+.author strong{display:block;margin-bottom:3px;font-size:1.19em;letter-spacing:-.02em;color:var(--ink)}
+.author strong span{font-size:.81em;font-weight:500;white-space:nowrap}
 .copy{font-size:clamp(18px,1.54vw,20px);line-height:1.65;color:#34362f}
 .copy p{margin-bottom:1.05em}
 .copy .lead,.copy .idea{color:var(--ink);font-size:1.21em;line-height:1.43;letter-spacing:-.019em}
@@ -17,12 +21,13 @@
 .signature small{font-size:.7em;font-weight:500;color:var(--sub);margin-left:4px}
 .signature div{display:flex;flex-wrap:wrap;column-gap:22px;font-size:16px}
 .signature a{display:inline-flex;align-items:center;min-height:44px}
-@media(max-height:625px){.letter>header{position:static}}
+@media(max-height:740px){.letter>header{position:static}}
 @media(max-width:760px){
   .letter{display:block;max-width:600px;margin:auto}
   .letter>header{position:static;text-align:center}
   .letter header h1{font-size:min(12vw,54px)}
-  .portrait{width:min(56vw,235px);margin:18px auto 26px}
+  .portrait{width:min(56vw,235px);margin:18px auto 0}
+  .author{margin-bottom:26px}
   .copy .lead{font-size:1.12em}
   .signature div{column-gap:16px;font-size:15px}
 }
