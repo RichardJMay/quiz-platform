@@ -1,5 +1,7 @@
 'use client'
 
+import { sprintItems } from '@/lib/fluency-feedback'
+import { useFluencyFeedback } from './FluencyFeedback'
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import Link from 'next/link'
 import { supabase } from '@/lib/supabase'
@@ -40,6 +42,7 @@ function shuffle<T>(items:T[]) {
 }
 
 export default function TimedSprint({quiz,user,mode,packId,back,adaptive,checkTyping}:Props) {
+  const reports = useFluencyFeedback()
   const typed = mode === 'typed'
   const stage = typed ? 'Type the term' : 'Choose the term'
   const aim = typed ? 6 : OPTIONS_FLUENCY_AIM
@@ -105,6 +108,7 @@ export default function TimedSprint({quiz,user,mode,packId,back,adaptive,checkTy
         .order('fluency_rate',{ascending:false,nullsFirst:false}).limit(1)
       if (best.error) setPrevious(undefined)
       else setPrevious(best.data?.[0]?.fluency_rate == null ? null : Number(best.data[0].fluency_rate))
+      reports.clear()
       setRun({id,questions:shuffle(items),terms:shuffle(bank),context})
       started.current=0
       setResult(null);setElapsed(0);setAnswers([]);setHint(false);setUsed(false);setText('')
@@ -239,6 +243,7 @@ export default function TimedSprint({quiz,user,mode,packId,back,adaptive,checkTy
   if (phase==='intro'||(preparing && !result)||phase==='expired'||!run) return <PracticeFrame stage={stage} title={quiz.title} back={back}>
     <section className="pv-result sprint-intro">
       <h1>{phase==='expired' ? 'Sprint ended' : stage}</h1>
+      {phase==='expired' && reports.review}
       {phase==='expired' && <p>The time limit was reached. No score was saved.</p>}
       <p>{typed ? 'Type each term and press Enter. Small, unambiguous spelling slips are accepted. Letter prompts turn the sprint into supported practice.' :
         'Select a term to submit it immediately. Correct terms disappear. Missed terms stay in the bank.'}</p>
@@ -272,6 +277,8 @@ export default function TimedSprint({quiz,user,mode,packId,back,adaptive,checkTy
         {previous!==undefined && (previous!==null || pb) && <p className="sp-best">
           {pb && previous!==null?'New personal best': 'Personal best'} · {speed(pb?result.rate:previous ?? 0)}/min
           <small>Perfect, unassisted sprints in this mode</small></p>}
+        {reports.history(sprintItems(quiz.id,mode,run.questions,run.terms,answers))}
+        {reports.review}
         <p role="status">{save==='pending'?'Saving sprint…':save==='failed'?'Save not confirmed. Check your progress before trying again.':
           save==='partial'?'Score saved. Individual answers couldn’t all be confirmed.':'Sprint saved.'}</p>
         <div className="pv-actions">
@@ -291,6 +298,9 @@ export default function TimedSprint({quiz,user,mode,packId,back,adaptive,checkTy
     <SprintStats ms={elapsed} score={score} count={answers.length} rate={elapsed>0?score*60000/elapsed:0}/>
     {warning && <button className="pv-main" onClick={()=>active(performance.now())}>Still here? Continue sprint</button>}
     <h1 aria-live="polite">{question?.question_text}</h1>
+    {question && reports.flag({quizId:quiz.id,mode,questionId:question.id,prompt:question.question_text,
+      choices:typed?[]:run.terms.filter(t=>!removed.has(t.id)).map(t=>t.term_text),
+      example:typed && hint && target?firstLetterPrompt(target.term_text):null})}
     {typed ? <>
       <form className="sp-form" onSubmit={e=>{e.preventDefault();answer()}}>
         <input ref={input} aria-label="Matching term" placeholder="Type the matching term" value={text}

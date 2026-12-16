@@ -1,0 +1,22 @@
+button.flag{display:inline-flex;align-items:center;gap:7px;min-height:44px;border:none;background:transparent;color:#575956;font-size:14px;padding:6px 10px;border-radius:22px}
+button.flag[aria-pressed=true]{background:#fff1bd;color:#171815}
+.review,.inbox{width:min(100%,680px);margin:24px auto;text-align:left;color:#171815;overflow-wrap:anywhere}
+.review h2,.inbox h2{font-size:21px;font-weight:650;line-height:1.25}
+.review p,.inbox p{font-size:16px;line-height:1.45;margin:10px 0;color:#50534e;text-align:left;white-space:pre-wrap}
+.item,.sent{padding:14px 0;border-top:1px solid #dadad3}
+.sent{color:#136241}
+.item summary{cursor:pointer;font-weight:600;line-height:1.45;padding:10px 0}
+.item legend{padding-top:16px;font-weight:650}
+.item fieldset{min-width:0;border:0;padding:0}
+.item label{display:flex;align-items:center;gap:9px;min-height:44px;font-size:16px}
+.item label:last-of-type{display:block;margin:12px 0}
+.item input{accent-color:#171815;width:18px;height:18px;flex-shrink:0}
+.item textarea,.inbox select{display:block;width:100%;padding:10px;border:1px solid #aaa99f;border-radius:10px;font-size:16px;background:white;margin:6px 0}
+.item button,.inbox button{display:inline-block;background:#171815;color:white;border-radius:28px;padding:10px 18px;min-height:44px;cursor:pointer;font-weight:600}
+.item button:disabled,.inbox button:disabled{opacity:.55;cursor:default}
+.inbox{padding:24px 16px 80px}
+.inbox h1{font-size:clamp(30px,6vw,48px);font-weight:700;letter-spacing:-.04em;line-height:1.1;margin:24px 0}
+.inbox mark{background:#ffce37;padding:2px 7px;border-radius:5px}
+.filters{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:18px 0}
+.filters label{flex:1 1 145px;min-width:0}
+.inbox small{display:block;margin:8px 0;color:#555751}

@@ -1,12 +1,12 @@
 'use client'
 
+import { useMarginalPack } from '@/lib/useMarginalPack'
 import { useEffect, useState } from 'react'
 import { marginalDifferencesEnabled } from '@/lib/fluency-availability'
 import Link from 'next/link'
 import { useAuth } from '@/contexts/AuthContext'
 import { supabase } from '@/lib/supabase'
 import ConceptPracticeRecord from '@/components/ConceptPracticeRecord'
-import { CONCEPT_PILOT_QUIZ_ID } from '@/lib/concept-practice'
 
 type ContextTiming = {
   id: string; total_questions: number; correct_answers: number;
@@ -66,8 +66,9 @@ function LegacyContextPracticeRecord({ quizId }: { quizId: string }) {
 }
 
 export default function ContextPracticeRecord({ quizId }: { quizId: string }) {
+  const marginal = useMarginalPack(quizId)
   return <>
     <LegacyContextPracticeRecord quizId={quizId} />
-    {marginalDifferencesEnabled && quizId === CONCEPT_PILOT_QUIZ_ID && <ConceptPracticeRecord quizId={quizId} />}
+    {marginalDifferencesEnabled && marginal.pack && <ConceptPracticeRecord quizId={quizId} />}
   </>
 }

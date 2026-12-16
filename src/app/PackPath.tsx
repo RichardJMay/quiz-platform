@@ -1,8 +1,8 @@
+import { useMarginalPack } from '@/lib/useMarginalPack'
 import { inviteLabel } from '../lib/beta'
 import { marginalDifferencesEnabled } from '@/lib/fluency-availability'
 import Link from 'next/link'
 import { ArrowRight, Check, LockKeyhole, ChartNoAxesCombined } from 'lucide-react'
-import { CONCEPT_PILOT_QUIZ_ID } from '@/lib/concept-practice'
 import { getPackGuide } from '@/lib/quiz-pathway'
 import { OPTIONS_FLUENCY_AIM } from '@/lib/daily-progress'
 import type { Pack, Evidence } from './fluency-records'
@@ -59,6 +59,7 @@ function aim(days:number, rate:number) {
 export default function PackPath({pack,area,name,record:r,register}: {
   pack:Pack; area:string; name:string; record?:Evidence; register:()=>void
 }) {
+  const marginal = useMarginalPack(pack.id)
   const guide = getPackGuide(pack.title)
   const id = encodeURIComponent(pack.id)
   const quiz = '/quiz?id='+id
@@ -67,7 +68,7 @@ export default function PackPath({pack,area,name,record:r,register}: {
   const afterBaseline = !r || !!r.adaptive || !!r.baseline
   const baseline = r?.adaptive && !timing
   const complete = !!r && r.total > 0 && r.ready === r.total
-  const pilot = marginalDifferencesEnabled && pack.id === CONCEPT_PILOT_QUIZ_ID
+  const pilot = Boolean(marginal.pack)
   const points: Point[] = [
     {label:'Baseline',mark:'1',passed:r?.baseline,href:baseline ? quiz : undefined,
       hint:!r ? 'Sign in to start' : r.baseline ? 'Completed' : r.unlocked ? 'Prior practice recognised' :
@@ -84,7 +85,7 @@ export default function PackPath({pack,area,name,record:r,register}: {
     {label:'Terms in context',mark:'4a',href:r?.context ? quiz+'&stage=context' : undefined,
       passed:r?.contextDone,hint:r?.contextDone ? 'Perfect set completed' : r?.context ? 'Match situations to terms' : !r?.days ? 'Meet the sprint aim once' : 'Not yet available'},
     {label:'Marginal differences',mark:'4b',href:pilot && r?.context ? quiz+'&stage=concept' : undefined,
-      passed:pilot && r?.conceptDone,hint:!pilot ? 'Coming soon' : r?.conceptPending ? 'Resume set' :
+      passed:pilot && r?.conceptDone,hint:!pilot ? (marginal.loading ? 'Checking availability…' : marginal.failed ? 'Reload to check availability' : 'Not yet available') : r?.conceptPending ? 'Resume set' :
         r?.conceptDone ? 'Perfect set completed' : r?.context ? 'Examples and nonexamples' : !r?.days ? 'Meet the sprint aim once' : 'Not yet available'},
   ]
   const priority = pilot && r?.conceptPending ? [5,0,1,2,4] : r?.days && r.context ? [4,5,2,1,0] : [0,1,2,4,5]

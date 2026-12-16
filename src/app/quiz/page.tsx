@@ -10,8 +10,7 @@ import QuizTakerBanked from '@/components/QuizTakerBanked'
 import QuizTakerBankedTyped from '@/components/QuizTakerBankedTyped'
 import AdaptiveTeaching from '@/components/AdaptiveTeaching'
 import AdaptiveBaseline from '@/components/AdaptiveBaseline'
-import ConceptPractice from '@/components/ConceptPractice'
-import { CONCEPT_PILOT_QUIZ_ID } from '@/lib/concept-practice'
+import MarginalStage from '@/components/MarginalStage'
 import { supabase } from '@/lib/supabase'
 import { useAuth } from '@/contexts/AuthContext'
 import AuthModal from '@/components/auth/AuthModal'
@@ -125,7 +124,7 @@ function QuizLoader() {
 
   if (contextPractice && responseMode === 'typed') return <p>Practice questions use the options pack.</p>
   if (conceptPractice) {
-    if (responseMode === 'options' && quizId === CONCEPT_PILOT_QUIZ_ID) return <ConceptPractice key={quizId} quizId={quizId} />
+    if (responseMode === 'options' && quizId) return <MarginalStage key={quizId} quizId={quizId} back={pack.back} />
     return <p>Examples and nonexamples are not available for this pack yet.</p>
   }
   if (contextPractice) return <QuizTakerBanked key={`${quizId}:context`} contextPractice back={pack.back} />

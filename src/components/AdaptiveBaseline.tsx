@@ -1,5 +1,6 @@
 'use client'
 
+import { useFluencyFeedback } from './FluencyFeedback'
 import LoadingMark from '@/components/LoadingMark'
 import { useEffect, useRef, useState } from 'react'
 import { PracticeFrame, Definition, Readiness } from './PracticeFrame'
@@ -15,6 +16,7 @@ type BaselineView =
 type PackSummary = { totalTerms: number; readyTerms: number }
 
 export default function AdaptiveBaseline({quizId,title,back}: {quizId:string;title:string;back:string}) {
+  const reports = useFluencyFeedback()
   const [view, setView] = useState<BaselineView | null>(null)
   const [selected, setSelected] = useState<string | null>(null)
   const [busy, setBusy] = useState(true)
@@ -103,6 +105,7 @@ export default function AdaptiveBaseline({quizId,title,back}: {quizId:string;tit
       {!busy && <button className="pv-main" onClick={() => window.location.reload()}>Try again</button>}
     </section>}
     {view?.status === 'completed' && <section className="pv-result" aria-live="polite">
+      {reports.review}
       <h1>{view.correct} of {view.total} correct</h1>
       <p>Your baseline is saved. Practise with feedback or try a timed sprint using the whole pack.</p>
       {summary ? <Readiness ready={summary.readyTerms} total={summary.totalTerms}/> :
@@ -113,6 +116,8 @@ export default function AdaptiveBaseline({quizId,title,back}: {quizId:string;tit
         <Link href={'/quiz?id='+encodeURIComponent(quizId)+'&stage=timing'}>Choose the term →</Link>
       </div>
     </section>}
+    {active && reports.flag({quizId,mode:'baseline',sessionId:active.sessionId,
+      ordinal:active.ordinal,prompt:active.definition,choices:active.options.map(t=>t.text)},busy)}
     {active && <Definition key={active.sessionId+':'+active.ordinal} text={active.definition} options={active.options}
       selected={selected} select={setSelected} busy={busy}>
       {error && <p role="alert">{error}</p>}

@@ -32,8 +32,8 @@ export default function ConceptPracticeRecord({ quizId }: { quizId: string }) {
     return () => { active = false }
   }, [quizId, user?.id])
   const current = record?.userId === user?.id && record?.quizId === quizId ? record : null
-  return <section className="bl-history-panel bl-context-history" aria-label="Examples and nonexamples record">
-    <div className="bl-panel-heading"><div><p className="bl-kicker">Further generalisation</p><h2>Examples and nonexamples.</h2></div>
+  return <section className="bl-history-panel bl-context-history" aria-label="Marginal differences record">
+    <div className="bl-panel-heading"><div><p className="bl-kicker">Further generalisation</p><h2>Marginal differences.</h2></div>
       {current?.unlocked && <Link className="bl-button" href={`/quiz?id=${quizId}&stage=concept`}>{current.active ? 'Continue practice' : 'Start practice'} →</Link>}
     </div>
     {failed ? <p role="alert">Could not load the practice record. Reload the page to try again.</p>

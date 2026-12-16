@@ -1,5 +1,6 @@
 'use client'
 
+import { useFluencyFeedback } from './FluencyFeedback'
 import LoadingMark from '@/components/LoadingMark'
 import { useEffect, useRef, useState } from 'react'
 import { PracticeFrame, Definition, Readiness } from './PracticeFrame'
@@ -18,6 +19,7 @@ type TeachingView =
 type Feedback = { status: 'feedback'; correct: boolean; correctTerm: string; next: TeachingView }
 
 export default function AdaptiveTeaching({ quizId, title, back }: { quizId: string; title: string; back:string }) {
+  const reports = useFluencyFeedback()
   const [view, setView] = useState<TeachingView | null>(null)
   const [feedback, setFeedback] = useState<Feedback | null>(null)
   const [selected, setSelected] = useState<string | null>(null)
@@ -34,6 +36,7 @@ export default function AdaptiveTeaching({ quizId, title, back }: { quizId: stri
         p_quiz_id: quizId,
       })
       if (startError) throw startError
+      reports.clear()
       setView(data as TeachingView)
       setFeedback(null)
       setSelected(null)
@@ -100,12 +103,14 @@ export default function AdaptiveTeaching({ quizId, title, back }: { quizId: stri
       {!busy && <button className="pv-main" onClick={() => void begin()}>Try again</button>}
     </section>}
     {view?.status === 'unlocked' && <section className="pv-result">
+      {reports.review}
       <h1>Accuracy goal reached</h1>
       <p>You’ve already unlocked fluency practice. Start a sprint or return to your pack map.</p>
       <div className="pv-actions"><Link className="pv-main" href={sprint}>Choose the term →</Link>
         <Link href={back}>Pack map</Link></div>
     </section>}
     {view?.status === 'completed' && <section className="pv-result" aria-live="polite">
+      {reports.review}
       <h1>{view.correct} of {view.answered} correct</h1>
       <p>{view.unlocked ? 'Your accuracy goal is complete.' : 'Your learning set is saved.'}</p>
       <Readiness ready={view.ready} total={view.terms}/>
@@ -116,6 +121,8 @@ export default function AdaptiveTeaching({ quizId, title, back }: { quizId: stri
         <Link className={view.unlocked ? 'pv-main' : undefined} href={sprint}>Choose the term →</Link>
       </div>
     </section>}
+    {active && reports.flag({quizId,mode:'teaching',sessionId:active.sessionId,
+      ordinal:active.ordinal,prompt:active.definition,choices:active.options.map(t=>t.text),example:active.example},busy)}
     {active && <Definition key={active.sessionId+':'+active.ordinal} text={active.definition} options={active.options}
       selected={selected} select={setSelected} busy={busy} example={active.example} feedback={feedback}>
       <div className="pv-actions">

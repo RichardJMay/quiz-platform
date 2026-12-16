@@ -1,5 +1,6 @@
 'use client'
 
+import { useFluencyFeedback } from './FluencyFeedback'
 import { OPTIONS_FLUENCY_AIM } from '@/lib/daily-progress'
 import ActivityHistory from './ActivityHistory'
 import { legacyQuizScreensEnabled } from '@/lib/fluency-availability'
@@ -53,6 +54,7 @@ const IDLE_TIMEOUT_MS = 5 * 60 * 1000
 const IDLE_WARNING_MS = 4.5 * 60 * 1000
 
 export default function QuizTakerBanked({ contextPractice = false, optionsTiming = false, back = "/#modules" }: { contextPractice?: boolean; optionsTiming?: boolean; back?:string }) {
+  const reports = useFluencyFeedback()
   const searchParams = useSearchParams()
   const router = useRouter()
   const quizId = searchParams.get('id')
@@ -236,6 +238,7 @@ export default function QuizTakerBanked({ contextPractice = false, optionsTiming
       setSelectedQuiz(quiz)
       setAttemptContext(context)
       setRemainingTerms(activeTerms) // fixed order; correct terms leave the bank
+      reports.clear()
       setQuestions(randomizedQs as BankedQuestion[])
       setCurrentQuestionIndex(0)
       setSelectedTermId('')
@@ -550,6 +553,7 @@ export default function QuizTakerBanked({ contextPractice = false, optionsTiming
     </PracticeFrame>
     if (quizCompleted && result) return <PracticeFrame {...frame}>
       <section className="pv-result">
+        {reports.review}
         <h1>{result.complete ? score+' of '+questions.length+' correct' : 'Set ended'}</h1>
         {result.complete && <p>{result.percentage}% accuracy · {result.rate.toFixed(1)} correct/min · {Math.round(result.minutes*60)} seconds</p>}
         <p role="status">{!result.complete ? 'This set ended after inactivity. No set score was saved.' :
@@ -588,6 +592,7 @@ export default function QuizTakerBanked({ contextPractice = false, optionsTiming
     if (attemptContext?.stage === 'accuracy' && quizCompleted && result) {
       return <PracticeFrame title={title} stage="Build accuracy" back={back}>
         <section className="pv-result">
+          {reports.review}
           <h1>{result.complete ? score+' of '+questions.length+' correct' : 'Set ended'}</h1>
           <p role="status">{!result.complete ? 'This set ended after inactivity and wasn’t recorded.' :
             !result.saved ? 'Saving wasn’t confirmed. Check your progress before starting another set.' :
@@ -620,6 +625,9 @@ export default function QuizTakerBanked({ contextPractice = false, optionsTiming
           scenario={contextPractice ? currentQuestionIndex+1 : undefined} busy={responseSaving || saving}
           answered={currentQuestionIndex + (showFeedback ? 1 : 0)} total={questions.length} ready={contextPractice ? score+' correct · '+remainingTerms.length+' in bank · '+currentRate.toFixed(1)+' correct/min' : score+' correct'}>
           {idleWarning && <p role="alert">This session will end soon. <button onClick={() => { startIdleTimers(); setIdleWarning(false) }}>Continue session</button></p>}
+          {reports.flag({quizId:selectedQuiz.id,mode:contextPractice?'context':'accuracy',
+            questionId:currentQuestion.id,prompt:currentQuestion.question_text,
+            choices:options.map(t=>t.term_text),example:hintShown ? currentQuestion.hint : null},responseSaving || saving)}
           <Definition key={currentQuestionIndex} text={currentQuestion.question_text} busy={responseSaving || saving}
             options={options.map(t => ({id:t.id,text:t.term_text}))} selected={selectedTermId} select={setSelectedTermId}
             feedback={showFeedback ? {correct:selectedTermId===currentQuestion.correct_term_id,
