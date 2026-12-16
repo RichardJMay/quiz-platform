@@ -32,7 +32,7 @@ function continueStudy(){
   if(i<0)return hub();
   S.mode='linear';startStage(i);
 }
-function reset(){S={stage:0,mode:'linear',view:'intro',cleared:new Set(accountLevels?.completed||[]),logs:[],attempts:accountLevels?.attempts?.slice()||[],pending:!!accountLevels?.pending,busted:new Set(),answered:Object.create(null),mastered:!!accountLevels?.mastered,focus:[],balls:0,streak:0};}
+function reset(){S={stage:0,mode:'linear',view:'intro',cleared:new Set(accountLevels?.completed||[]),logs:[],attempts:accountLevels?.attempts?.slice()||[],pending:!!accountLevels?.pending,busted:new Set(),answered:Object.create(null),mastered:!!accountLevels?.mastered,focus:[],tokens:0};}
 function hud(){document.getElementById('hud').innerHTML=`<span>${S.view==='stage'?'LEVEL '+(S.stage+1)+' / '+NAMES.length:S.view==='mastery'?'MASTERY CHECK':esc(moduleInfo.name.toUpperCase())}</span><span>${S.cleared.size}/${NAMES.length} LEVELS CLEAR</span>`;}
 function show(html){app.innerHTML=`<div class="col">${html}</div>`;hud();return app.firstElementChild;}
 function btn(id,fn){document.getElementById(id).onclick=fn;}
@@ -40,7 +40,7 @@ function btn(id,fn){document.getElementById(id).onclick=fn;}
 function startStage(i){
   if(!STAGES[i])return;
   window.scrollTo(0,0);
-  S.stage=i;
+  S.stage=i; S.tokens=0; S.ratios=[]; S.credit=0;
   recordLevel('visit',i);
   course.teach(i);
 }
@@ -93,4 +93,82 @@ function home(){
   btn('hCheck',()=>{S.mode='home';taken>=checkLimit&&!S.pending?hub():beginCheck()});
   if(course.placement)btn('hMcq',course.placement);
   if(course.recommendedIndex && document.getElementById('hRec'))btn('hRec',()=>go(course.recommendedIndex()));
+}
+
+// Session rewards belong to the current level. They never enter a progress record.
+// Draw a bounded sequence of response requirements for this level.
+// Randomise both the total and the gaps. An error never consumes credit.
+function planTokens(typical,random=Math.random){
+  const total=Math.max(10,typical+Math.floor(random()*3)-1);
+  const gaps=Array(9).fill(Math.floor(total/9));
+  for(let k=0;k<total%9;k++)gaps[k]++;
+  if(gaps[8]>=2){gaps[8]--;gaps[0]++}
+  for(let k=8;k>0;k--){
+    const j=Math.floor(random()*(k+1));
+    [gaps[k],gaps[j]]=[gaps[j],gaps[k]];
+  }
+  return gaps;
+}
+// When a secure target skips a planned question, remove one remaining
+// response requirement. Never award a token just for skipping practice.
+function shortenTokenPlan(){
+  let best=-1, largest=1;
+  for(let i=S.tokens;i<S.ratios.length;i++){
+    const left=S.ratios[i]-(i===S.tokens?S.credit:0);
+    if(left>largest){best=i;largest=left}
+  }
+  if(best>=0)S.ratios[best]--;
+}
+function creditCorrect(finalTask){
+  if(S.tokens>=9||!S.ratios?.length)return false;
+  S.credit++;
+  if(S.credit<S.ratios[S.tokens]||(S.tokens===8&&!finalTask))return false;
+  S.tokens++;S.credit=0;
+  return true;
+}
+function tokenBoard(animate=false){
+  const slots=Array.from({length:9},(_,i)=>i<S.tokens?
+    `<i class="filled${animate&&i===S.tokens-1?' arrived':''}">r<sup>+</sup></i>`:'<i></i>').join('');
+  return `<div class="bl-board"><b>Tokens <span>${S.tokens}/9</span></b><div aria-hidden="true">${slots}</div></div>`;
+}
+function refreshBoard(){
+  document.getElementById('tokenCount').innerHTML=tokenBoard(true);
+}
+function gameDocument(game,tokens){
+  const root='/bl-games/v1/';
+  const data=JSON.stringify({...game.content,tokens}).replace(/</g,'\\u003c');
+  const scripts=[...(game.resources||[]),game.id].map(name=>
+    '<script src="'+root+name+'.js"><\/script>').join('');
+  return '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'+
+    '<title>'+esc(game.name)+'</title><link rel="stylesheet" href="'+root+'style.css"></head><body>'+
+    game.html+'<script type="application/json" id="game-data">'+data+'<\/script>'+scripts+'</body></html>';
+}
+function offerGame(notice,game,label,advance){
+  const leave=()=>{window.scrollTo(0,0);advance()};
+  const render=()=>{
+    S.view='gameReady';
+    window.scrollTo(0,0);
+    show(notice+(game?`<section class="panel reward">
+      <span class="tag">Optional game</span><h2>${esc(game.name)}</h2>
+      ${tokenBoard()}
+      <p>${esc(game.reward)}</p><p>${esc(game.how)}</p>
+      <button class="btn" id="play">Play game</button>
+      <p class="session-note">Replay freely. Tokens and stars are just for this session.</p>
+      </section>`:'')+`<button class="btn alt" id="skip">${esc(label)}</button>`);
+    btn('bank',hub);btn('skip',leave);
+    if(game)btn('play',()=>{
+      S.view='game';
+      window.scrollTo(0,0);
+      show(`<section id="bl-game-player"><nav aria-label="Game controls">
+        <button id="closeGame">Exit game</button>
+        ${S.mode==='hub'?'':'<button id="progressGame">Progress</button>'}
+        <button id="nextGame">${esc(label)}</button></nav>
+        <iframe sandbox="allow-scripts" id="gameFrame" title="${esc(game.name)}"></iframe></section>`);
+      btn('closeGame',()=>{render();document.getElementById('play').focus?.()});btn('nextGame',leave);
+      if(S.mode!=='hub')btn('progressGame',hub);
+      document.getElementById('gameFrame').srcdoc=gameDocument(game,S.tokens);
+      document.getElementById('closeGame').focus?.();
+    });
+  };
+  render();
 }

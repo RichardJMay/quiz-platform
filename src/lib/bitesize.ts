@@ -30,7 +30,7 @@ function check(total:number,sha256:string) {
 
 export const bitesizeModules:readonly BitesizeModule[]=[
   {
-    id:'motivation',integrated:true,physics:true,name:'Motivating Operations',release:'1',access:'bitesize',
+    id:'motivation',integrated:true,physics:false,name:'Motivating Operations',release:'1',access:'bitesize',
     levels:[
       level('learn-distinction','Learn the distinction','adaptive-targets'),
       level('matched-examples','Matched examples','adaptive-targets-and-sort'),

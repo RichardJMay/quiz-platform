@@ -205,3 +205,94 @@ test('A second course uses the same home, unlock, progress and mastery UI with n
   assert(run("beginCheck();app.innerHTML.includes('2 out of 2')"))
   assert(run("finishCheck({passed:true,score:2,total:2,review:[]});hub();S.mastered && S.cleared.size===1"))
 })
+
+test('Tokens reward new practice, reset per level and never gate the game',()=>{
+  const run=preview('motivation')
+  run("window.parent={postMessage(){}};startStage(0)")
+  assert.equal(run("S.ratios=[2,1,2,1,2,1,2,1,2];creditCorrect(false);creditCorrect(false);creditCorrect(false);S.tokens"),2)
+  assert.equal(run("for(let i=0;i<20;i++)creditCorrect(false);S.tokens"),8)
+  assert.equal(run("creditCorrect(true);S.tokens"),9)
+  assert.equal(run("startStage(1);S.tokens+S.credit"),0)
+  run("stageEnd();document.getElementById('play').onclick()")
+  assert.equal(run("unlockedQs().length"),3)
+  run("document.getElementById('closeGame').onclick();document.getElementById('skip').onclick()")
+  assert.equal(run("S.stage"),2)
+  assert.equal(run("S.cleared.size"),1)
+})
+test('Five optional games use local resources, with progress accessible even before assets load',()=>{
+  const run=preview('motivation')
+  run("window.parent={postMessage(){}}")
+  for(let i=0;i<5;i++){
+    const html=run("S.mode='linear';startStage("+i+");S.tokens=1;stageEnd();document.getElementById('play').onclick();document.getElementById('gameFrame').srcdoc")
+    assert(html.includes('mo-'+(i+1)+'.js'))
+    assert(!html.includes('https://'))
+    const content=JSON.parse(html.match(/id="game-data">(.+?)<\/script>/s)[1])
+    assert.equal(content.tokens,1)
+    if(i<2) assert.equal(content.truths.length,3)
+    else for(const set of content.bank)assert.equal(set.length,i===4?4:3)
+    for(const [,file] of html.matchAll(/(?:href|src)="(\/bl-games\/[^"]+)"/g)){
+      const code=readFileSync('public'+file,'utf8')
+      assert.doesNotMatch(code,/localStorage|postMessage\(|fetch\(/)
+    }
+    run("document.getElementById('progressGame').onclick()")
+    assert.equal(run("S.view"),'hub')
+    assert.equal(run('unlockedQs().length'),3*(i+1))
+  }
+  assert.equal(run('S.mastered'),false)
+})
+
+test('MO games initialise, show earned shots, review and replay in an isolated document',()=>{
+  const run=preview('motivation')
+  run("window.parent={postMessage(){}}")
+  for(let i=0;i<5;i++){
+    const html=run("startStage("+i+");S.tokens=1;stageEnd();document.getElementById('play').onclick();document.getElementById('gameFrame').srcdoc")
+    const noop=()=>{}, drawing=new Proxy({},{get:(obj,key)=>obj[key]||noop})
+    const element=()=>({style:{},children:[],clientWidth:310,remove:noop,addEventListener:noop,
+      classList:{add:noop,remove:noop,toggle:noop},getContext:()=>drawing,setAttribute:noop,querySelectorAll:()=>[]})
+    const nodes={}, select=s=>nodes[s]??=element()
+    const document={getElementById:id=>select('#'+id),querySelector:select,querySelectorAll:()=>[],
+      createElement:element,fonts:{ready:{then:noop}},body:element(),addEventListener:noop}
+    select('#game-data').textContent=html.match(/id="game-data">(.+?)<\/script>/s)[1]
+    const context=createContext({document,Image:class{},matchMedia:()=>({matches:false}),navigator:{},
+      addEventListener:noop,performance:{now:()=>10},requestAnimationFrame:noop,setTimeout:noop,scrollTo:noop})
+    context.window=context
+    for(const [,file] of html.matchAll(/<script src="(\/bl-games\/[^"]+)"/g))
+      runInContext(readFileSync('public'+file,'utf8'),context,{timeout:2500})
+    for(let j=0;j<5;j++){
+      assert.equal(select('#balls').innerHTML.match(/class="on"/g)?.length,1)
+      assert.equal(select('#balls').innerHTML.match(/class="practice"/g)?.length,2)
+      select('#skip').onclick()
+      assert(!select('#card').innerHTML.includes('undefined'))
+      select('#restart').onclick()
+    }
+  }
+})
+
+test('Token requirements vary, first tries accrue credit and a perfect board is optional',()=>{
+  const run=preview('motivation')
+  for(const n of [11,15,16,22,32]){
+    for(const r of [0,0.35,0.99]){
+      const gaps=run('planTokens('+n+',()=>'+r+')')
+      assert.equal(gaps.length,9)
+      assert(new Set(gaps).size>1)
+      assert(gaps.every(g=>g>=1&&g<=5))
+      assert(Math.abs(gaps.reduce((a,b)=>a+b)-n)<=1)
+    }
+  }
+  run("window.parent={postMessage(){}};startStage(0);S.ratios=Array(9).fill(2)")
+  assert.equal(run("creditCorrect(false);registerError(LEAD[0][0],'wrong');S.credit"),1)
+  assert(run("creditCorrect(false);tokenBoard(true).includes('filled arrived')"))
+  assert.equal(run("creditCorrect(true);S.tokens"),1)
+  assert.equal(run("stageEnd();unlockedQs().length"),3)
+})
+
+test('Shortened teaching paths preserve credit and reserve token nine until the final response',()=>{
+  const run=preview('motivation')
+  run("window.parent={postMessage(){}};startStage(2);S.ratios=[2,3,2,2,2,2,2,2,2];creditCorrect(false);shortenTokenPlan()")
+  assert.equal(run("S.ratios.join('')"),'222222222')
+  assert.equal(run("S.credit"),1)
+  assert.equal(run("S.tokens"),0)
+  assert.equal(run("for(let j=0;j<14;j++)shortenTokenPlan();S.ratios[0]"),2)
+  assert.equal(run("for(let j=0;j<25;j++)creditCorrect(false);S.tokens"),8)
+  assert.equal(run("creditCorrect(true);S.tokens"),9)
+})

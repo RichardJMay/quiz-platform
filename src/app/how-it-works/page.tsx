@@ -165,7 +165,7 @@ function ActivityGuide({battle=false}:{battle?:boolean}){
 const activities = [
   ['learn',440,'Learn the rule','A worked example','See the answer and the reason together. Here the wait changes each time. Food or points follow the first response after each wait. That makes it a variable interval.','A worked example highlights Variable interval in green and explains why.'],
   ['transfer',510,'Try it without clues','Read a record','As the hints fade, you make more of the decisions. Look at the steps on this chart. They get closer together as the response rate increases. Can you spot the pattern?','A cumulative record curves upwards above four descriptions of response patterns.'],
-  ['arcade',620,'Play a mini-game','Brick breaker','Earn balls during practice. Then steer the paddle to break a row of bricks and challenge a myth about schedules. Arcade rounds are optional.','Three rows of myth bricks sit above a ball and paddle in Brick breaker.'],
+  ['arcade',620,'Play a mini-game','Brick breaker','Earn tokens during practice. In this game, tokens turn into balls. Steer the paddle to break a row of bricks and challenge a myth about schedules. Arcade rounds are optional.','Three rows of myth bricks sit above a ball and paddle in Brick breaker.'],
 ] as const
 
 function ModuleGuide(){
