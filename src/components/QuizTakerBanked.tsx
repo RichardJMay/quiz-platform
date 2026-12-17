@@ -1,5 +1,7 @@
 'use client'
 
+// BCBA coordinated practice 20261217
+import { bcbaReviewChoices, bcbaQuestionOrder } from '@/lib/fluency-feedback'
 import { useFluencyFeedback } from './FluencyFeedback'
 import { OPTIONS_FLUENCY_AIM } from '@/lib/daily-progress'
 import ActivityHistory from './ActivityHistory'
@@ -239,7 +241,7 @@ export default function QuizTakerBanked({ contextPractice = false, optionsTiming
       setAttemptContext(context)
       setRemainingTerms(activeTerms) // fixed order; correct terms leave the bank
       reports.clear()
-      setQuestions(randomizedQs as BankedQuestion[])
+      setQuestions(bcbaQuestionOrder(activeTerms,randomizedQs as BankedQuestion[],contextPractice))
       setCurrentQuestionIndex(0)
       setSelectedTermId('')
       setShowFeedback(false)
@@ -273,14 +275,15 @@ export default function QuizTakerBanked({ contextPractice = false, optionsTiming
 
   // Keep the full bank stable; randomise the reduced prompt for each question.
   const options: Term[] = useMemo(() => {
+    const legalChoices=bcbaReviewChoices(terms,remainingTerms,currentQuestion?.correct_term_id,contextPractice)
     if (!currentQuestion) return []
     if (fewerOptions && attemptContext?.stage === 'accuracy') {
-      const correct = remainingTerms.find(t => t.id === currentQuestion.correct_term_id)
-      const distractors = remainingTerms.filter(t => t.id !== currentQuestion.correct_term_id).slice(0, 2)
-      return correct ? shuffle([correct, ...distractors]) : remainingTerms
+      const correct = legalChoices.find(t => t.id === currentQuestion.correct_term_id)
+      const distractors = legalChoices.filter(t => t.id !== currentQuestion.correct_term_id).slice(0, 2)
+      return correct ? shuffle([correct, ...distractors]) : legalChoices
     }
-    return remainingTerms
-  }, [remainingTerms, currentQuestion?.id, currentQuestion?.correct_term_id, fewerOptions, attemptContext?.stage])
+    return legalChoices
+  }, [remainingTerms, currentQuestion?.id, currentQuestion?.correct_term_id, fewerOptions, attemptContext?.stage, terms, contextPractice])
 
   const getCurrentFluencyRate = () => {
     if (!startTime) return 0
@@ -623,7 +626,7 @@ export default function QuizTakerBanked({ contextPractice = false, optionsTiming
       return <div onMouseMove={startIdleTimers} onKeyDown={startIdleTimers}>
         <PracticeFrame title={title} stage={contextPractice ? 'Terms in context' : 'Build accuracy'} back={back} exit="Exit set"
           scenario={contextPractice ? currentQuestionIndex+1 : undefined} busy={responseSaving || saving}
-          answered={currentQuestionIndex + (showFeedback ? 1 : 0)} total={questions.length} ready={contextPractice ? score+' correct · '+remainingTerms.length+' in bank · '+currentRate.toFixed(1)+' correct/min' : score+' correct'}>
+          answered={currentQuestionIndex + (showFeedback ? 1 : 0)} total={questions.length} ready={contextPractice ? score+' correct · '+options.length+' in bank · '+currentRate.toFixed(1)+' correct/min' : score+' correct'}>
           {idleWarning && <p role="alert">This session will end soon. <button onClick={() => { startIdleTimers(); setIdleWarning(false) }}>Continue session</button></p>}
           {reports.flag({quizId:selectedQuiz.id,mode:contextPractice?'context':'accuracy',
             questionId:currentQuestion.id,prompt:currentQuestion.question_text,

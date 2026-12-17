@@ -1,5 +1,7 @@
 'use client'
 
+// BCBA coordinated practice 20261217
+import { bcbaReviewChoices, bcbaQuestionOrder } from '@/lib/fluency-feedback'
 import { sprintItems } from '@/lib/fluency-feedback'
 import { useFluencyFeedback } from './FluencyFeedback'
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
@@ -109,7 +111,7 @@ export default function TimedSprint({quiz,user,mode,packId,back,adaptive,checkTy
       if (best.error) setPrevious(undefined)
       else setPrevious(best.data?.[0]?.fluency_rate == null ? null : Number(best.data[0].fluency_rate))
       reports.clear()
-      setRun({id,questions:shuffle(items),terms:shuffle(bank),context})
+      setRun({id,questions:typed?shuffle(items):bcbaQuestionOrder(bank,shuffle(items)),terms:shuffle(bank),context})
       started.current=0
       setResult(null);setElapsed(0);setAnswers([]);setHint(false);setUsed(false);setText('')
       setWarning(false);setPhase('live')
@@ -294,12 +296,13 @@ export default function TimedSprint({quiz,user,mode,packId,back,adaptive,checkTy
   }
 
   const removed=new Set(answers.filter(a=>a.correct).map(a=>a.selected_term_id))
+  const bcbaShown=typed?[]:bcbaReviewChoices(run.terms,run.terms.filter(t=>!removed.has(t.id)),question?.correct_term_id)
   return <PracticeFrame title={quiz.title} stage={stage} back={back} exit="Exit sprint" answered={answers.length} total={run.questions.length}>
     <SprintStats ms={elapsed} score={score} count={answers.length} rate={elapsed>0?score*60000/elapsed:0}/>
     {warning && <button className="pv-main" onClick={()=>active(performance.now())}>Still here? Continue sprint</button>}
     <h1 aria-live="polite">{question?.question_text}</h1>
     {question && reports.flag({quizId:quiz.id,mode,questionId:question.id,prompt:question.question_text,
-      choices:typed?[]:run.terms.filter(t=>!removed.has(t.id)).map(t=>t.term_text),
+      choices:bcbaShown.map(t=>t.term_text),
       example:typed && hint && target?firstLetterPrompt(target.term_text):null})}
     {typed ? <>
       <form className="sp-form" onSubmit={e=>{e.preventDefault();answer()}}>
@@ -315,7 +318,7 @@ export default function TimedSprint({quiz,user,mode,packId,back,adaptive,checkTy
       {hint && <strong>{firstLetterPrompt(target.term_text)}</strong>}</div>}
     </> : <div className="pv-bank sp-bank" role="group" aria-label="Choose a term">
       {run.terms.map(term=>{
-        const gone=removed.has(term.id)
+        const gone=!bcbaShown.some(t=>t.id===term.id)
         const hit=last?.selected_term_id===term.id
         return <button key={term.id} disabled={gone} aria-hidden={gone} onClick={e=>{
           if (!gone && e.detail<=1) answer(term)
