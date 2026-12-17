@@ -38,5 +38,8 @@ export default function Footer({active, homeAnchor=false}:{active?:string;homeAn
     <Link className={s.why} href="/why" aria-current={active==='/why'?'page':undefined}>
       <span>Why <Wordmark />?</span><Arrow />
     </Link>
+    <small className={s.notice}>
+  <Wordmark /> is independent and is not affiliated with, sponsored by, or endorsed by the Behavior Analyst Certification Board® (BACB®).
+</small>
   </footer>
 }

@@ -1,0 +1,8 @@
+main.page{display:grid;align-content:center;justify-items:center;min-height:68svh;background:#fcfbf7;color:#171815;padding:32px 18px;line-height:1.5}
+.page>div{width:min(100%,510px)}
+.page .back,.page .extra{display:flex;align-items:center;min-height:44px;width:fit-content;color:#565954}
+.page.page h1{font-size:clamp(32px,5vw,56px);line-height:1.06;letter-spacing:-.045em;font-weight:700;margin:20px 0}
+.page p{font-size:18px;color:#565954;margin:0 0 22px}
+.page.page .go{display:inline-flex;background:#171815;color:#fff;font-weight:600;padding:12px 20px;border-radius:40px;cursor:pointer;min-height:46px}
+.page .extra{margin-top:8px}
+.page a:hover{text-decoration:underline;text-underline-offset:4px}

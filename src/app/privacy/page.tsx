@@ -1,7 +1,9 @@
 import Link from 'next/link'
 import LegalLayout from '@/components/layout/LegalLayout'
 
-export const metadata = { title:'Privacy notice | BehaviorLingo' }
+import { guideMeta } from '../../lib/site-seo'
+
+export const metadata = guideMeta('/privacy')
 
 export default function PrivacyPage() {
   return <LegalLayout title="Privacy notice" active="/privacy">

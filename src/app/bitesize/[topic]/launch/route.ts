@@ -1,16 +1,15 @@
 import { integratedLessonsEnabled } from '../../../../server/bitesize-access'
 import { lessonSource } from '../../../../server/bitesize-lesson'
 import { capacity, handleCheck, loadBank } from '../../../../server/bitesize-check'
-import { bitesizeModule, checkSummaryColumns, bitesizeRecord, canStudyBitesize } from '../../../../lib/bitesize'
+import { freeLesson, bitesizeModule, checkSummaryColumns, bitesizeRecord, canStudyBitesize } from '../../../../lib/bitesize'
 import { checkpoint, creditRow } from '../../../../lib/bitesize-checkpoint'
 
 const headers = { 'Cache-Control': 'private, no-store' }
 const fail = (status:number) => new Response(null, { status, headers })
 
 export async function POST(request:Request,{params}:{params:Promise<{topic:string}>}) {
-  if (!integratedLessonsEnabled()) return fail(404)
   const topic=bitesizeModule((await params).topic)
-  if (!topic?.integrated) return fail(404)
+  if (!topic?.integrated || (!freeLesson(topic) && !integratedLessonsEnabled())) return fail(404)
   const token = request.headers.get('authorization')?.match(/^Bearer (\S+)$/i)?.[1]
   if (!token) return fail(401)
   const body = await request.text()
@@ -32,9 +31,9 @@ export async function POST(request:Request,{params}:{params:Promise<{topic:strin
     const client = createClient(url,process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!,options)
     const { data, error } = await client.auth.getUser(token)
     if (error || !data.user) return fail(error?.status && error.status >= 500 ? 503 : 401)
-    // Development and protected phone preview only. Replace with server-side grants before release.
-    const grants = new Set(['bitesize'])
-    if (!canStudyBitesize(topic.id, grants)) return fail(403)
+    // Only explicitly free modules are available to every verified account.
+    const grants = new Set<string>()
+    if (!freeLesson(topic) && !canStudyBitesize(topic.id, grants)) return fail(403)
     const owner = data.user.id
     const scope = { user_id:owner, module_id:topic.id }
     const secret = process.env.SUPABASE_SECRET_KEY || process.env.SUPABASE_SERVICE_ROLE_KEY
@@ -42,11 +41,15 @@ export async function POST(request:Request,{params}:{params:Promise<{topic:strin
     // Separate server client. Never attach a user session or return this key.
     const db = createClient(url,secret,options)
     if (action?.kind==='summary') {
-      const checks=await db.from('bitesize_attempts').select(checkSummaryColumns)
-        .match({...scope,assessment_id:topic.assessment.id})
+      const [checks,pointer]=await Promise.all([
+        db.from('bitesize_attempts').select(checkSummaryColumns)
+          .match({...scope,assessment_id:topic.assessment.id}),
+        db.from('bitesize_progress').select('last_level_id').match(scope).maybeSingle()
+      ])
       if (checks.error) return fail(503)
       const {mastered,earlierPass}=bitesizeRecord(topic,owner,{levels:[],attempts:checks.data})
-      return Response.json({owner,mastered,earlierPass},{headers})
+      const started=checks.data.length>0 || !!pointer.data?.last_level_id
+      return Response.json({owner,mastered,earlierPass,started},{headers})
     }
     if (action && (action.kind==='begin'||action.kind==='submit')) {
       return await handleCheck(topic,db,owner,{kind:action.kind,id:action.id,answers:action.answers})
@@ -91,7 +94,7 @@ export async function POST(request:Request,{params}:{params:Promise<{topic:strin
     const state = JSON.stringify({completed,resume,mastered,earlierPass,attempts,pending,limit,taken,release:topic.release}).replace(/</g,'\\u003c')
     const marker = '/*ACCOUNT_LEVELS*/null'
     if (!html.includes(marker)) return fail(503)
-    return Response.json({ owner, html:html.replace(marker,()=>state) }, { headers })
+    return Response.json({ owner, completed, html:html.replace(marker,()=>state) }, { headers })
   } catch {
     return fail(503)
   }

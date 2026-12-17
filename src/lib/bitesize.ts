@@ -14,6 +14,7 @@ export type BitesizeModule = {
   name:string
   release:string
   access:'bitesize'
+  free?:boolean
   integrated?:boolean
   physics?:boolean
   levels:readonly Level[]
@@ -30,7 +31,7 @@ function check(total:number,sha256:string) {
 
 export const bitesizeModules:readonly BitesizeModule[]=[
   {
-    id:'motivation',integrated:true,physics:false,name:'Motivating Operations',release:'1',access:'bitesize',
+    id:'motivation',free:true,integrated:true,physics:false,name:'Motivating Operations',release:'1',access:'bitesize',
     levels:[
       level('learn-distinction','Learn the distinction','adaptive-targets'),
       level('matched-examples','Matched examples','adaptive-targets-and-sort'),
@@ -71,6 +72,10 @@ export const bitesizeModules:readonly BitesizeModule[]=[
 
 export function bitesizeModule(id:string) {
   return bitesizeModules.find(m=>m.id===id)
+}
+
+export function freeLesson(topic:BitesizeModule) {
+  return topic.integrated===true && topic.free===true
 }
 
 // Caller supplies grants already verified on the server. Never infer paid access

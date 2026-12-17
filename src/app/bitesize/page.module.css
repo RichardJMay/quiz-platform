@@ -48,3 +48,12 @@ a.pack:hover h2,.pack:focus-visible h2 {text-decoration:underline;text-decoratio
 .soon .art{opacity:.59;filter:saturate(.68)}
 .soon .progress{font-weight:600}
 .soon:hover .soonName{text-decoration:underline;text-decoration-color:var(--gold);text-underline-offset:6px}
+.card {display:flex;flex-direction:column;min-width:0}
+.card .pack {flex:1;padding-bottom:4px}
+.library .about {display:inline-flex;align-items:center;gap:5px;align-self:flex-start;min-height:44px;font-size:14px;color:var(--sub);text-decoration:underline;text-decoration-color:var(--gold);text-underline-offset:4px}
+.library .about:hover,.library .about:focus-visible {color:var(--ink);text-decoration-thickness:2px}
+@media(max-width:760px){
+  .card .pack {padding-bottom:3px}
+  .card .about {margin-left:44%;margin-bottom:8px}
+}
+@media(max-width:350px){.card .about {margin-left:40%}}

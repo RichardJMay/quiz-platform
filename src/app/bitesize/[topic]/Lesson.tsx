@@ -5,12 +5,16 @@ import { useAuth } from '@/contexts/AuthContext'
 import { supabase } from '@/lib/supabase'
 import LearningHome from '../../LearningHome'
 import { checkpoint, type Checkpoint } from '../../../lib/bitesize-checkpoint'
-import type { BitesizeModule } from '../../../lib/bitesize'
+import {guestKey,guestState,missingLevels} from '../../../lib/bitesize-guest'
+import GuestLesson from './GuestLesson'
+import { freeLesson, type BitesizeModule } from '../../../lib/bitesize'
+import { markLessonOpened } from '../../../lib/bitesize-entry'
 import s from './lesson.module.css'
 
 export default function Lesson({topic}:{topic:BitesizeModule}) {
   const { loading, user } = useAuth()
   if (loading) return <Message text="Checking your account…" />
+  if (!user && freeLesson(topic)) return <GuestLesson key={topic.id} topic={topic}/>
   if (!user) return <LearningHome>
     <main className={s.guest}>
       <h1>{topic.name}</h1>
@@ -127,6 +131,31 @@ function SessionLesson({owner,topic}:{owner:string;topic:BitesizeModule}) {
     }
   },[owner,topic])
 
+  const [offer,setOffer]=useState<string[]>([])
+  const [copying,setCopying]=useState(false)
+  const [copyFailed,setCopyFailed]=useState(false)
+  async function copyLevels(){
+    setCopying(true)
+    setCopyFailed(false)
+    try {
+      for(const level of offer){
+        const {data:{session}}=await supabase.auth.getSession()
+        if(!session || session.user.id!==owner)throw Error()
+        const response=await fetch('/bitesize/'+topic.id+'/launch',{
+          method:'POST',cache:'no-store',redirect:'error',signal:AbortSignal.timeout(20000),
+          headers:{Authorization:'Bearer '+session.access_token,'Content-Type':'application/json'},
+          body:JSON.stringify({kind:'complete',level,release:topic.release})
+        })
+        if(response.status!==204)throw Error()
+      }
+      try {localStorage.setItem('bl:levels:'+topic.id,String(Date.now()))} catch {}
+      setHtml('')
+      setOffer([])
+      setAttempt(n=>n+1)
+    } catch {setCopyFailed(true)}
+    finally {setCopying(false)}
+  }
+
   const [html,setHtml] = useState('')
   const [error,setError] = useState('')
   const [attempt,setAttempt] = useState(0)
@@ -150,7 +179,14 @@ function SessionLesson({owner,topic}:{owner:string;topic:BitesizeModule}) {
       if (!response.ok) throw new Error()
       const lesson = await response.json()
       if (lesson.owner !== owner || typeof lesson.html !== 'string' || !lesson.html) throw new Error()
-      if (!signal.aborted) setHtml(lesson.html)
+      if(signal.aborted)return
+      if(freeLesson(topic) && Array.isArray(lesson.completed)){
+        try {
+          const guest=guestState(topic,localStorage.getItem(guestKey(topic)))
+          setOffer(missingLevels(guest,lesson.completed))
+        } catch { /* Browser storage unavailable. Continue with account records. */ }
+      }
+      setHtml(lesson.html)
     }
     launch().catch(()=>{
       if (!signal.aborted) setError('We couldn’t open this module. Check your connection and try again.')
@@ -159,12 +195,20 @@ function SessionLesson({owner,topic}:{owner:string;topic:BitesizeModule}) {
   },[owner,attempt,topic.id])
 
   if (error) return <Message text={error} retry={()=>{setError('');setAttempt(n=>n+1)}} />
+  if(offer.length)return <main className={s.message+' '+s.transfer}>
+    <h1>Keep your guest progress?</h1>
+    <p>This browser has {offer.length} completed {offer.length===1?'level':'levels'} in {topic.name} missing from your account.</p>
+    <p>Only copy them if you completed them. Your mastery results won’t change.</p>
+    {copyFailed && <p role="alert">Some levels may have saved. You can safely try again.</p>}
+    <button disabled={copying} onClick={copyLevels}>{copying?'Copying…':'Copy to my account'}</button>
+    <button disabled={copying} onClick={()=>{if(copyFailed)location.reload();else setOffer([])}}>Continue without copying</button>
+  </main>
   if (!html) return <Message text={'Opening '+topic.name+'…'} />
   return <main className={s.lesson}>
     <div className={s.bar}><a href="/bitesize" target="_blank" rel="noopener noreferrer">← Bitesize</a>
       <span role="status">{status==='failed' ? <>Unsaved · <button onClick={()=>retry.current()}>Retry</button></>
         : status==='saving' ? 'Saving…' : status==='saved' ? 'Progress saved' : 'Level saving on'}</span></div>
     <iframe ref={frame} title={topic.name} sandbox="allow-scripts allow-popups allow-popups-to-escape-sandbox"
-      referrerPolicy="no-referrer" srcDoc={html} />
+      onLoad={()=>markLessonOpened(topic.id,owner)} referrerPolicy="no-referrer" srcDoc={html} />
   </main>
 }

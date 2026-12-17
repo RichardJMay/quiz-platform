@@ -34,6 +34,11 @@ function continueStudy(){
 }
 function reset(){S={stage:0,mode:'linear',view:'intro',cleared:new Set(accountLevels?.completed||[]),logs:[],attempts:accountLevels?.attempts?.slice()||[],pending:!!accountLevels?.pending,busted:new Set(),answered:Object.create(null),mastered:!!accountLevels?.mastered,focus:[],tokens:0};}
 function hud(){document.getElementById('hud').innerHTML=`<span>${S.view==='stage'?'LEVEL '+(S.stage+1)+' / '+NAMES.length:S.view==='mastery'?'MASTERY CHECK':esc(moduleInfo.name.toUpperCase())}</span><span>${S.cleared.size}/${NAMES.length} LEVELS CLEAR</span>`;}
+function savingNote(){
+  return accountLevels?.guest
+    ? 'Guest progress stays in this browser. Unfinished levels restart from the beginning. Sign in to save across devices and take the independent mastery check.'
+    : 'Your account saves completed levels. An unfinished level starts again from the beginning. Mastery results are saved separately. Practice answers and game scores stay in this session.';
+}
 function show(html){app.innerHTML=`<div class="col">${html}</div>`;hud();return app.firstElementChild;}
 function btn(id,fn){document.getElementById(id).onclick=fn;}
 
@@ -76,10 +81,10 @@ function home(){
     <p><b>${S.cleared.size} of ${STAGES.length} levels complete.</b> Choose any level.</p>
     ${continueIndex()>=0?continueButton():''}<div class="carts">${levels}</div>
     <div class="panel"><p><b>Learn at your own pace.</b> All teaching is open from the start. Completing a level unlocks its exam questions.</p>
-    <p class="session-note">Your account saves completed levels. An unfinished level starts again from the beginning. Mastery results are saved separately. Practice answers and game scores stay in this session.</p></div>
+    <p class="session-note">${savingNote()}</p></div>
     <div class="panel"><h2>${course.placement?'Not sure where to start?':'Mastery check'}</h2>
     <p>${course.placement?'Try placement questions for a suggested starting level. ':''}The independent check tests ${moduleInfo.total} distinctions and records your result.</p>
-    <div class="row"><button class="btn alt" id="hCheck">${S.pending?'Restart mastery check':taken>=checkLimit?'View results':'Mastery check'}</button>
+    <div class="row"><button class="btn alt" id="hCheck">${accountLevels?.guest?'Mastery check · Sign in':S.pending?'Restart mastery check':taken>=checkLimit?'View results':'Mastery check'}</button>
     ${course.placement?'<button class="btn alt" id="hMcq">Placement questions</button>':''}</div>
     ${course.recommendation?.()??''}</div>
     ${course.references?`<div class="panel"><h2>Key references</h2><p>${esc(course.reading||'')}</p>

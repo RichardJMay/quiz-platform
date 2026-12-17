@@ -1,6 +1,10 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { sprintPoints, sprintWindow, practiceSpans } from '../src/app/progress/sprint-window.ts'
+import { register } from 'node:module'
+
+register('./resolve-typescript.mjs', import.meta.url)
+const { sprintPoints, sprintWindow, practiceSpans } = await import('../src/app/progress/sprint-window.ts')
+
 const run=(day,i,changes={})=>({
  id:'id'+i,quiz_id:'pack',completed_at:new Date(Date.UTC(2026,0,day,12,i)).toISOString(),total_questions:14,correct_answers:14,
  total_time_minutes:1,fluency_rate:14,completed:true,independent:true,assistance_used:false,attempt_purpose:'fluency_practice',...changes

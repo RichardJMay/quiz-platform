@@ -1,10 +1,13 @@
 import { integratedLessonsEnabled } from '../../server/bitesize-access'
-import { bitesizeModules } from '../../lib/bitesize'
+import { bitesizeModules, freeLesson } from '../../lib/bitesize'
 import LearningHome from '../LearningHome'
+import { moduleOverview } from '../../lib/bitesize-overviews'
 import Pack from './Pack'
 import s from './page.module.css'
 
-export const metadata = {title:'Bitesize modules'}
+import { guideMeta } from '../../lib/site-seo'
+
+export const metadata = guideMeta('/bitesize')
 
 export default function BitesizePage() {
   const integrated=integratedLessonsEnabled()
@@ -20,13 +23,12 @@ export default function BitesizePage() {
       </div>
       <section className={s.shelf} aria-label="Choose a module">
         {bitesizeModules.map(topic=><Pack key={topic.id} id={topic.id} name={topic.name}
-          tracksLevels={integrated && !!topic.integrated}
-          available={!!topic.integrated && (integrated || !!published)}
-          href={integrated ? (topic.integrated ? '/bitesize/'+topic.id : '/bitesize/preview/'+topic.id) : published ? published+'/'+topic.id+'.html' : ''}/>)}
+          guide={freeLesson(topic) && moduleOverview(topic.id) ? '/bitesize/'+topic.id : undefined}
+          tracksLevels={freeLesson(topic) || (integrated && !!topic.integrated)}
+          available={freeLesson(topic) || (!!topic.integrated && (integrated || !!published))}
+          href={freeLesson(topic) ? '/bitesize/'+topic.id+'/learn' : integrated ? (topic.integrated ? '/bitesize/'+topic.id : '/bitesize/preview/'+topic.id) : published ? published+'/'+topic.id+'.html' : ''}/>)}
       </section>
-      <p className={s.note}>{integrated || published
-        ? integrated ? 'Sign in to save your progress in Motivating Operations.' : 'Modules open in a new tab. Progress is separate from your account.'
-        : 'More modules are on the way.'} <a href="/how-it-works#bitesize"><u>How it works ↗</u></a></p>
+      <p className={s.note}>Guest progress stays in this browser. Sign in to save across devices and take the mastery check. <a href="/how-it-works#bitesize"><u>How it works ↗</u></a></p>
     </main>
   </LearningHome>
 }

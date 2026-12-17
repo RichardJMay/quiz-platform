@@ -8,3 +8,8 @@
 .bar a:hover,.message a,.guest a {text-decoration:underline;text-underline-offset:4px}
 .lesson iframe {width:100%;flex:1;min-height:0;border:0}
 .bar button {min-height:44px;text-decoration:underline;font-weight:700;cursor:pointer;color:#922d24}
+.transfer {overflow-y:auto;justify-content:safe center;padding:24px 18px}
+.transfer h1 {font-size:clamp(26px,5vw,40px);font-weight:700;line-height:1.12;letter-spacing:-.04em}
+.transfer p {max-width:36ch}
+.transfer button:last-child {background:none;text-decoration:underline;text-underline-offset:4px}
+.transfer button:disabled {opacity:.6}

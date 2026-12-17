@@ -3,10 +3,9 @@ import Link from 'next/link'
 import GuideLayout from '@/components/layout/GuideLayout'
 import s from './page.module.css'
 
-export const metadata = {
-  title: 'Why I built BehaviorLingo | Dr Richard May',
-  description: 'Dr Richard May on twenty years of teaching behavior analysis and the thinking behind BehaviorLingo.',
-}
+import { guideMeta } from '../../lib/site-seo'
+
+export const metadata = guideMeta('/why')
 
 export default function WhyPage() {
   return <GuideLayout active="/why">

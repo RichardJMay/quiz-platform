@@ -2,10 +2,13 @@
 
 import { useEffect, useState, useRef, type CSSProperties } from 'react'
 import Footer from '@/components/layout/Footer'
+import SocialIcons from '@/components/SocialIcons'
 import { supabase, supabasePublic } from '@/lib/supabase'
 import { useRouter } from 'next/navigation'
 import AuthModal from '@/components/auth/AuthModal'
 import { useAuth } from '../contexts/AuthContext'
+import {FluencyGate} from '../components/FluencyAccess'
+import {useProductAccess} from '../components/useProductAccess'
 import FluencyLibrary from './FluencyLibrary'
 
 import Image from 'next/image'
@@ -15,9 +18,9 @@ import { ArrowRight } from 'lucide-react'
 
 const outfit = Outfit({ subsets: ['latin'], variable: '--outfit' })
 const choices = [
-  ['Fluency sprints', 'Practise key terms and track your speed and accuracy over time.', 'Explore fluency', 'record'],
-  ['Battles', 'Choose your opponent and race the clock in a ten-question challenge.', 'Explore matchups', 'keys'],
-  ['Bitesize modules', 'Explore tricky concepts with guided examples, mini-games and mastery checks.', 'Browse modules', 'reader'],
+  ['Fluency', 'Evidence-based instruction and skills tracking to build exam-ready fluency across key terms', 'Explore fluency', 'record'],
+  ['Battles', 'Choose an opponent and race the clock in ten-question challenge battles', 'Explore matchups', 'keys'],
+  ['Bitesize modules', 'Free interactive programmed instruction with guided examples, practice questions and mini-games', 'Browse modules', 'reader'],
 ] as const
 
 function AnimatedLogo() {
@@ -80,7 +83,7 @@ export default function LearningHome({ areaId, children, battles=false }: { batt
       else window.location.hash = 'modules'
     }
     else if (index === 1 && !battles) router.push('/battles')
-    else if (index === 2 && (!section || battles)) router.push('/bitesize')
+    else if (index === 2 && (!section || battles || window.location.pathname !== '/bitesize')) router.push('/bitesize')
     else window.scrollTo(0, 0)
   }
   const [authModalOpen, setAuthModalOpen] = useState(false)
@@ -89,6 +92,8 @@ export default function LearningHome({ areaId, children, battles=false }: { batt
   const [continueLoading, setContinueLoading] = useState(false)
   const router = useRouter()
   const { user, signOut, loading: authLoading } = useAuth()
+  const access = useProductAccess(!section && Boolean(areaId || areas))
+  const member = access.status === 'member'
 
 
 
@@ -96,7 +101,7 @@ export default function LearningHome({ areaId, children, battles=false }: { batt
     let cancelled = false
     setContinueQuiz(null)
 
-    if (!user || (!areaId && !areas)) {
+    if (!member || !user || (!areaId && !areas)) {
       setContinueLoading(false)
       return
     }
@@ -157,7 +162,7 @@ export default function LearningHome({ areaId, children, battles=false }: { batt
 
     void loadContinueQuiz()
     return () => { cancelled = true }
-  }, [user?.id, areaId, areas])
+  }, [user?.id, areaId, areas, member])
 
   const handleAuthModalOpen = (mode: 'login' | 'register' | 'reset') => {
     setAuthMode(mode)
@@ -191,22 +196,25 @@ export default function LearningHome({ areaId, children, battles=false }: { batt
             {authLoading ? '…' : user ? 'Account' : 'Log in'}
           </button>
         </header>
-        {children ?? (areaId || areas ? <FluencyLibrary key={areaId || 'library'} areaId={areaId}
-          userId={user?.id} authLoading={authLoading} register={() => handleAuthModalOpen('register')}
-          recent={continueQuiz?.owner === user?.id ? continueQuiz : null} recentLoading={continueLoading} /> : <main>
+        {children ?? (areaId || areas ? <FluencyGate access={access} catalogue><FluencyLibrary key={areaId || 'library'} areaId={areaId}
+          userId={member ? user?.id : undefined} authLoading={authLoading}
+          recent={member && continueQuiz?.owner === user?.id ? continueQuiz : null} recentLoading={member && continueLoading} /></FluencyGate> : <main>
           <div className="hero">
             <h1><AnimatedLogo /></h1>
             <p className="tag">Three ways to learn the language of behavior analysis.</p>
+            <p className="training">Build your skills from your first course through to RBT®, BCaBA® and BCBA® exam preparation.</p>
           </div>
           <section className="options" aria-label="Explore BehaviorLingo">
             {choices.map(([title, copy, action, image], index) =>
-              <button key={title} className="option" onClick={() => explore(index)}>
+              <a key={title} className="option" href={index===0?'#modules':index===1?'/battles':'/bitesize'}>
+                {image==='reader' && <span aria-hidden="true" className="free-sticker">Free</span>}
                 <Image className="drawing" width={720} height={480} src={`/bl-home/${image}.webp`} alt="" unoptimized />
                 <span className="title">{title}</span>
                 <span className="copy">{copy}</span>
                 <span className="open">{action}<ArrowRight aria-hidden="true" strokeWidth={1.7}/></span>
-              </button>)}
+              </a>)}
           </section>
+          <SocialIcons home/>
         </main>)}
         <Footer homeAnchor={!areaId && !section} />
         <dialog ref={dialog} aria-labelledby="panel-title" data-view="account"

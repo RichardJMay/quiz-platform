@@ -11,7 +11,7 @@ function hub(){
   const remaining=bank.length-done.length;
   const last=S.attempts.at(-1),review=!!S.checkErrors?.length;
   const canCheck=S.pending||taken<checkLimit;
-  const status=S.mastered?'Passed':S.pending?'In progress':last?'Not yet passed':'Not taken';
+  const status=accountLevels?.guest?'Sign in required':S.mastered?'Passed':S.pending?'In progress':last?'Not yet passed':'Not taken';
   const next=continueIndex();
   const each=examGroups.every(g=>g.length===examGroups[0].length);
   const explanation=bank.length===total?'All exam questions are unlocked.':
@@ -35,9 +35,9 @@ function hub(){
       ${last?`<div><p><b>${last.correct}/${last.total}</b> on your latest check</p>
         <div class="marks" aria-hidden="true">${Array.from({length:last.total},(_,i)=>`<i class="${i<last.correct?'ink':''}"></i>`).join('')}</div></div>`:''}
       <p>${S.mastered?(last && last.correct<moduleInfo.pass?'Your earlier pass still counts.':`You met the ${moduleInfo.pass}/${moduleInfo.total} aim.`):`Answer ${moduleInfo.pass} of ${moduleInfo.total} questions correctly without help to pass.`}
-        ${S.pending?'Restart the same check from question one.':!canCheck&&!S.mastered?'No fresh checks remain. Revisit the levels for more practice.':!S.mastered&&!last?'You can take the check at any time.':''}</p>
+        ${S.pending?'Restart the same check from question one.':!canCheck&&!S.mastered?'No fresh checks remain. Revisit the levels for more practice.':accountLevels?.guest?'Sign in to take this check.':!S.mastered&&!last?'You can take the check at any time.':''}</p>
       ${review?'<button class="btn" id="review">Review missed questions</button>':''}
-      ${canCheck&&(!S.mastered||S.pending)&&!review?`<button class="btn alt" id="check">${S.pending?'Restart check':last?'Take another check':'Take mastery check'}</button>`:''}
+      ${canCheck&&(!S.mastered||S.pending)&&!review?`<button class="btn alt" id="check">${accountLevels?.guest?'How to sign in':S.pending?'Restart check':last?'Take another check':'Take mastery check'}</button>`:''}
       ${S.attempts.length?`<details><summary>Check history</summary>${S.attempts.map((a,i)=>`<p>Check ${i+1} · ${a.correct}/${a.total} correct</p>`).join('')}</details>`:''}
     </section>
     <section class="panel">

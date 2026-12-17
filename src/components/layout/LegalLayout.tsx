@@ -10,7 +10,9 @@ export default function LegalLayout({ title, active, children }: {
       <header>
         <p className={s.label}>{active==='/privacy'?'Your data':'Using the site'}</p>
         <h1>{title}</h1>
-        <time dateTime="2026-12-12">Updated 12 December 2026</time>
+        {active==='/terms'
+          ? <time dateTime="2026-12-17">Updated 17 December 2026</time>
+          : <time dateTime="2026-12-12">Updated 12 December 2026</time>}
       </header>
       <div className={s.copy}>{children}</div>
     </article>

@@ -4,22 +4,45 @@ import Image from 'next/image'
 import { useEffect, useRef, useState } from 'react'
 import { useAuth } from '@/contexts/AuthContext'
 import { supabase } from '@/lib/supabase'
-import { bitesizeModule, bitesizeRecord } from '../../lib/bitesize'
+import { moduleDestination, openedKey } from '../../lib/bitesize-entry'
+import { guestKey, guestState } from '../../lib/bitesize-guest'
+import { bitesizeModule, bitesizeRecord, freeLesson } from '../../lib/bitesize'
 import s from './page.module.css'
 
 type PackProps = {
   id:string
   name:string
   href:string
+  guide?:string
   available:boolean
   tracksLevels:boolean
 }
 
-export default function Pack({id,name,href,available,tracksLevels}:PackProps) {
+export default function Pack({id,name,href,guide,available,tracksLevels}:PackProps) {
   const notice=useRef<HTMLDialogElement>(null)
   const {user,loading}=useAuth()
   const owner=tracksLevels && !loading ? user?.id : undefined
-  const [badge,setBadge]=useState<{owner:string; id:string; label:string}|null>(null)
+  const [local,setLocal]=useState<{id:string;completed:number;total:number;started:boolean}|null>(null)
+  useEffect(()=>{
+    const topic=bitesizeModule(id)
+    if(loading || user || !topic || !freeLesson(topic))return
+    const refresh=()=>{
+      try {
+        const state=guestState(topic,localStorage.getItem(guestKey(topic)))
+        setLocal({id,started:!!state.resume,completed:state.completed.length,total:topic.levels.length})
+      } catch { setLocal(null) }
+    }
+    refresh()
+    window.addEventListener('storage',refresh)
+    window.addEventListener('focus',refresh)
+    window.addEventListener('pageshow',refresh)
+    return ()=>{
+      window.removeEventListener('storage',refresh)
+      window.removeEventListener('focus',refresh)
+      window.removeEventListener('pageshow',refresh)
+    }
+  },[id,loading,user])
+  const [badge,setBadge]=useState<{owner:string; id:string; label:string; started:boolean}|null>(null)
   const [record,setRecord]=useState<{
     owner:string; id:string; result:{completed:number; total:number}|null
   }|null>(null)
@@ -46,7 +69,7 @@ export default function Pack({id,name,href,available,tracksLevels}:PackProps) {
         const summary=await response.json()
         if(request!==sequence || summary.owner!==owner)return
         const label=summary.mastered===true?'Mastery check passed':summary.earlierPass===true?'Earlier check passed':''
-        setBadge({owner,id,label})
+        setBadge({owner,id,label,started:summary.started===true})
       } catch { /* A failed badge refresh must never hide saved levels. */ }
     }
     const refresh=async ()=>{
@@ -87,18 +110,24 @@ export default function Pack({id,name,href,available,tracksLevels}:PackProps) {
     }
   },[owner,id])
 
-  const key='bl:opened:'+ (user?.id ?? 'guest') + ':' + id
+  const key=openedKey(id,user?.id)
   const [visit,setVisit]=useState<{key:string; opened:boolean}|null>(null)
   useEffect(()=>{
-    if(loading || tracksLevels)return
+    if(loading || (tracksLevels && !guide))return
     function refresh(){
       try { setVisit({key,opened:localStorage.getItem(key)==='1'}) }
       catch { setVisit(null) }
     }
     refresh()
     window.addEventListener('storage',refresh)
-    return ()=>window.removeEventListener('storage',refresh)
-  },[key,loading,tracksLevels])
+    window.addEventListener('focus',refresh)
+    window.addEventListener('pageshow',refresh)
+    return ()=>{
+      window.removeEventListener('storage',refresh)
+      window.removeEventListener('focus',refresh)
+      window.removeEventListener('pageshow',refresh)
+    }
+  },[key,loading,tracksLevels,guide])
 
   function remember(){
     if(loading || tracksLevels)return
@@ -109,9 +138,9 @@ export default function Pack({id,name,href,available,tracksLevels}:PackProps) {
   const opened=!loading && visit?.key===key ? visit.opened : null
   // Only module results can fill the bar. Opening a link is not a completed level.
   const current=record && record.owner===owner && record.id===id ? record : null
-  const result=current?.result
+  const result=!loading && !user && local?.id===id ? local : current?.result
   const status=result ? result.completed+' of '+result.total+' levels complete'
-    : tracksLevels ? loading ? 'Loading…' : !owner ? 'Log in to see progress'
+    : tracksLevels ? loading ? 'Loading…' : !owner ? 'Open module'
       : current ? 'Progress unavailable' : 'Loading progress…'
     : opened===null?'Progress in module':opened?'Opened':'Not opened'
   const credit=badge && badge.owner===owner && badge.id===id ? badge.label : ''
@@ -130,7 +159,11 @@ export default function Pack({id,name,href,available,tracksLevels}:PackProps) {
       <button type="button" className="launch" onClick={()=>notice.current?.close()}>Back to modules</button>
     </dialog>
   </>
-  return <a className={s.pack} href={href} target="_blank" rel="noopener noreferrer"
+  const started=owner ? badge?.owner===owner && badge.id===id && badge.started
+    : !loading && local?.id===id && local.started
+  const destination=moduleDestination(href,guide,opened===true,result?.completed??0,started)
+  return <div className={s.card}>
+    <a className={s.pack} href={destination} target="_blank" rel="noopener noreferrer"
     onClick={remember} onAuxClick={event=>{if(event.button===1)remember()}}
     aria-label={name+'. '+status+(credit?'. '+credit:'')+'. Opens in a new tab.'}>
     <Image src={'/bl-bitesize/'+id+'.webp'} width={840} height={560} className={s.art} alt="" unoptimized/>
@@ -140,5 +173,10 @@ export default function Pack({id,name,href,available,tracksLevels}:PackProps) {
       {result ? <progress value={result.completed} max={result.total} aria-label={name+' levels complete'}/>
         : <span className={s.track} data-opened={opened===true} aria-hidden="true"/>}
     </div>
-  </a>
+    </a>
+    {guide && <a className={s.about} href={guide} target="_blank" rel="noopener noreferrer"
+      aria-label={'About this module: '+name+'. Opens in a new tab.'}>
+      About this module <span aria-hidden="true">↗</span>
+    </a>}
+  </div>
 }

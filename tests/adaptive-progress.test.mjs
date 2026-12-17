@@ -1,7 +1,11 @@
-import { cumulativeRecord } from '../src/app/progress/progress-records.ts'
 import test from 'node:test'
 import assert from 'node:assert/strict'
+import { register } from 'node:module'
 import { adaptiveAccuracyAttempts, cumulativeWithAdaptive, termEvidence, readinessStatus } from '../src/app/progress/adaptive-progress.ts'
+
+register('./resolve-typescript.mjs', import.meta.url)
+const { cumulativeRecord } = await import('../src/app/progress/progress-records.ts')
+
 
 const sessions = [
   { id: 'baseline', quiz_id: 'pack', kind: 'baseline', status: 'completed', completed_at: '2026-09-28T10:00:00Z', quizzes: null },

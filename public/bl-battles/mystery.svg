@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160" width="160" height="160">
+  <defs>
+    <pattern id="dots" width="12" height="12" patternUnits="userSpaceOnUse">
+      <circle cx="3" cy="3" r="1.6" fill="#e7ae17"/>
+    </pattern>
+    <clipPath id="disc"><circle cx="80" cy="80" r="80"/></clipPath>
+  </defs>
+  <g clip-path="url(#disc)">
+    <circle cx="80" cy="80" r="80" fill="#ffcf32"/>
+    <circle cx="80" cy="80" r="80" fill="url(#dots)"/>
+    <path fill="#191b22" d="M12 166Q19 129 53 120L65 114V104Q54 97 50 83C40 83 37 61 46 62Q40 46 47 35L38 36Q43 25 60 24L55 16Q71 16 82 21Q99 11 112 20L105 25Q129 31 114 62C123 61 120 83 110 83Q106 97 95 104V114L107 120Q141 129 148 166Z"/>
+    <path fill="#343640" d="M24 161Q32 132 57 125L79 151L102 125Q130 134 136 161Z"/>
+    <path fill="none" stroke="#191b22" stroke-width="4" d="M54 123L80 148L106 123"/>
+    <path d="M64 56C65 37 98 36 97 55C96 68 80 66 80 79" fill="none" stroke="#ffda4b" stroke-width="10" stroke-linecap="round"/>
+    <circle cx="80" cy="94" r="5.6" fill="#ffda4b"/>
+    <path d="M20 52l9 4m-5-19 9 10m103 0-9 6m10 10 7-1" fill="none" stroke="#191b22" stroke-width="3.6" stroke-linecap="round"/>
+  </g>
+</svg>

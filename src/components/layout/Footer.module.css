@@ -36,6 +36,15 @@
   text-decoration-color:#cca21d;
   text-decoration-thickness:2px;
 }
+.footer .notice {
+  order:4;
+  width:100%;
+  margin:8px auto 0;
+  font-size:13px;
+  line-height:1.5;
+  text-align:center;
+  text-wrap:balance;
+}
 .group {display:contents}
 .footer nav a {margin:0 10px}
 .footer .brand {font-size:13px}

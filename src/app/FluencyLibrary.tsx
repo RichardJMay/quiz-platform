@@ -1,6 +1,6 @@
 'use client'
 
-import { betaMode, inviteLabel } from '../lib/beta'
+import ProductInvite,{BetaNote} from '../components/ProductInvite'
 import LoadingMark from '@/components/LoadingMark'
 import Image from 'next/image'
 import ProgressLink from './ProgressLink'
@@ -14,7 +14,7 @@ import { catalogue, evidence, type Catalogue, type Pack, type Evidence } from '.
 import './fluency-library.css'
 
 type Props = {
-  areaId?: string; userId?: string; authLoading: boolean; register: () => void
+  areaId?: string; userId?: string; authLoading: boolean
   recent: {id:string; title:string; context?:boolean} | null; recentLoading: boolean
 }
 type HistoryData = Awaited<ReturnType<typeof evidence>>
@@ -58,7 +58,7 @@ function PackRow({pack, index, record}: {
     </a>
 }
 
-export default function FluencyLibrary({areaId,userId,authLoading,register,recent,recentLoading}:Props) {
+export default function FluencyLibrary({areaId,userId,authLoading,recent,recentLoading}:Props) {
   const [snapshot,setSnapshot] = useState<Snapshot | null>(null)
   const [failed,setFailed] = useState(false)
   const [packId,setPackId] = useState('')
@@ -111,7 +111,7 @@ export default function FluencyLibrary({areaId,userId,authLoading,register,recen
       <div className="fl-rail"><a href="#packs">← All packs</a>{userId && <ProgressLink />}</div>
       {error && <p role="alert">Some progress or activities couldn’t be loaded. {retryButton}</p>}
       {userId && !record ? (!error && <LoadingMark inline label="Checking your progress…"/>) :
-        <PackPath pack={selected} name={title(selected)} area={area.name} record={record} register={register}/>}
+        <PackPath pack={selected} name={title(selected)} area={area.name} record={record}/>}
     </main>
   }
   return <main className="fl" id="modules">
@@ -134,7 +134,10 @@ export default function FluencyLibrary({areaId,userId,authLoading,register,recen
         </div>}
         {error ? <p role="alert">Some progress or activities couldn’t be loaded. {retryButton}</p> :
          userId && !history && <LoadingMark inline label="Checking your progress…"/>}
-        {!userId && <p><button onClick={register}><u>{inviteLabel}</u></button>{betaMode ? '' : ' to save your progress.'}</p>}
+        {!userId && <>
+          <BetaNote/>
+          <div style={{marginTop:14}}><ProductInvite className="fl-primary"/></div>
+        </>}
       </aside>
       <section aria-label={areaId ? 'Practice packs' : 'Fluency areas'}>
         <h2>{areaId ? 'Choose a pack' : 'Choose an area'}</h2>

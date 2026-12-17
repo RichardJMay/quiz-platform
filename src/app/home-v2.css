@@ -161,3 +161,24 @@ body:has(.bl-v2 dialog[open]){overflow:hidden}
 .bl-v2 .account-name{overflow-wrap:anywhere}
 @media(max-width:365px){.bl-v2 header nav{gap:7px;font-size:12px}.bl-v2 .login{font-size:12px;padding:7px 9px}}
 .bl-v2 .wrap>footer{width:100%}
+.bl-v2 .training{color:var(--sub);margin:6px auto 0;font-size:clamp(15px,1.18vw,17px);text-wrap:balance;line-height:1.45}
+.bl-v2 .free-sticker{position:absolute;z-index:1;top:6px;left:calc(50% + min(4.8vw,64px));padding:5px 10px;border-radius:50%;border:1.5px solid var(--ink);background:var(--gold);font-weight:700;font-size:12px;line-height:1.1;letter-spacing:.065em;text-transform:uppercase;transform:rotate(10deg);pointer-events:none}
+@media(max-width:760px){
+  .bl-v2 .training{max-width:38ch;margin-top:9px;font-size:14px}
+  .bl-v2 .free-sticker{left:28%;top:14px;transform:translateX(-94%) rotate(9deg);padding:4px 8px;font-size:10px}
+}
+.bl-v2 .free-sticker {
+  font-family: var(--outfit), sans-serif;
+  font-weight: 700;
+  font-size: 24px;
+  letter-spacing: -.057em;
+  text-transform: lowercase;
+  padding: 10px 22px;
+}
+
+@media (max-width: 760px) {
+  .bl-v2 .free-sticker {
+    font-size: 19px;
+    padding: 8px 16px;
+  }
+}

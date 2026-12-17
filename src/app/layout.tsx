@@ -15,12 +15,13 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
+  robots: { index: false, follow: false },
   title: {
-    default: "BehaviorLingo | Fluency Training for Behaviour Analysis",
+    default: "BehaviorLingo | Learn ABA, BCBA & RBT Exam Prep",
     template: "%s | BehaviorLingo",
   },
   description:
-    "Precision-designed fluency practice for behaviour analysts. Build accurate, rapid recall and track meaningful progress.",
+    "Learn applied behavior analysis with interactive instruction, fluency practice and study games, from your first course through BCBA and RBT exam preparation.",
 };
 
 export default function RootLayout({

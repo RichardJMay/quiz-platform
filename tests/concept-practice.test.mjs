@@ -1,10 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { readFile } from 'node:fs/promises'
-import { stripTypeScriptTypes } from 'node:module'
+import { readConceptSession, CONCEPT_PILOT_QUIZ_ID } from '../src/lib/concept-practice.ts'
 
-const source = await readFile(new URL('../src/lib/concept-practice.ts', import.meta.url), 'utf8')
-const { readConceptSession, CONCEPT_PILOT_QUIZ_ID } = await import(`data:text/javascript;base64,${Buffer.from(stripTypeScriptTypes(source)).toString('base64')}`)
 const fixture = () => ({ session_id: 'session-1', quiz_id: CONCEPT_PILOT_QUIZ_ID, title: 'Schedules', status: 'in_progress', ordinal: 0, total: 11, correct_answers: 0, answered: false, feedback: null, question: { id: 'question-1', term: 'Fixed Ratio', stem: 'Which example fits?', options: ['a', 'b', 'c', 'd'].map(option_id => ({ option_id, text: `Scenario ${option_id}` })) } })
 
 test('accepts a resumed question without revealing feedback', () => {

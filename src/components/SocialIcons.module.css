@@ -1,0 +1,13 @@
+.home {
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  gap:8px;
+  color:var(--ink);
+  margin:-22px 0 20px;
+}
+.home span {display:grid;place-items:center;width:44px;height:44px}
+.home svg {display:block;width:24px;height:24px}
+@media(max-width:760px){
+  .home {margin:-10px 0 16px}
+}

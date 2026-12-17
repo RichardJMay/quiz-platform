@@ -3,6 +3,15 @@ let taken=accountLevels?.taken??0;
 let serial=0,waiting=null;
 function beginCheck(){
   window.scrollTo(0,0);
+  if(accountLevels?.guest){
+    show(`<h2>Independent mastery check</h2><div class="panel">
+      <p>Sign in from the Bitesize page and reopen the module to take this check. Your guest progress stays separate on this browser.</p>
+      <p>All lessons, practice questions and mini-games are free to play here.</p>
+      <div class="row"><a class="btn" href="/bitesize" target="_blank" rel="noopener noreferrer">Open Bitesize ↗</a>
+      <button class="btn alt" id="back">Back to levels</button></div></div>`);
+    btn('back',course.home);
+    return;
+  }
   if(taken>=checkLimit&&!S.pending)return hub();
   S.view='mastery';band(4);
   show(`<h2>Independent mastery check</h2><div class="panel">
@@ -13,7 +22,7 @@ function beginCheck(){
   btn('go',()=>askServer({kind:'begin'}));btn('back',course.home);
 }
 function askServer(request){
-  if(waiting)return;
+  if(accountLevels?.guest || waiting)return;
   waiting={serial:++serial,request};
   show(`<div class="panel" role="status">${request.kind==='begin'?'Preparing your check…':'Saving your answers…'}</div>`);
   window.parent.postMessage({type:'independent-check',serial,...request},'*');

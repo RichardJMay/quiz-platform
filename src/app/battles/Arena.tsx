@@ -4,7 +4,8 @@ import Image from 'next/image'
 import {useEffect,useRef,useState} from 'react'
 import {useAuth} from '@/contexts/AuthContext'
 import {supabase} from '@/lib/supabase'
-import AuthModal from '@/components/auth/AuthModal'
+import BattlePreview from './BattlePreview'
+import {useProductAccess} from '@/components/useProductAccess'
 import {duration,simulate,standings,type Round} from '../../lib/battle'
 import {rivals,upcoming} from './roster'
 import s from './page.module.css'
@@ -13,9 +14,9 @@ function Face({name,mood='neutral'}:{name:string;mood?:string}){
   return <Image unoptimized width={160} height={160} alt="" src={'/bl-battles/'+name+'-'+mood+'.svg'}/>
 }
 export default function Arena(){
-  const {user,loading}=useAuth()
-  const [login,setLogin]=useState(false)
-  const [mode,setMode]=useState<'login'|'register'|'reset'>('login')
+  const {user}=useAuth()
+  const {status,retry}=useProductAccess()
+  const preview=status==='guest' || status==='preview'
   const [level,setLevel]=useState(0)
   const [notice,setNotice]=useState('')
   const soon=useRef<HTMLDialogElement>(null)
@@ -46,8 +47,7 @@ export default function Arena(){
     try{localStorage.setItem(storageKey(owner,n),'won')}catch{ /* In-memory only. */ }
   }
   async function start(){
-    if(!owner){setMode('login');setLogin(true);return}
-    if(busy)return
+    if(!owner || status!=='member' || busy)return
     setBusy(true);setError('')
     request.current?.abort()
     const controller=new AbortController()
@@ -60,6 +60,9 @@ export default function Arena(){
         method:'POST',headers:{Authorization:'Bearer '+session.access_token},
         cache:'no-store',redirect:'error',signal:controller.signal
       })
+      if(request.current!==controller || controller.signal.aborted)return
+      if(response.status===403){retry();return}
+      if(response.status===401)return setError('Please sign in again to play.')
       if(!response.ok)throw Error()
       const payload=await response.json()
       if(payload.owner!==owner || payload.round?.questions?.length!==10)throw Error()
@@ -76,17 +79,27 @@ export default function Arena(){
       <div><h1 className="bl-section-title">Battles</h1><p>Ten questions. One minute. Beat your opponent on accuracy and speed.</p></div>
       <a href="/how-it-works#battles">How to play ↗</a>
     </div>
+    {preview && <a className={s.mystery} href="/challenge">
+      <Image src="/bl-battles/mystery.svg" unoptimized alt="" width={88} height={88}/>
+      <span><strong>Try a free battle</strong><small>Mystery opponent · No login needed</small></span>
+      <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+        <path d="M3 12h18m-8-8 8 8-8 8"/>
+      </svg>
+    </a>}
+    {preview ? <BattlePreview/> : <>
     <section aria-label="Motivating Operations" className={s.feature}>
       <div className={s.topic}>
         <span className={s.kicker}>Concepts and principles</span>
         <h2>Motivating Operations</h2>
-        <p>{beaten.length} of 4 opponents beaten</p>
-        <div className={s.meter}>{rivals.map((r,i)=><i key={r.name} data-won={beaten.includes(i)}/>)}</div>
+        {status==='member' && <>
+          <p>{beaten.length} of 4 opponents beaten</p>
+          <div className={s.meter}>{rivals.map((r,i)=><i key={r.name} data-won={beaten.includes(i)}/>)}</div>
+        </>}
       </div>
       <div className={s.pick}>
         <div className={s.lineup} role="group" aria-label="Choose a simulated opponent">
           {rivals.map((r,i)=>{
-            const won=beaten.includes(i)
+            const won=status==='member' && beaten.includes(i)
             return <button key={r.name} aria-pressed={level===i} disabled={busy}
               onClick={()=>{setLevel(i);setError('')}} data-won={won}
               aria-label={r.name+', '+r.rank+', level '+(i+1)+(won?', beaten':'')}>
@@ -98,10 +111,12 @@ export default function Arena(){
         </div>
         <div className={s.challenge}>
           <div aria-live="polite"><b>Level {level+1} · {rival.name}</b><p>{rival.focus}</p></div>
-          <button className={s.action} onClick={start} disabled={loading||busy}>
-            {busy?'Preparing…':!owner?'Log in to play':beaten.includes(level)?'Rematch →':'Start battle →'}
-          </button>
+          {status==='error' ? <button type="button" className={s.action} onClick={retry}>Try again</button> :
+            <button type="button" className={s.action} onClick={start} disabled={status!=='member'||busy}>
+              {status==='checking'?'Checking access…':busy?'Preparing…':beaten.includes(level)?'Rematch →':'Start battle →'}
+            </button>}
         </div>
+        {status==='error' && <p role="alert">We couldn’t check your access. Check your connection and try again.</p>}
         {error && <p role="alert">{error}</p>}
       </div>
     </section>
@@ -120,8 +135,8 @@ export default function Arena(){
     <dialog ref={soon} aria-label="Coming soon"><h2>{notice}</h2><p>Coming soon</p>
       <button className="launch" onClick={()=>soon.current?.close()}>Back to battles</button>
     </dialog>
-    {login && !owner && <AuthModal isOpen onClose={()=>setLogin(false)} mode={mode} onSwitchMode={setMode}/>}
-    {game && owner===game.owner && <Match round={game.round} level={game.level}
+    </>}
+    {game && status==='member' && owner===game.owner && <Match round={game.round} level={game.level}
       win={win} close={()=>setGame(null)} rematch={()=>{setGame(null);void start()}}/>}
   </main>
 }

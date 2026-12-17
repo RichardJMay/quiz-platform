@@ -1,7 +1,9 @@
 import Link from 'next/link'
 import LegalLayout from '@/components/layout/LegalLayout'
 
-export const metadata = { title:'Terms of use | BehaviorLingo' }
+import { guideMeta } from '../../lib/site-seo'
+
+export const metadata = guideMeta('/terms')
 
 export default function TermsPage() {
   return <LegalLayout title="Terms of use" active="/terms">
@@ -10,6 +12,11 @@ export default function TermsPage() {
       <h2>Your account</h2>
       <p>Use an email address you control. Keep your password private and use your own account so that your progress reflects your practice. Let us know promptly if you think someone else has accessed it.</p>
       <p>Our <Link href="/privacy">privacy notice</Link> explains what we save and how we use your answers to personalise practice.</p>
+    </section>
+    <section>
+      <h2 id="exam-preparation">Exam preparation</h2>
+      <p>BCBA®, BCaBA®, and RBT® are registered certification marks of the Behavior Analyst Certification Board® (BACB®). We refer to these credentials to help you identify relevant study materials.</p>
+      <p>BehaviorLingo develops its own practice questions independently of the BACB. These are study exercises, not official exam questions. Please do not submit actual or recalled exam questions when sending us feedback.</p>
     </section>
     <section>
       <h2>What your results mean</h2>

@@ -7,10 +7,9 @@ import GuideLayout from '@/components/layout/GuideLayout'
 import { OPTIONS_FLUENCY_AIM } from '../../lib/daily-progress'
 import s from './page.module.css'
 
-export const metadata = {
-  title:'How it works | BehaviorLingo',
-  description:'Explore the Fluency pack map, see a Bitesize lesson and learn how to play a Battle.',
-}
+import { guideMeta } from '../../lib/site-seo'
+
+export const metadata = guideMeta('/how-it-works')
 
 function Trail({route}:{route:'bend'|'fork'|'apply'}) {
   const d = {

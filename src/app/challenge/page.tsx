@@ -2,11 +2,14 @@ import Weekly,{Masthead,Social} from './Weekly'
 import {currentBattle} from './server'
 import {editions} from './promo'
 import {Outfit} from 'next/font/google'
+import { pageMeta } from '../../lib/site-seo'
 import s from './weekly.module.css'
 
 const font=Outfit({subsets:['latin']})
 export const dynamic='force-dynamic'
-export const metadata={title:'Featured battle',description:'Ten questions. One minute. Can you beat the featured opponent?'}
+
+export const metadata = pageMeta('/challenge','Featured Battle | BehaviorLingo','Ten questions. One minute. Can you beat the featured opponent?',
+  '/bl-home/keys.webp','Two pigeons facing off',false)
 export default async function Page(){
   const row=await currentBattle().catch(()=>undefined)
   const bank=row && Object.prototype.hasOwnProperty.call(editions,row.bank)?editions[row.bank]:null

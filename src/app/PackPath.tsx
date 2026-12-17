@@ -1,5 +1,5 @@
 import { useMarginalPack } from '@/lib/useMarginalPack'
-import { inviteLabel } from '../lib/beta'
+import ProductInvite,{BetaNote} from '../components/ProductInvite'
 import { marginalDifferencesEnabled } from '@/lib/fluency-availability'
 import Link from 'next/link'
 import { ArrowRight, Check, LockKeyhole, ChartNoAxesCombined } from 'lucide-react'
@@ -56,8 +56,8 @@ function aim(days:number, rate:number) {
   return days >= 2 ? 'Mastered' : days === 1 ? 'Aim met on one day' : rate+' correct/min'
 }
 
-export default function PackPath({pack,area,name,record:r,register}: {
-  pack:Pack; area:string; name:string; record?:Evidence; register:()=>void
+export default function PackPath({pack,area,name,record:r}: {
+  pack:Pack; area:string; name:string; record?:Evidence
 }) {
   const marginal = useMarginalPack(pack.id)
   const guide = getPackGuide(pack.title)
@@ -71,7 +71,7 @@ export default function PackPath({pack,area,name,record:r,register}: {
   const pilot = Boolean(marginal.pack)
   const points: Point[] = [
     {label:'Baseline',mark:'1',passed:r?.baseline,href:baseline ? quiz : undefined,
-      hint:!r ? 'Sign in to start' : r.baseline ? 'Completed' : r.unlocked ? 'Prior practice recognised' :
+      hint:!r ? 'Preview only' : r.baseline ? 'Completed' : r.unlocked ? 'Prior practice recognised' :
         !r.adaptive ? 'Not required' : r.baselinePending ? 'Resume baseline' : 'Untimed'},
     {label:'Build accuracy',mark:'2',passed:complete,
       href:r?.baseline ? quiz+'&stage=accuracy' : r && !r.adaptive && !timing ? quiz : undefined,
@@ -103,8 +103,9 @@ export default function PackPath({pack,area,name,record:r,register}: {
         <span className="fl-track" aria-hidden="true"><span style={{width:100*r.ready/r.total+'%'}}/></span>
         <small>{r.ready} of {r.total} terms ready</small>
       </div>}
+      {!r && <BetaNote/>}
       <div className="pp-actions">
-        {!r ? <button className="fl-primary" onClick={register}>{inviteLabel}</button> :
+        {!r ? <ProductInvite className="fl-primary"/> :
           step?.href && <Link className="fl-primary" href={step.href}>{action}<ArrowRight size={17}/></Link>}
         {r?.started && <Link href={progress}>Pack progress ↗︎</Link>}
       </div>
