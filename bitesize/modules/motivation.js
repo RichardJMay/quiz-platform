@@ -11,9 +11,9 @@ const GAMES={
     "html": "<div class=\"col\">\n  <header><strong>Level 1 · Optional game</strong><button id=\"snd\" aria-pressed=\"true\">Sound on</button></header>\n<div><h1 id=\"title\"></h1></div>\n<div class=\"bar\"><div id=\"pips\"></div><small id=\"count\"></small><div id=\"balls\"></div></div>\n<p id=\"loading\">Loading… If this takes too long, you can leave the game above.</p><div id=\"wrap\"><canvas id=\"cv\" tabindex=\"0\" role=\"application\" aria-describedby=\"keys\"></canvas></div>\n<p id=\"tip\" aria-live=\"polite\"></p><section id=\"card\" aria-live=\"polite\" hidden></section>\n<details><summary>How to play</summary><p id=\"keys\">Pull the yellow + down and left, then release to reach the pigeon. Pull farther for more power. Return to the fork to cancel. A pencil mark shows where you hit the wall.</p><p>Keyboard users can focus the scene and use ↑ ↓ for angle, ← → for power, Space to release and Esc to cancel. Select any numbered shot to start again.</p><p>This is a practice break. Your stars have no effect on assessment access.</p><button class=\"link\" id=\"skip\">Review all myths</button></details>\n</div>",
     "content": {
       "truths": [
-        "Look at what changed. Time without food can make food more effective as a reinforcer and evoke behaviour that has produced it before.",
-        "Making a task easier can reduce requests for a break. When the hard task returns, requests may return too. The learner still knows how to ask.",
-        "After a short night, a nap may be more reinforcing. That’s the value effect. Going to bed earlier is a change in behaviour."
+        "That uses pecking to explain itself. Look at time since the last meal. Going without food can make grain more reinforcing and evoke pecking that has produced grain before.",
+        "Asking has produced a break before. When the work gets easier, requests may drop. When the harder work returns, requests may return without any reteaching.",
+        "Asking has led to a break before. Harder work can make that break more effective as a reinforcer. That’s the value effect. Asking more often now is the behaviour effect."
       ]
     }
   },
@@ -24,9 +24,9 @@ const GAMES={
     "html": "<div class=\"col\">\n  <header><strong>Level 2 · Optional game</strong><button id=\"snd\" aria-pressed=\"true\">Sound on</button></header>\n<div><h1 id=\"title\"></h1></div>\n<div class=\"bar\"><div id=\"pips\"></div><small id=\"count\"></small><div id=\"balls\"></div></div>\n<p id=\"loading\">Loading… If this takes too long, you can leave the game above.</p><div id=\"wrap\"><canvas id=\"cv\" tabindex=\"0\" role=\"application\" aria-describedby=\"keys\"></canvas></div>\n<p id=\"tip\" aria-live=\"polite\"></p><section id=\"card\" aria-live=\"polite\" hidden></section>\n<details><summary>How to play</summary><p id=\"keys\">Pull the yellow + down and left, then release to reach the pigeon. Pull farther for more power. Return to the fork to cancel. Hold your aim while the obstacle moves. A pencil mark shows where you hit the wall.</p><p>Keyboard users can focus the scene and use ↑ ↓ for angle, ← → for power, Space to release and Esc to cancel. Select any numbered shot to start again.</p><p>This is a practice break. Your stars have no effect on assessment access.</p><button class=\"link\" id=\"skip\">Review all myths</button></details>\n</div>",
     "content": {
       "truths": [
-        "After a meal, a snack may lose some of its reinforcing value. In extinction, a response that previously produced the snack no longer produces it.",
-        "An establishing operation makes a consequence more effective. If that consequence is a punisher, the behaviour it has punished may decrease.",
-        "Consider a difficult task. It can make a break more reinforcing and evoke asking for one. Motivation can change even when food and water are irrelevant."
+        "Asking for a snack has been reinforced with that snack. After lunch, the snack may be less reinforcing even if asking still works. In extinction, asking no longer produces the snack.",
+        "An establishing operation makes a consequence more effective as a reinforcer or punisher. If losing a point has punished arguing, making that loss more effective can reduce arguing.",
+        "Asking for a break has led to a pause in work. A harder task can make that pause more reinforcing and evoke asking for it again."
       ]
     }
   },
@@ -39,19 +39,19 @@ const GAMES={
       "myths": [
         "Satiation is extinction",
         "Establishing = more behavior",
-        "Only food and water are MOs"
+        "MOs only affect food and drink"
       ],
       "bank": [
         [
           [
-            "Our pigeon is full. Every peck still earns a seed, but it pecks less. That’s extinction.",
+            "The pigeon has just eaten. Each peck still earns a seed, but pecking slows. Pecking is on extinction for seeds.",
             false,
-            "The seed still arrives. After a feast, another seed may be worth less to the pigeon. That’s satiation."
+            "Pecking still produces seeds. The meal may have made seeds less reinforcing. Slower pecking by itself doesn’t tell us why."
           ],
           [
-            "Same pigeon, same button. Pecks used to earn seeds. Now the feeder is empty. Pecking is on extinction.",
+            "Seeds have reinforced pecking this button. Pecks now produce no seeds. Pecking is on extinction for seeds.",
             true,
-            "This time the pecks have stopped producing seeds. The pigeon could still be hungry."
+            "The link has changed. Pecking used to produce the reinforcer and now it doesn’t. We needn’t wait for pecking to slow to identify the procedure."
           ],
           [
             "The hopper is full and every peck still earns a seed. A big lunch could explain why the pigeon is pecking less.",
@@ -61,36 +61,36 @@ const GAMES={
         ],
         [
           [
-            "In a close match, losing a point becomes a stronger punisher for arguing. An establishing operation could mean less arguing.",
+            "In a close match, losing one point is a stronger punisher for arguing than in a one-sided match. We’d expect less arguing.",
             true,
-            "It’s the penalty that gets stronger. The arguing it has punished can go down."
+            "The cost is still one point. In the close match that loss is more effective as a punisher for arguing."
           ],
           [
-            "In a close match, losing a point becomes a stronger punisher for arguing. We’d expect more arguing.",
+            "In a close match, losing a point becomes a stronger punisher for arguing. Arguing drops. This is an AO for point loss.",
             false,
-            "Losing a point now matters more. If that penalty has punished arguing, we’d expect less of it."
+            "Here the close score establishes point loss as a stronger punisher. An abolishing operation would make point loss less effective."
           ],
           [
-            "The coach says, “An establishing operation always means more behaviour.” That holds for penalties too.",
+            "Point loss has punished arguing. If the loss becomes a stronger punisher, we’d expect more arguing.",
             false,
-            "Ask what got stronger. When a penalty becomes a more effective punisher, the behaviour it has punished can decrease."
+            "We’d expect less arguing. Establishing describes the increase in the effectiveness of point loss as a punisher."
           ]
         ],
         [
           [
-            "A long rehearsal makes a five-minute break more rewarding. It can’t be an MO because there’s no food or drink involved.",
+            "A long rehearsal can make a break more reinforcing and evoke asking for one. This falls outside the definition of an MO.",
             false,
-            "The break is the reinforcer here. A long rehearsal can make that break worth asking for."
+            "If asking has produced breaks before, a longer rehearsal can make a break more reinforcing and evoke asking again. Both effects fit an MO."
           ],
           [
-            "A noisy party makes quiet more reinforcing. This falls outside the scope of MOs.",
+            "Loud music makes quiet more reinforcing. Here, the reduction in noise is the MO for obtaining quiet.",
             false,
-            "The party can make a few minutes of quiet worth seeking out. Noise can change the value of relief."
+            "The loud noise is the MO here. A reduction in noise is the consequence that could reinforce stepping outside."
           ],
           [
-            "The heating breaks in the rehearsal room. The cold could make warmth a more effective reinforcer.",
+            "The heating fails. The cold makes warmth more reinforcing. Here the cold is an establishing operation for warmth.",
             true,
-            "Think of the effort you’d make to find a jumper in a freezing room. Temperature can change the value of warmth."
+            "Putting on a jumper has provided warmth before. In the cold, warmth is now more reinforcing and putting on the jumper may be more likely."
           ]
         ]
       ]
@@ -105,14 +105,14 @@ const GAMES={
       "myths": [
         "Attention always reinforces",
         "MOs don’t affect punishers",
-        "A headache is an SD"
+        "A headache signals access to tablets because it makes relief more reinforcing"
       ],
       "bank": [
         [
           [
-            "After an afternoon of company, a chat with a friend could be less reinforcing than it was this morning.",
+            "After an afternoon of company, a chat with a friend is less effective at reinforcing Mia’s calls. This is a value-altering effect.",
             true,
-            "The friend can be just as funny. How much conversation you’ve already had can change how rewarding another chat is."
+            "Chats have reinforced Mia’s calls before. What changed here is how effectively a chat reinforces calling. We aren’t told how often Mia calls now."
           ],
           [
             "Every time Ali tells a joke, the table laughs. That’s enough to say the laughter reinforces joke-telling.",
@@ -120,21 +120,21 @@ const GAMES={
             "We know what followed the jokes. To call the laughter a reinforcer, we need evidence that it made future joke-telling more likely."
           ],
           [
-            "A laugh reinforced Ali’s jokes yesterday. The same laugh will be just as effective after a whole evening of applause.",
+            "Laughter reinforced Ali’s jokes yesterday. From that we can tell it’s just as effective after an evening of laughter today.",
             false,
-            "Yesterday tells us what worked then. After plenty of attention, another laugh might have less effect."
+            "Yesterday shows that laughter reinforced joking then. Recent access to the same laughter may change how effective it is today."
           ]
         ],
         [
           [
-            "Losing a turn used to curb cheating. Now the player is bored with the game. The penalty must still work just as well.",
+            "Cheating costs one turn throughout the game. So the penalty will reduce cheating just as much at the end as at the start.",
             false,
-            "A turn can lose its appeal. Sitting one out may then do less to discourage cheating."
+            "The rule tells us how many turns are lost. To judge its effect, we need to see how much cheating drops when the rule is used."
           ],
           [
-            "Losing a turn can be a stronger punisher during a favourite game than during a game you’re tired of.",
+            "After two hours of the same game, another turn is less reinforcing. We’d expect losing a turn for cheating to be a weaker punisher.",
             true,
-            "The penalty is the same in both games. How much you want the next turn can change its effect."
+            "Playing for longer may make another turn less reinforcing. Losing a turn may then have less effect on cheating. Compare each period with similar play without the penalty."
           ],
           [
             "Near the finish, losing a turn becomes a stronger punisher for cheating. We’d expect less cheating.",
@@ -144,19 +144,19 @@ const GAMES={
         ],
         [
           [
-            "Jo’s headache makes relief more valuable. That alone tells us the headache signals where to get help.",
+            "A headache can make relief more reinforcing. That makes the headache an SD for asking the pharmacist for tablets.",
             false,
-            "The headache changes how much relief matters. It tells us nothing about where help is available."
+            "The change concerns relief. Has asking been more likely to produce tablets with a headache than without one? The example doesn’t say."
           ],
           [
-            "Jo has only ever been able to get help when the pharmacy sign is lit. The sign can act as an SD for going in.",
+            "With a headache, Jo has received tablets on request when the sign was lit but not when unlit. The lit sign can be an SD for asking.",
             true,
-            "Going in has worked when the sign is lit and failed when it’s dark. That history makes the sign a cue for availability."
+            "Jo has had a headache in both cases. The sign distinguishes when asking has produced tablets."
           ],
           [
             "The pharmacy stays open all day. Jo’s headache makes relief more valuable. That change in value is an SD effect.",
             false,
-            "The headache is acting as a motivating operation. Relief matters more, even though access has stayed the same."
+            "Changing how effectively relief reinforces behaviour is an MO effect. An SD would signal a difference in when a response has produced its consequence."
           ]
         ]
       ]
@@ -176,9 +176,9 @@ const GAMES={
       "bank": [
         [
           [
-            "The pigeon pecks more when it’s hungry. That makes hunger an SD for pecking.",
+            "Time without food can increase pecking for grain. That increase makes time without food an SD for pecking.",
             false,
-            "Hunger can make the grain more reinforcing. More pecking alone doesn’t tell us that grain is available."
+            "Time without food may make grain more reinforcing. We don’t know whether each peck is more likely to produce grain then."
           ],
           [
             "Pecking produces grain only when a green light is on. The light can act as an SD for pecking.",
@@ -191,53 +191,53 @@ const GAMES={
             "Grain can become more valuable while the feeder is still empty. Value and availability can change separately."
           ],
           [
-            "Kai learned to use a drinking fountain. Going without water can still make water more reinforcing without training.",
+            "Kai learned to use a fountain. After time without water, Kai uses it more often. The change in water’s value is unconditioned.",
             true,
-            "Kai learned how to use the fountain. The change in the value of water requires no such training."
+            "Time without water can make water more reinforcing without training. Kai learned the action that produced water."
           ]
         ],
         [
           [
-            "The pigeon can trade a token only for grain. After a feast, the token may be less worth working for.",
+            "A pigeon has exchanged tokens for grain and nothing else. After a large meal, a token may be less effective as a reinforcer.",
             true,
-            "The token buys grain. If grain has lost some of its appeal, the token can lose some too."
+            "If grain is less reinforcing after the meal, a token exchanged for grain may also be less effective at reinforcing the response that earns it."
           ],
           [
-            "A café stamp buys only coffee. Once the card is full, wanting coffee can’t affect how valuable the reward is.",
+            "Jo needs one more stamp for coffee. A latte can make coffee less reinforcing. The stamp’s value stays fixed by the exchange rule.",
             false,
-            "A free coffee may be less tempting straight after a large latte. The stamp’s value depends in part on what it buys."
+            "The stamp still completes the card. If coffee is less reinforcing just after the latte, earning that last stamp may be less reinforcing too."
           ],
           [
-            "A voucher buys lunch or a cinema ticket. After lunch it could still be worth earning.",
+            "Sam has traded vouchers for lunch and for cinema tickets. After lunch, a voucher could still reinforce Sam’s work.",
             true,
-            "Having just eaten may take the appeal out of lunch. The cinema ticket is still an option."
+            "If cinema tickets still reinforce Sam’s work, the voucher can still do so even when another lunch is less reinforcing."
           ],
           [
-            "Spare batteries are always on the shelf. When the torch goes flat, the flat torch signals that batteries are now available.",
+            "Jo’s torch dies in the dark. Fresh batteries have fixed it before. Spares remain in reach. The fault signals better access to spares.",
             false,
-            "The batteries were available throughout. The flat torch makes them useful now, a transitive conditioned motivating operation."
+            "Access stayed the same. If light is reinforcing, the fault can make getting batteries reinforcing and evoke reaching for them. That would fit a transitive conditioned MO (CMO-T)."
           ]
         ],
         [
           [
-            "Yesterday, pecking a new key earned grain. Today the pigeon pecks it more under the same conditions. That proves an MO changed.",
+            "Pecking a new key earned grain yesterday. Today, pecking rises under the same conditions. We can tell that an MO changed.",
             false,
             "The grain may have reinforced pecking yesterday. An increase today does not by itself show that motivation changed."
           ],
           [
-            "A pigeon already knows how to peck for grain. It pecks more as it gets hungry, before any grain arrives. That fits an evocative effect.",
+            "Grain has reinforced pecking. After hours without food, pecking rises before any new grain arrives. That fits an evocative effect.",
             true,
-            "The pigeon is doing something it already knows. A change in motivation can bring that behaviour out immediately."
+            "The same response occurs more often before any new grain delivery. That fits a current effect of time without food on previously reinforced pecking."
           ],
           [
-            "A pigeon pecks faster just while hungry. That burst alone proves the pigeon has learned a new skill.",
+            "A pigeon pecks a familiar key faster after time without food. Feeding restores its usual rate. The burst demonstrates a new skill.",
             false,
-            "Hunger can temporarily increase a familiar response. The burst doesn’t establish that anything new was learned."
+            "The pigeon already pecked that key. A temporary increase in rate is consistent with an evocative effect. It doesn’t establish a new skill."
           ],
           [
-            "Sam learned to exchange vouchers for lunch. Missing breakfast can increase the value of both lunch and the vouchers.",
+            "Sam trades vouchers for lunch. Missing breakfast makes both more reinforcing. Only the effect on vouchers depends on that exchange.",
             true,
-            "Food deprivation can make food more reinforcing without training. The vouchers gain value through the learned exchange."
+            "Sam needs no training for food deprivation to make food more reinforcing (UMO). Its effect on vouchers depends on the learned exchange (CMO-T)."
           ]
         ]
       ],

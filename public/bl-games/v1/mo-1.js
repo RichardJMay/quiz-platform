@@ -5,9 +5,9 @@ const WD={W:420,H:340,GY:312,SX:98,SY:236,PULL:84,K:0.16,R:9,SUB,G:GS*SUB*SUB,FA
 // wall(x-centre, base height, w, h)
 const Wl=(x,base,w,h)=>({x,y:WD.GY-base-h/2,w,h});
 const LEVELS=[
-{name:"The window",myth:"Hunger explains everything",tip:"Pull the + back a little and release through the low window.",pigeon:{x:350},walls:[Wl(292,0,14,32),Wl(292,88,14,40),Wl(348,128,126,12),Wl(404,0,14,128)]},
+{name:"The window",myth:"Pecking proves hunger. Hunger explains pecking.",tip:"Pull the + back a little and release through the low window.",pigeon:{x:350},walls:[Wl(292,0,14,32),Wl(292,88,14,40),Wl(348,128,126,12),Wl(404,0,14,128)]},
 {name:"The upstairs window",myth:"MO effects are permanent",tip:"Drag the yellow + down and left, then let go.",lift:80,pigeon:{x:350},walls:[Wl(292,0,14,106),Wl(292,151,14,30),Wl(348,181,126,12),Wl(404,0,14,181),Wl(350,68,100,12)]},
-{name:"The chimney",myth:"Both effects are identical",tip:"Pull further down for a steep lob. Drop the + through the roof.",pigeon:{x:350},walls:[Wl(284,0,14,150),Wl(404,0,14,150),Wl(301,150,48,12),Wl(395,150,32,12)]}
+{name:"The chimney",myth:"More asking is the value effect",tip:"Pull further down for a steep lob. Drop the + through the roof.",pigeon:{x:350},walls:[Wl(284,0,14,150),Wl(404,0,14,150),Wl(301,150,48,12),Wl(395,150,32,12)]}
 ];
 function makeLevel(M,idx,hooks){
   hooks=hooks||{};

@@ -7,7 +7,7 @@ const Wl=(x,base,w,h)=>({x,y:WD.GY-base-h/2,w,h});
 const LEVELS=[
 {name:"The shutter",myth:"Satiation is extinction",tip:"Pull the + down and left. Hold your aim and release as the shutter rises.",period:2900,shutter:true,pigeon:{x:350},walls:[Wl(292,0,14,32),Wl(292,96,14,68),Wl(348,164,126,12),Wl(404,0,14,164)]},
 {name:"The pendulum",myth:"Establishing = more behavior",tip:"Aim through the gap. Release as the weight swings up and away.",period:3400,pend:{px:200,py:138,len:100,amp:.83,period:3400},pigeon:{x:350},walls:[Wl(292,0,14,34),Wl(292,86,14,48),Wl(348,134,126,12),Wl(404,0,14,134)]},
-{name:"The lift",myth:"Only food and water are MOs",tip:"Choose either window. Release just before the pigeon reaches it.",period:4600,lift:14,pigeon:{x:350},walls:[Wl(292,0,14,30),Wl(292,76,14,32),Wl(292,152,14,29),Wl(348,181,126,12),Wl(404,0,14,181)]}
+{name:"The lift",myth:"MOs only affect food and drink",tip:"Choose either window. Release just before the pigeon reaches it.",period:4600,lift:14,pigeon:{x:350},walls:[Wl(292,0,14,30),Wl(292,76,14,32),Wl(292,152,14,29),Wl(348,181,126,12),Wl(404,0,14,181)]}
 ];
 function makeLevel(M,idx,hooks){
   hooks=hooks||{};
